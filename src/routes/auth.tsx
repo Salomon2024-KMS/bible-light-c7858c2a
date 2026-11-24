@@ -1,0 +1,287 @@
+import { isMobileApp } from "@/lib/mobile-app";
+import { PasswordInput } from "@/components/auth/PasswordInput";
+import { useEffect, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, MailCheck } from "lucide-react";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
+import { Button } from "@/components/ui/button";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { useI18n } from "@/i18n/I18nProvider";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
+import { useAuth } from "@/hooks/useAuth";
+import logo from "@/assets/bible-light-logo.png.asset.json";
+
+const isMobile = isMobileApp;
+
+export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
+  head: () => ({
+    meta: [
+      { title: "Connexion — Bible Light" },
+      { name: "description", content: "Connectez-vous pour synchroniser vos notes, favoris, surlignages et votre lecture." },
+      { property: "og:title", content: "Connexion — Bible Light" },
+      { property: "og:description", content: "Votre étude biblique synchronisée sur tous vos appareils." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: AuthPage,
+});
+
+const NETWORK_TIMEOUT_MS = 12000;
+
+function isNetworkError(message?: string) {
+  return !!message && /failed to fetch|network|load failed|fetch/i.test(message);
+}
+
+/** Runs an auth call with a timeout so the button never stays stuck on "Loading". */
+async function withTimeout<T>(p: Promise<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("__timeout__")), NETWORK_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([p, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+function AuthPage() {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [step, setStep] = useState<"form" | "verify">("form");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [otp, setOtp] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [resendIn, setResendIn] = useState(30);
+
+  useEffect(() => {
+    if (step !== "verify" || resendIn <= 0) return;
+    const timer = window.setTimeout(() => setResendIn((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [resendIn, step]);
+
+  const friendly = (message?: string) => {
+    if (message === "__timeout__") return t("auth.timeout");
+    if ((typeof navigator !== "undefined" && navigator.onLine === false) || isNetworkError(message)) return t("auth.offline");
+    return message ?? t("auth.timeout");
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMsg(null);
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setMsg(t("auth.offline"));
+      return;
+    }
+    setBusy(true);
+    try {
+      if (mode === "in") {
+        const { error } = await withTimeout(supabase.auth.signInWithPassword({ email, password }));
+        if (error) setMsg(friendly(error.message));
+        else navigate({ to: "/bible" });
+      } else {
+        const { data, error } = await withTimeout(supabase.auth.signUp({ email, password }));
+        if (error) setMsg(friendly(error.message));
+        else if (data.session) navigate({ to: "/bible" });
+        else {
+          setStep("verify");
+          setResendIn(30);
+        }
+      }
+    } catch (err) {
+      setMsg(friendly(err instanceof Error ? err.message : undefined));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const verify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (otp.length !== 6) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const { error } = await withTimeout(supabase.auth.verifyOtp({ email, token: otp, type: "signup" }));
+      if (error) setMsg(isNetworkError(error.message) ? t("auth.offline") : t("auth.code_invalid"));
+      else navigate({ to: "/bible" });
+    } catch (err) {
+      setMsg(friendly(err instanceof Error ? err.message : undefined));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resend = async () => {
+    if (resendIn > 0 || busy) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const { error } = await withTimeout(supabase.auth.resend({ type: "signup", email }));
+      if (error) setMsg(friendly(error.message));
+      else {
+        setMsg(t("auth.code_resent"));
+        setResendIn(30);
+      }
+    } catch (err) {
+      setMsg(friendly(err instanceof Error ? err.message : undefined));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const google = async () => {
+    // The Android app never leaves for the browser: Google is hidden there, e-mail sign-in stays in-app.
+    if (isMobile) return;
+    setMsg(null);
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });
+    if (r.error) setMsg(r.error.message);
+    else if (!r.redirected) navigate({ to: "/bible" });
+  };
+
+  const maskedEmail = email.replace(/^(.)(.*)(@.*)$/, (_, first: string, middle: string, domain: string) =>
+    `${first}${"*".repeat(Math.min(Math.max(middle.length, 5), 18))}${domain}`,
+  );
+
+  useEffect(() => {
+    if (user) navigate({ to: "/bible", replace: true });
+  }, [user, navigate]);
+
+  if (user) return <SignedIn email={user.email ?? ""} />;
+
+  if (step === "verify") {
+    return (
+      <main className="auth-page min-h-dvh px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mx-auto flex min-h-[calc(100dvh-6rem)] max-w-3xl flex-col items-center justify-center">
+          <img src={logo.url} alt={t("app.name")} className="mb-7 h-20 w-36 object-contain" />
+          <section className="auth-verify-card w-full max-w-xl px-6 py-10 text-center sm:px-12 sm:py-12">
+            <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-accent text-primary">
+              <MailCheck className="h-7 w-7" aria-hidden="true" />
+            </div>
+            <h1 className="mt-7 font-sans text-2xl font-bold sm:text-3xl">{t("auth.verify_title")}</h1>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground sm:text-base">
+              {t("auth.verify_sent")} <strong className="text-foreground">{maskedEmail}</strong>. {t("auth.verify_instruction")}
+            </p>
+            <form onSubmit={verify} className="mt-8">
+              <InputOTP
+                maxLength={6}
+                pattern={REGEXP_ONLY_DIGITS}
+                value={otp}
+                onChange={setOtp}
+                autoFocus
+                aria-label={t("auth.code_label")}
+                containerClassName="justify-center gap-0"
+              >
+                <InputOTPGroup>
+                  {Array.from({ length: 6 }, (_, index) => (
+                    <InputOTPSlot key={index} index={index} className="h-14 w-11 bg-card text-lg sm:w-14" />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+              <Button type="submit" disabled={busy || otp.length !== 6} className="mt-8 h-12 w-full rounded-md text-base">
+                {busy ? t("common.loading") : t("auth.continue")}
+              </Button>
+            </form>
+            {msg ? <p role="status" className="mt-4 text-sm text-muted-foreground">{msg}</p> : null}
+            <Button type="button" variant="ghost" disabled={resendIn > 0 || busy} onClick={resend} className="mt-5">
+              {resendIn > 0 ? `${t("auth.resend_in")} ${resendIn} ${t("auth.seconds")}` : t("auth.resend")}
+            </Button>
+            <div className="mt-5">
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => { setStep("form"); setOtp(""); setMsg(null); }}
+                className="text-muted-foreground"
+              >
+                <ArrowLeft aria-hidden="true" /> {t("auth.other_account")}
+              </Button>
+            </div>
+          </section>
+        </div>
+      </main>
+    );
+  }
+
+  return (
+    <main className="auth-page flex min-h-dvh w-full items-center overflow-x-hidden px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-[max(0.5rem,env(safe-area-inset-top))] sm:px-8 lg:px-12">
+      <section className="auth-shell mx-auto grid w-full min-w-0 max-w-6xl overflow-hidden lg:grid-cols-[1.03fr_1fr]">
+        <div className="auth-welcome relative hidden min-h-[620px] min-w-0 flex-col p-14 lg:flex">
+          <img src={logo.url} alt={t("app.name")} className="h-24 w-44 object-contain object-left" />
+          <div className="my-auto max-w-md">
+            <p className="font-sans text-5xl font-bold leading-[1.05] text-primary-foreground">{t("auth.welcome")}</p>
+            <p className="mt-7 text-lg leading-8 text-primary-foreground/75">{t("auth.welcome_desc")}</p>
+          </div>
+          <p className="text-sm text-primary-foreground/60">© 2026 BIBLE LIGHT — {t("app.tagline")}</p>
+        </div>
+
+        <div className="flex min-w-0 flex-col justify-center bg-card px-4 py-5 sm:px-14 sm:py-10 lg:min-h-[620px] lg:px-16">
+          <img src={logo.url} alt={t("app.name")} className="mx-auto mb-2 h-[clamp(3.5rem,10vh,5rem)] w-auto object-contain lg:hidden" />
+          <div className="mx-auto w-full min-w-0 max-w-md">
+            <h1 className="text-center font-sans text-2xl font-bold sm:text-3xl">{mode === "in" ? t("auth.signin") : t("auth.signup")}</h1>
+            <div className="mx-auto mt-2 h-1 w-14 rounded-full bg-gold sm:mt-4" />
+            {!isMobile ? (<>
+            <Button type="button" variant="outline" onClick={google} className="mt-[clamp(1rem,3vh,2.25rem)] h-12 w-full min-w-0 whitespace-normal bg-secondary px-3 text-sm shadow-soft sm:text-base">
+              <GoogleIcon /> <span className="min-w-0">{t("auth.google")}</span>
+            </Button>
+            <p className="mt-2 text-center text-xs leading-5 text-muted-foreground">
+              {mode === "in" ? t("auth.google_hint") : t("auth.signup_hint")}
+            </p>
+            <div className="my-[clamp(0.75rem,2.5vh,1.75rem)] flex items-center gap-4 text-xs uppercase text-muted-foreground">
+              <span className="h-px min-w-0 flex-1 bg-border" /><span>{t("auth.or")}</span><span className="h-px min-w-0 flex-1 bg-border" />
+            </div>
+            </>) : null}
+            <form onSubmit={submit} className="space-y-2 sm:space-y-3">
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder={t("auth.email")} autoComplete="email" className="box-border h-12 w-full min-w-0 rounded-xl border border-input bg-background px-4 text-sm outline-none focus:border-gold" />
+              <PasswordInput required minLength={8} autoComplete={mode === "in" ? "current-password" : "new-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("auth.password")} className="h-12 min-w-0 bg-background" />
+              <Button disabled={busy} className="h-12 w-full rounded-md text-base font-semibold">
+                {busy ? t("common.loading") : mode === "in" ? t("auth.signin") : t("auth.signup")}
+              </Button>
+            </form>
+            {msg ? <p role="status" className="mt-3 text-center text-sm text-muted-foreground">{msg}</p> : null}
+            <Button type="button" variant="link" onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(null); }} className="mt-2 h-auto w-full whitespace-normal py-1 text-center text-gold">
+              {mode === "in" ? t("auth.switch_signup") : t("auth.switch_signin")}
+            </Button>
+            <Button type="button" variant="outline" asChild className="mt-2 h-11 w-full whitespace-normal border-gold/60 py-2 text-gold">
+              <Link to="/">{t("auth.without_account")} <ArrowRight aria-hidden="true" /></Link>
+            </Button>
+            <p className="mt-[clamp(0.5rem,2vh,1.75rem)] text-center text-xs leading-5 text-muted-foreground">
+              {t("auth.terms_prefix")} <Link to="/confidentialite" className="text-gold hover:underline">{t("auth.terms_link")}</Link>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg viewBox="0 0 48 48" className="h-5 w-5 shrink-0" aria-hidden="true">
+      <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/>
+      <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/>
+      <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/>
+      <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/>
+    </svg>
+  );
+}
+
+function SignedIn({ email }: { email: string }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  return (
+    <main className="auth-page grid min-h-dvh place-items-center px-4">
+      <section className="auth-verify-card w-full max-w-md p-8 text-center">
+        <img src={logo.url} alt={t("app.name")} className="mx-auto h-24 w-40 object-contain" />
+        <p className="mt-4 text-sm text-muted-foreground">{email}</p>
+        <Button onClick={() => navigate({ to: "/bible" })} className="mt-6 w-full">{t("auth.continue")}</Button>
+        <Button variant="ghost" onClick={() => supabase.auth.signOut()} className="mt-2 w-full">{t("auth.signout")}</Button>
+      </section>
+    </main>
+  );
+}

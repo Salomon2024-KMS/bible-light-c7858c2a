@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.biblelight.app",
+        "sha256_cert_fingerprints": ["21:32:13:AA:FF:65:86:34:E2:15:B8:7D:94:09:83:01:A1:4D:48:FC:C2:57:8F:8C:09:9D:5A:7D:02:48:81:AC"]
+      }
+    }]

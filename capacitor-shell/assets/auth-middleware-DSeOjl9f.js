@@ -1,0 +1,1 @@
+import{ht as e}from"./index-DyrsDc7_.js";var t=e({type:`function`});export{t};

@@ -6,12 +6,31 @@ import {
   useRouter,
   HeadContent,
   Scripts,
-  type ErrorComponentProps,
 } from "@tanstack/react-router";
+import type { ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { fullOfflineSync, registerOfflineShell } from "@/lib/offline";
+import "@/lib/pwa-install";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { I18nProvider } from "@/i18n/I18nProvider";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
+import { BottomNav } from "@/components/layout/BottomNav";
+import { Toaster } from "@/components/ui/sonner";
+import { ForcePasswordChange } from "@/components/auth/ForcePasswordChange";
+import { PrayerReminders } from "@/components/prayer/PrayerReminders";
+import { ConsentBanner } from "@/components/layout/ConsentBanner";
+import { SplashScreen } from "@/components/layout/SplashScreen";
+import { ReadingReminder } from "@/components/plan/ReadingReminder";
+import { AiLauncher } from "@/components/ai/AiLauncher";
+import { FirstLaunchGuide } from "@/components/layout/FirstLaunchGuide";
+import { MeditationPlayer } from "@/components/bible/MeditationPlayer";
+import { AppOpenAd } from "@/components/premium/AppOpenAd";
+import { supabase } from "@/integrations/supabase/client";
+import { syncPersonalData } from "@/lib/local-db";
+import { flushPendingReads } from "@/lib/personal";
+
 
 function NotFoundComponent() {
   return (
@@ -74,30 +93,49 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      {
+        name: "viewport",
+        content: "width=device-width, initial-scale=1, viewport-fit=cover",
+      },
+      { title: "Bible Light — Lire, étudier et méditer la Bible en ligne" },
+      {
+        name: "description",
+        content:
+          "Plateforme biblique moderne et multilingue pour lire, comprendre, étudier et mémoriser la Bible.",
+      },
+      { property: "og:title", content: "Bible Light — Plateforme d'étude biblique multilingue" },
+      {
+        property: "og:description",
+        content: "Lisez la Bible en plusieurs langues, avec concordance Strong, commentaires, plans de lecture, quiz et méditation.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "theme-color", content: "#0b1226" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
     ],
     links: [
       {
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        media: "print",
+        "data-font-async": "1",
+        href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Work+Sans:wght@400;500;600;700&display=swap",
+      },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
   }),
+
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -106,8 +144,20 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var t=localStorage.getItem('bible-light.theme');document.documentElement.classList.toggle('dark',t!=='light');if(sessionStorage.getItem('bible-light.splash'))document.documentElement.setAttribute('data-splash-seen','1')}catch(e){}",
+          }}
+        />
+        <style
+          dangerouslySetInnerHTML={{
+            __html:
+              "html.dark,html.dark body{background:#070c15}.splash{position:fixed!important;inset:0!important;z-index:99999!important;display:grid;place-items:center;background:#070c15}.splash img{display:block;width:min(72vw,360px);height:auto}html[data-splash-seen] .splash{display:none!important}",
+          }}
+        />
         <HeadContent />
       </head>
       <body>
@@ -120,11 +170,56 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  useEffect(() => {
+    const sync = () => {
+      void Promise.all([syncPersonalData(), flushPendingReads()]).catch(() => { /* Retained locally until the next retry. */ })
+        .finally(() => { void queryClient.invalidateQueries(); });
+    };
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      void queryClient.cancelQueries().then(() => {
+        queryClient.clear();
+        void router.invalidate();
+        if (event !== "SIGNED_OUT") sync();
+      });
+    });
+    sync();
+    window.addEventListener("online", sync);
+    return () => { subscription.unsubscribe(); window.removeEventListener("online", sync); };
+  }, [queryClient, router]);
+  useEffect(() => {
+    // Web fonts load without blocking the first paint (avoids a blank screen at launch).
+    document.querySelectorAll<HTMLLinkElement>('link[data-font-async]').forEach((l) => { l.media = "all"; });
+    registerOfflineShell();
+    const run = () => { void fullOfflineSync(); };
+    const t = setTimeout(run, 4000);
+    window.addEventListener("online", run);
+    return () => { clearTimeout(t); window.removeEventListener("online", run); };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <ThemeProvider>
+        <I18nProvider>
+          <div className="min-h-screen bg-background">
+            <SplashScreen />
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+            <BottomNav />
+            <Toaster />
+            <ForcePasswordChange />
+            <PrayerReminders />
+            <ReadingReminder />
+            <ConsentBanner />
+            <AiLauncher />
+            <FirstLaunchGuide />
+            <MeditationPlayer />
+            <AppOpenAd />
+          </div>
+        </I18nProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }
+

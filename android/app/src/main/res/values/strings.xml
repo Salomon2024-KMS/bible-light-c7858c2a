@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">BIBLE LIGHT</string>
+    <string name="title_activity_main">BIBLE LIGHT</string>
+    <string name="package_name">app.biblelight.app</string>
+    <string name="custom_url_scheme">app.biblelight.app</string>
+</resources>

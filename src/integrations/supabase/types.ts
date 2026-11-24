@@ -1,0 +1,1259 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "14.17"
+  }
+  public: {
+    Tables: {
+      admin_audit_log: {
+        Row: {
+          action: string
+          actor_email: string
+          actor_id: string
+          created_at: string
+          details: Json
+          id: string
+          target: string
+          via_ai: boolean
+        }
+        Insert: {
+          action: string
+          actor_email?: string
+          actor_id: string
+          created_at?: string
+          details?: Json
+          id?: string
+          target?: string
+          via_ai?: boolean
+        }
+        Update: {
+          action?: string
+          actor_email?: string
+          actor_id?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          target?: string
+          via_ai?: boolean
+        }
+        Relationships: []
+      }
+      ai_messages: {
+        Row: {
+          created_at: string
+          id: string
+          msg_id: string
+          parts: Json
+          role: string
+          thread_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          msg_id: string
+          parts: Json
+          role: string
+          thread_id: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          msg_id?: string
+          parts?: Json
+          role?: string
+          thread_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "ai_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ai_threads: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bookmarks: {
+        Row: {
+          book: number
+          chapter: number
+          created_at: string
+          id: string
+          user_id: string
+          verse: number
+        }
+        Insert: {
+          book: number
+          chapter: number
+          created_at?: string
+          id?: string
+          user_id?: string
+          verse: number
+        }
+        Update: {
+          book?: number
+          chapter?: number
+          created_at?: string
+          id?: string
+          user_id?: string
+          verse?: number
+        }
+        Relationships: []
+      }
+      books: {
+        Row: {
+          chapters: number
+          name_en: string
+          name_fr: string
+          num: number
+          osis: string
+          testament: string
+        }
+        Insert: {
+          chapters: number
+          name_en: string
+          name_fr: string
+          num: number
+          osis: string
+          testament: string
+        }
+        Update: {
+          chapters?: number
+          name_en?: string
+          name_fr?: string
+          num?: number
+          osis?: string
+          testament?: string
+        }
+        Relationships: []
+      }
+      cross_refs: {
+        Row: {
+          book: number
+          chapter: number
+          to_book: number
+          to_chapter: number
+          to_verse: number
+          to_verse_end: number | null
+          verse: number
+          votes: number
+        }
+        Insert: {
+          book: number
+          chapter: number
+          to_book: number
+          to_chapter: number
+          to_verse: number
+          to_verse_end?: number | null
+          verse: number
+          votes?: number
+        }
+        Update: {
+          book?: number
+          chapter?: number
+          to_book?: number
+          to_chapter?: number
+          to_verse?: number
+          to_verse_end?: number | null
+          verse?: number
+          votes?: number
+        }
+        Relationships: []
+      }
+      documents: {
+        Row: {
+          content: string
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          license: string
+          source: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content?: string
+          created_at?: string
+          created_by: string
+          id?: string
+          kind?: string
+          license?: string
+          source?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          license?: string
+          source?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      entity_verses: {
+        Row: {
+          book: number
+          chapter: number
+          kind: string
+          slug: string
+          verse: number
+        }
+        Insert: {
+          book: number
+          chapter: number
+          kind: string
+          slug: string
+          verse: number
+        }
+        Update: {
+          book?: number
+          chapter?: number
+          kind?: string
+          slug?: string
+          verse?: number
+        }
+        Relationships: []
+      }
+      events: {
+        Row: {
+          book: number | null
+          chapter: number | null
+          duration: string | null
+          id: number
+          participants: string[] | null
+          places: string[] | null
+          sort_key: number | null
+          start_year: number | null
+          title: string
+          verse: number | null
+        }
+        Insert: {
+          book?: number | null
+          chapter?: number | null
+          duration?: string | null
+          id: number
+          participants?: string[] | null
+          places?: string[] | null
+          sort_key?: number | null
+          start_year?: number | null
+          title: string
+          verse?: number | null
+        }
+        Update: {
+          book?: number | null
+          chapter?: number | null
+          duration?: string | null
+          id?: number
+          participants?: string[] | null
+          places?: string[] | null
+          sort_key?: number | null
+          start_year?: number | null
+          title?: string
+          verse?: number | null
+        }
+        Relationships: []
+      }
+      highlights: {
+        Row: {
+          book: number
+          chapter: number
+          color: string
+          created_at: string
+          id: string
+          user_id: string
+          verse: number
+        }
+        Insert: {
+          book: number
+          chapter: number
+          color: string
+          created_at?: string
+          id?: string
+          user_id?: string
+          verse: number
+        }
+        Update: {
+          book?: number
+          chapter?: number
+          color?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+          verse?: number
+        }
+        Relationships: []
+      }
+      journal_entries: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          kind: string
+          ref: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          ref?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          ref?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      manual_books: {
+        Row: {
+          author: string | null
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          published: boolean
+          sort: number
+          title: string
+        }
+        Insert: {
+          author?: string | null
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          published?: boolean
+          sort?: number
+          title: string
+        }
+        Update: {
+          author?: string | null
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          published?: boolean
+          sort?: number
+          title?: string
+        }
+        Relationships: []
+      }
+      manual_chapters: {
+        Row: {
+          book_id: string
+          content: string
+          id: string
+          number: number
+          title: string | null
+        }
+        Insert: {
+          book_id: string
+          content?: string
+          id?: string
+          number: number
+          title?: string | null
+        }
+        Update: {
+          book_id?: string
+          content?: string
+          id?: string
+          number?: number
+          title?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manual_chapters_book_id_fkey"
+            columns: ["book_id"]
+            isOneToOne: false
+            referencedRelation: "manual_books"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meditation_log: {
+        Row: {
+          day: string
+          id: string
+          seconds: number
+          track_id: string
+          user_id: string
+        }
+        Insert: {
+          day?: string
+          id?: string
+          seconds?: number
+          track_id: string
+          user_id?: string
+        }
+        Update: {
+          day?: string
+          id?: string
+          seconds?: number
+          track_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      meditation_tracks: {
+        Row: {
+          active: boolean
+          artist: string
+          builtin: boolean
+          created_at: string
+          id: string
+          minutes: number
+          sort: number
+          title: string
+          url: string
+        }
+        Insert: {
+          active?: boolean
+          artist?: string
+          builtin?: boolean
+          created_at?: string
+          id: string
+          minutes?: number
+          sort?: number
+          title?: string
+          url?: string
+        }
+        Update: {
+          active?: boolean
+          artist?: string
+          builtin?: boolean
+          created_at?: string
+          id?: string
+          minutes?: number
+          sort?: number
+          title?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      memory_verses: {
+        Row: {
+          book: number
+          chapter: number
+          created_at: string
+          due_at: string
+          ease: number
+          id: string
+          interval_days: number
+          reps: number
+          stage: number
+          text: string
+          translation_id: string
+          user_id: string
+          verse: number
+        }
+        Insert: {
+          book: number
+          chapter: number
+          created_at?: string
+          due_at?: string
+          ease?: number
+          id?: string
+          interval_days?: number
+          reps?: number
+          stage?: number
+          text: string
+          translation_id: string
+          user_id?: string
+          verse: number
+        }
+        Update: {
+          book?: number
+          chapter?: number
+          created_at?: string
+          due_at?: string
+          ease?: number
+          id?: string
+          interval_days?: number
+          reps?: number
+          stage?: number
+          text?: string
+          translation_id?: string
+          user_id?: string
+          verse?: number
+        }
+        Relationships: []
+      }
+      notes: {
+        Row: {
+          book: number
+          chapter: number
+          content: string
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+          verse: number
+        }
+        Insert: {
+          book: number
+          chapter: number
+          content: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+          verse: number
+        }
+        Update: {
+          book?: number
+          chapter?: number
+          content?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+          verse?: number
+        }
+        Relationships: []
+      }
+      people: {
+        Row: {
+          also_called: string[] | null
+          birth_year: number | null
+          children: string[] | null
+          death_year: number | null
+          description: string | null
+          father: string[] | null
+          gender: string | null
+          max_year: number | null
+          min_year: number | null
+          mother: string[] | null
+          name: string
+          name_meaning: string | null
+          name_meaning_fr: string | null
+          partners: string[] | null
+          siblings: string[] | null
+          slug: string
+          verse_count: number
+        }
+        Insert: {
+          also_called?: string[] | null
+          birth_year?: number | null
+          children?: string[] | null
+          death_year?: number | null
+          description?: string | null
+          father?: string[] | null
+          gender?: string | null
+          max_year?: number | null
+          min_year?: number | null
+          mother?: string[] | null
+          name: string
+          name_meaning?: string | null
+          name_meaning_fr?: string | null
+          partners?: string[] | null
+          siblings?: string[] | null
+          slug: string
+          verse_count?: number
+        }
+        Update: {
+          also_called?: string[] | null
+          birth_year?: number | null
+          children?: string[] | null
+          death_year?: number | null
+          description?: string | null
+          father?: string[] | null
+          gender?: string | null
+          max_year?: number | null
+          min_year?: number | null
+          mother?: string[] | null
+          name?: string
+          name_meaning?: string | null
+          name_meaning_fr?: string | null
+          partners?: string[] | null
+          siblings?: string[] | null
+          slug?: string
+          verse_count?: number
+        }
+        Relationships: []
+      }
+      places: {
+        Row: {
+          comment: string | null
+          description: string | null
+          feature_type: string | null
+          lat: number | null
+          lon: number | null
+          name: string
+          name_meaning: string | null
+          name_meaning_fr: string | null
+          slug: string
+          verse_count: number
+        }
+        Insert: {
+          comment?: string | null
+          description?: string | null
+          feature_type?: string | null
+          lat?: number | null
+          lon?: number | null
+          name: string
+          name_meaning?: string | null
+          name_meaning_fr?: string | null
+          slug: string
+          verse_count?: number
+        }
+        Update: {
+          comment?: string | null
+          description?: string | null
+          feature_type?: string | null
+          lat?: number | null
+          lon?: number | null
+          name?: string
+          name_meaning?: string | null
+          name_meaning_fr?: string | null
+          slug?: string
+          verse_count?: number
+        }
+        Relationships: []
+      }
+      prayers: {
+        Row: {
+          category: string
+          content: string
+          created_at: string
+          id: string
+          prayed_on: string
+          remind_at: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          content?: string
+          created_at?: string
+          id?: string
+          prayed_on?: string
+          remind_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          category?: string
+          content?: string
+          created_at?: string
+          id?: string
+          prayed_on?: string
+          remind_at?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      quiz_progress: {
+        Row: {
+          data: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          data?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          data?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      reading_log: {
+        Row: {
+          book: number
+          chapter: number
+          created_at: string
+          day: string
+          id: string
+          seconds: number
+          user_id: string
+        }
+        Insert: {
+          book: number
+          chapter: number
+          created_at?: string
+          day?: string
+          id?: string
+          seconds?: number
+          user_id?: string
+        }
+        Update: {
+          book?: number
+          chapter?: number
+          created_at?: string
+          day?: string
+          id?: string
+          seconds?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      reading_plans: {
+        Row: {
+          completed: number[]
+          created_at: string
+          days: Json
+          id: string
+          thread_id: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed?: number[]
+          created_at?: string
+          days?: Json
+          id?: string
+          thread_id?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          completed?: number[]
+          created_at?: string
+          days?: Json
+          id?: string
+          thread_id?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      reading_progress: {
+        Row: {
+          book: number
+          chapter: number
+          translation_id: string
+          updated_at: string
+          user_id: string
+          verse: number
+        }
+        Insert: {
+          book: number
+          chapter: number
+          translation_id: string
+          updated_at?: string
+          user_id?: string
+          verse?: number
+        }
+        Update: {
+          book?: number
+          chapter?: number
+          translation_id?: string
+          updated_at?: string
+          user_id?: string
+          verse?: number
+        }
+        Relationships: []
+      }
+      strongs: {
+        Row: {
+          definition: string | null
+          definition_fr: string | null
+          derivation: string | null
+          derivation_fr: string | null
+          i18n: Json
+          id: string
+          kjv_def: string | null
+          kjv_def_fr: string | null
+          lang: string
+          lemma: string | null
+          occurrences: number
+          pronunciation: string | null
+          translit: string | null
+        }
+        Insert: {
+          definition?: string | null
+          definition_fr?: string | null
+          derivation?: string | null
+          derivation_fr?: string | null
+          i18n?: Json
+          id: string
+          kjv_def?: string | null
+          kjv_def_fr?: string | null
+          lang: string
+          lemma?: string | null
+          occurrences?: number
+          pronunciation?: string | null
+          translit?: string | null
+        }
+        Update: {
+          definition?: string | null
+          definition_fr?: string | null
+          derivation?: string | null
+          derivation_fr?: string | null
+          i18n?: Json
+          id?: string
+          kjv_def?: string | null
+          kjv_def_fr?: string | null
+          lang?: string
+          lemma?: string | null
+          occurrences?: number
+          pronunciation?: string | null
+          translit?: string | null
+        }
+        Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          current_period_end: string | null
+          plan: string
+          provider: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          current_period_end?: string | null
+          plan?: string
+          provider?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          current_period_end?: string | null
+          plan?: string
+          provider?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      support_questions: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          replied_at: string | null
+          reply: string | null
+          status: string
+          subject: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string
+          id?: string
+          message: string
+          replied_at?: string | null
+          reply?: string | null
+          status?: string
+          subject: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          replied_at?: string | null
+          reply?: string | null
+          status?: string
+          subject?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      translations: {
+        Row: {
+          has_strongs: boolean
+          id: string
+          language: string
+          license: string
+          name: string
+          published: boolean
+          sort: number
+          source_url: string | null
+        }
+        Insert: {
+          has_strongs?: boolean
+          id: string
+          language: string
+          license: string
+          name: string
+          published?: boolean
+          sort?: number
+          source_url?: string | null
+        }
+        Update: {
+          has_strongs?: boolean
+          id?: string
+          language?: string
+          license?: string
+          name?: string
+          published?: boolean
+          sort?: number
+          source_url?: string | null
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      verse_revisions: {
+        Row: {
+          book: number
+          chapter: number
+          created_at: string
+          editor_id: string
+          id: string
+          new_text: string
+          old_text: string | null
+          reason: string
+          translation_id: string
+          verse: number
+        }
+        Insert: {
+          book: number
+          chapter: number
+          created_at?: string
+          editor_id: string
+          id?: string
+          new_text: string
+          old_text?: string | null
+          reason?: string
+          translation_id: string
+          verse: number
+        }
+        Update: {
+          book?: number
+          chapter?: number
+          created_at?: string
+          editor_id?: string
+          id?: string
+          new_text?: string
+          old_text?: string | null
+          reason?: string
+          translation_id?: string
+          verse?: number
+        }
+        Relationships: []
+      }
+      verse_strongs: {
+        Row: {
+          book: number
+          chapter: number
+          strong_id: string
+          verse: number
+          word: string
+        }
+        Insert: {
+          book: number
+          chapter: number
+          strong_id: string
+          verse: number
+          word: string
+        }
+        Update: {
+          book?: number
+          chapter?: number
+          strong_id?: string
+          verse?: number
+          word?: string
+        }
+        Relationships: []
+      }
+      verses: {
+        Row: {
+          book: number
+          chapter: number
+          text: string
+          translation_id: string
+          verse: number
+        }
+        Insert: {
+          book: number
+          chapter: number
+          text: string
+          translation_id: string
+          verse: number
+        }
+        Update: {
+          book?: number
+          chapter?: number
+          text?: string
+          translation_id?: string
+          verse?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "verses_translation_id_fkey"
+            columns: ["translation_id"]
+            isOneToOne: false
+            referencedRelation: "translations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      hidden_builtin_tracks: {
+        Args: never
+        Returns: {
+          id: string
+        }[]
+      }
+      is_staff: { Args: { _user_id: string }; Returns: boolean }
+      search_verses: {
+        Args: { lim?: number; q: string; tr: string }
+        Returns: {
+          book: number
+          chapter: number
+          text: string
+          verse: number
+        }[]
+      }
+      strong_book_stats: {
+        Args: { sid: string }
+        Returns: {
+          book: number
+          n: number
+        }[]
+      }
+      strong_word_stats: {
+        Args: { sid: string }
+        Returns: {
+          n: number
+          word: string
+        }[]
+      }
+    }
+    Enums: {
+      app_role:
+        | "admin"
+        | "moderator"
+        | "user"
+        | "super_admin"
+        | "content_manager"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      app_role: [
+        "admin",
+        "moderator",
+        "user",
+        "super_admin",
+        "content_manager",
+      ],
+    },
+  },
+} as const

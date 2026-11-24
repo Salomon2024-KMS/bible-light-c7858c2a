@@ -1,0 +1,100 @@
+[
+  {
+    "capability": "code",
+    "source": "github.com/Salomon2024-KMS/bible-light (src, public, scripts, tests, drizzle, android, capacitor-shell, configs)",
+    "outcome": "migrate",
+    "status": "done",
+    "next_action": "Code copied; drizzle migration SQL files not copied (only the original project manages its database)"
+  },
+  {
+    "capability": "schema",
+    "source": "Original Lovable Cloud backend (drizzle migrations 0000-0016 + earlier tables in types.ts)",
+    "outcome": "keep_original",
+    "status": "accepted",
+    "next_action": "User chose to keep the original project; this copy reads its backend"
+  },
+  {
+    "capability": "records_public_content",
+    "source": "Bibles, books, Strong, cross-refs, encyclopedia, events, manual, quiz",
+    "outcome": "keep_original",
+    "status": "verified",
+    "next_action": "Bible, Strong, people load from original backend"
+  },
+  {
+    "capability": "records_personal",
+    "source": "highlights, notes, bookmarks, journal, prayers, plans, AI threads, logs, subscriptions",
+    "outcome": "keep_original",
+    "status": "accepted",
+    "next_action": "Stay in original project"
+  },
+  {
+    "capability": "auth_identities",
+    "source": "Lovable Cloud auth (email OTP signup, password, Google)",
+    "outcome": "keep_original",
+    "status": "accepted",
+    "next_action": "Sign-in goes to original backend"
+  },
+  {
+    "capability": "authorization",
+    "source": "user_roles + has_role, admin perms in admin-auth.server.ts",
+    "outcome": "keep_original",
+    "status": "accepted",
+    "next_action": "Original backend"
+  },
+  {
+    "capability": "storage_files",
+    "source": "meditation-audio bucket",
+    "outcome": "keep_original",
+    "status": "pending",
+    "next_action": "222 images re-uploaded; 22 built-in meditation mp3 files have no copy here and must be re-uploaded"
+  },
+  {
+    "capability": "ai",
+    "source": "Lovable AI Gateway (LOVABLE_API_KEY) in api/chat.ts, translations",
+    "outcome": "keep_original",
+    "status": "pending",
+    "next_action": "Server features (Light AI, admin, billing) need this project's own secrets; not available in the copy"
+  },
+  {
+    "capability": "email",
+    "source": "Lovable auth email templates + /lovable/email/auth webhook",
+    "outcome": "keep_original",
+    "status": "accepted",
+    "next_action": "Original project"
+  },
+  {
+    "capability": "google_play_billing",
+    "source": "GOOGLE_PLAY_SERVICE_ACCOUNT_JSON in play-billing.server.ts",
+    "outcome": "keep_original",
+    "status": "accepted",
+    "next_action": "Original project"
+  },
+  {
+    "capability": "image_search",
+    "source": "UNSPLASH_ACCESS_KEY, PEXELS_API_KEY",
+    "outcome": "keep_original",
+    "status": "accepted",
+    "next_action": "Original project"
+  },
+  {
+    "capability": "admob_android",
+    "source": "capacitor.config.ts AdMob app id",
+    "outcome": "preserve",
+    "status": "done",
+    "next_action": "none (public id in config)"
+  },
+  {
+    "capability": "cutover",
+    "source": "biblelight.com domain, Android AAB pointing to original backend",
+    "outcome": "none",
+    "status": "accepted",
+    "next_action": "Original project stays live"
+  },
+  {
+    "capability": "verification",
+    "source": "build, routes, tests",
+    "outcome": "migrate",
+    "status": "verified",
+    "next_action": "Tests 21/21 pass; /, /bible, /strong/G26, /personnages render with data"
+  }
+]

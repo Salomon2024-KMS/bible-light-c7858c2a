@@ -1,0 +1,20 @@
+# Roadmap
+
+- [x] Lecteur Bible : recherche masquée au défilement et pendant l’audio ; enchaînement chapitre/livre fiabilisé ; six tests et parcours navigateur Jean 1→2 / Matthieu 28→Marc 1 validés avec voix simulée.
+- [ ] Livraison Android de ces corrections : régénérer les fichiers embarqués et créer un nouvel AAB signé dans Android Studio ; test sur téléphone réel restant.
+
+- [ ] Version Android 23 (1.3.1) : logo natif officiel, notification musicale, boucle du même morceau, tampon réseau et cache audio plafonné ; reconstruire les fichiers embarqués et tester.
+
+- [ ] Révision complète de la Bible lingala : préparer un dossier comparatif Louis Segond ; publication des corrections bloquée par la validation du relecteur lingalaphone.
+
+- [x] Corriger l’accès Android aux fonctions en ligne sans changer le démarrage local.
+- [x] Conserver et transférer le parcours invité lors de la connexion ; six tests passent sur les quatre tables personnelles. Vérification avec compte réel bloquée : aucune session disponible pour le demandeur.
+
+- [x] Harmoniser le logo et le fond du démarrage ; afficher le titre musical dans le lecteur et la session multimédia.
+
+- [ ] Transfert de biblelight.com vers Lovable — utilisateur a dit « oui » à ouvrir l'écran de transfert ; carte interrompue, à restituer (transfert via Paramètres du projet → Domaines ; Lovable ne peut pas initier le transfert).
+- [ ] Reprendre traduction Kikongo (`lin_kg`, Lévitique 25:1) et Tshiluba (`lin_lu`, Exode 24:1) — uniquement sur « continue » du user ; coûte des crédits IA.
+- [ ] Hors-ligne Android en 3 étapes : (1) parcours local — surlignages, signets, notes faits ; plans, journal, prières, mémorisation faits ; (2) contenus embarqués ; (3) démarrage Android local.
+
+- [x] Copie du code dans ce projet (choix : garder le projet d'origine comme base de données) : installer, brancher l'aperçu sur les données d'origine, vérifier le démarrage.
+- [ ] Musiques de méditation intégrées (22 fichiers) absentes de cette copie : à renvoyer depuis le projet d'origine.

@@ -28,3 +28,38 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+
+## BIBLE LIGHT architecture rules
+- UI text only via `useI18n().t(key)` (`src/i18n`); colors only via tokens in `src/styles.css`; theme toggles `.dark` in ThemeProvider.
+- Each space is a route in `src/routes/` inside the `__root.tsx` shell + BottomNav; every route sets `staticData.sitemap` (router-derived sitemap).
+- Bible data lives in Cloud tables (`translations` with licence + `published`, `verses`, `strongs`, `verse_strongs`, `cross_refs`); word taps use Strong-tagged `kjv`.
+- AI = RAG in `src/routes/api/chat.ts` + `src/lib/ai/bible-tools.server.ts`; verses only from tool output; threads in `ai_threads`/`ai_messages`.
+- Encyclopedia from Theographic (CC BY-SA); commentaries fetched live from helloao, never stored.
+- HelloAO commentaries are translated server-side into the saved UI locale, which defaults to the device language.
+- Personal data = per-user RLS tables; audio = speechSynthesis; offline = IndexedDB, only for permitted licences.
+- Bible audio continuation targets an explicit chapter id and waits for its verses; canceled playback clears that target to prevent stale chapter restarts. Navigation boundaries are tested in the shared browser-safe reading policy.
+- Admin: roles map to perms in `src/lib/admin-auth.server.ts`; all admin writes go through `admin-ops.server.ts` (audited in `admin_audit_log`, shared with AI assistant); verse edits kept in `verse_revisions`; imports are `documents` (draft→review→published).
+- Light AI has one global draggable launcher in the root shell; its viewport-safe position is stored locally so every route shares it.
+- Strong explanatory fields are translated and cached per UI locale; original lemmas, transliterations, pronunciations, and Strong IDs remain unchanged for accuracy.
+- Account signup uses native six-digit email OTP verification; sign-in remains password or Google and the public app stays accessible without an account.
+- Admin and user hubs share a responsive, collapsible navy dashboard shell; this keeps navigation consistent while preserving role-based admin content.
+- Manuel collections (hymnals, study books) are imported as `documents` of kind `hymnal`; publishing upserts `manual_books`/`manual_chapters` with the document id, unpublishing hides the book.
+- Install/update controls live in `src/lib/pwa-install.ts` (prompt captured early from the root) and `AppInstallCard` on Profil and Hors ligne.
+- Meditation owns the device MediaSession while playing or buffering; speech reading must not overwrite it, so notification titles and controls remain attached to the music.
+- Private meditation playback allows one automatic link refresh per explicit play attempt for network/source errors, never decode errors; a single metadata handler restores position without accumulating listeners.
+- Keep installed splash icon backgrounds aligned with the splash design token; feather only the outer image edges to preserve the original logo without a visible square.
+- The splash is server-rendered visible and hidden by an early inline script flag (`data-splash-seen`) on repeat visits in the same session; this prevents the home page flashing before the splash. Web fonts load non-blocking (`data-font-async`) so first paint is never delayed.
+- Community statistics are aggregated server-side in `community-stats.functions.ts` from `reading_log`, `meditation_log` and `quiz_progress`, exposing only anonymous aliases so rankings never leak identities.
+
+- Android embeds the real web app as an SPA built by `scripts/build-mobile.py` into `capacitor-shell/` (no `server.url`); `offline-api.js` loads first and answers Cloud reads from bundled JSON when offline, so the phone shows the identical interface offline. Rebuild and ship a new AAB after any change.
+- Guest personal rows are claimed for the first signed-in account and transferred idempotently through the authenticated client; failed transfers stay visible only to that account, preventing disappearance and cross-account imports.
+- Premium is sold only via Google Play Billing (`cordova-plugin-purchase` in the Android shell, `src/lib/play-billing.ts`); purchase tokens are verified server-side with the Play Developer API in `play-billing.server.ts` before `subscriptions` is updated, so clients can never grant themselves Premium.
+- The Android shell bundles every published Bible (`data/bibles/<id>.json`, Strong tags stripped), all manual books, encyclopedia, person/place verse lists (`entity_verses.json`), cross-references (`data/xrefs/<book>.json`, top 15 per verse), Strong lexicon, timeline, the three public-domain commentaries (`data/commentaries/<id>/<book>.json.gz`, read via `commentary-local.ts`) and all share backgrounds; regenerate with `scripts/export-offline-data.py` + `scripts/export-commentaries.py`, then `scripts/build-mobile.py`.
+- The Android app never navigates to the external site: Google sign-in is hidden there (e-mail/OTP stays in-app) because OAuth would open Chrome.
+- Share-studio photo backgrounds are pre-cleaned offline and listed in `src/lib/bg-collection.json` (CDN URLs + category); exports are JPEG: high quality for download, lighter for sharing, so WhatsApp sends fast without visible loss.
+- Offline share backgrounds are bundled in `capacitor-shell/bg/` as HD WebP; the mobile build mirrors every app image path (`/__l5e/...`) locally from them, so the web share studio works without Internet.
+- Capacitor Android plugins are vendored in `android/plugins/` and referenced relatively from `capacitor.settings.gradle`, so a GitHub ZIP builds in Android Studio; re-copy them after plugin upgrades instead of running `cap sync` paths.
+- Mobile detection lives in `src/lib/mobile-app.ts` (VITE_MOBILE plus a runtime Capacitor/localhost check), so local-first paths never depend on one build flag.
+- Android meditation uses a Media3 MediaSessionService through the Capacitor MeditationAudio bridge; browser audio remains separate, so notifications, focus, sleep timers and listening-credit expiry survive WebView suspension. Audio cache uses bounded LRU fragments in cacheDir and never touches bundled offline data.
+- This project is a code copy; its data and users stay in the original Bible Light Lovable project, whose public backend address is in `.env`.

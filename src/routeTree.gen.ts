@@ -10,33 +10,635 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AbonnementRouteImport } from './routes/abonnement'
+import { Route as AcademieRouteImport } from './routes/academie'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as AideRouteImport } from './routes/aide'
+import { Route as ApplicationRouteImport } from './routes/application'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BibleRouteImport } from './routes/bible'
+import { Route as ChronologieRouteImport } from './routes/chronologie'
+import { Route as CommentairesRouteImport } from './routes/commentaires'
+import { Route as CommunauteRouteImport } from './routes/communaute'
+import { Route as ComparerRouteImport } from './routes/comparer'
+import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
+import { Route as DictionnaireRouteImport } from './routes/dictionnaire'
+import { Route as DocumentsRouteImport } from './routes/documents'
+import { Route as EtudeRouteImport } from './routes/etude'
+import { Route as GenerauxRouteImport } from './routes/generaux'
+import { Route as HorsLigneRouteImport } from './routes/hors-ligne'
+import { Route as IaRouteImport } from './routes/ia'
+import { Route as JournalRouteImport } from './routes/journal'
+import { Route as LieuxRouteImport } from './routes/lieux'
+import { Route as ManuelRouteImport } from './routes/manuel'
+import { Route as MemoriserRouteImport } from './routes/memoriser'
+import { Route as PartagerRouteImport } from './routes/partager'
+import { Route as PassageRouteImport } from './routes/passage'
+import { Route as PersonnagesRouteImport } from './routes/personnages'
+import { Route as PrieresRouteImport } from './routes/prieres'
+import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as QuizRouteImport } from './routes/quiz'
+import { Route as RechercheRouteImport } from './routes/recherche'
+import { Route as SignificationsRouteImport } from './routes/significations'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StatistiquesRouteImport } from './routes/statistiques'
+import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as EtudeGuideRouteImport } from './routes/etude_.guide'
+import { Route as EtudeModelesRouteImport } from './routes/etude_.modeles'
+import { Route as EtudePlanRouteImport } from './routes/etude_.plan'
+import { Route as EtudeVersetRouteImport } from './routes/etude_.verset'
+import { Route as IaThreadIdRouteImport } from './routes/ia_.$threadId'
+import { Route as LieuxSlugRouteImport } from './routes/lieux_.$slug'
+import { Route as ManuelBookIdRouteImport } from './routes/manuel_.$bookId'
+import { Route as PersonnagesSlugRouteImport } from './routes/personnages_.$slug'
+import { Route as StrongIdRouteImport } from './routes/strong.$id'
+import { Route as EtudePlansIdRouteImport } from './routes/etude_.plans.$id'
+import { Route as ManuelBookIdChapterRouteImport } from './routes/manuel_.$bookId_.$chapter'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AbonnementRoute = AbonnementRouteImport.update({
+  id: '/abonnement',
+  path: '/abonnement',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AcademieRoute = AcademieRouteImport.update({
+  id: '/academie',
+  path: '/academie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AideRoute = AideRouteImport.update({
+  id: '/aide',
+  path: '/aide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApplicationRoute = ApplicationRouteImport.update({
+  id: '/application',
+  path: '/application',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BibleRoute = BibleRouteImport.update({
+  id: '/bible',
+  path: '/bible',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChronologieRoute = ChronologieRouteImport.update({
+  id: '/chronologie',
+  path: '/chronologie',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommentairesRoute = CommentairesRouteImport.update({
+  id: '/commentaires',
+  path: '/commentaires',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunauteRoute = CommunauteRouteImport.update({
+  id: '/communaute',
+  path: '/communaute',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ComparerRoute = ComparerRouteImport.update({
+  id: '/comparer',
+  path: '/comparer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
+  id: '/confidentialite',
+  path: '/confidentialite',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DictionnaireRoute = DictionnaireRouteImport.update({
+  id: '/dictionnaire',
+  path: '/dictionnaire',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DocumentsRoute = DocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EtudeRoute = EtudeRouteImport.update({
+  id: '/etude',
+  path: '/etude',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GenerauxRoute = GenerauxRouteImport.update({
+  id: '/generaux',
+  path: '/generaux',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HorsLigneRoute = HorsLigneRouteImport.update({
+  id: '/hors-ligne',
+  path: '/hors-ligne',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IaRoute = IaRouteImport.update({
+  id: '/ia',
+  path: '/ia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const JournalRoute = JournalRouteImport.update({
+  id: '/journal',
+  path: '/journal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LieuxRoute = LieuxRouteImport.update({
+  id: '/lieux',
+  path: '/lieux',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManuelRoute = ManuelRouteImport.update({
+  id: '/manuel',
+  path: '/manuel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MemoriserRoute = MemoriserRouteImport.update({
+  id: '/memoriser',
+  path: '/memoriser',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartagerRoute = PartagerRouteImport.update({
+  id: '/partager',
+  path: '/partager',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PassageRoute = PassageRouteImport.update({
+  id: '/passage',
+  path: '/passage',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonnagesRoute = PersonnagesRouteImport.update({
+  id: '/personnages',
+  path: '/personnages',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrieresRoute = PrieresRouteImport.update({
+  id: '/prieres',
+  path: '/prieres',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfilRoute = ProfilRouteImport.update({
+  id: '/profil',
+  path: '/profil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QuizRoute = QuizRouteImport.update({
+  id: '/quiz',
+  path: '/quiz',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RechercheRoute = RechercheRouteImport.update({
+  id: '/recherche',
+  path: '/recherche',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SignificationsRoute = SignificationsRouteImport.update({
+  id: '/significations',
+  path: '/significations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StatistiquesRoute = StatistiquesRouteImport.update({
+  id: '/statistiques',
+  path: '/statistiques',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EtudeGuideRoute = EtudeGuideRouteImport.update({
+  id: '/etude_/guide',
+  path: '/etude/guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EtudeModelesRoute = EtudeModelesRouteImport.update({
+  id: '/etude_/modeles',
+  path: '/etude/modeles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EtudePlanRoute = EtudePlanRouteImport.update({
+  id: '/etude_/plan',
+  path: '/etude/plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EtudeVersetRoute = EtudeVersetRouteImport.update({
+  id: '/etude_/verset',
+  path: '/etude/verset',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IaThreadIdRoute = IaThreadIdRouteImport.update({
+  id: '/ia_/$threadId',
+  path: '/ia/$threadId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LieuxSlugRoute = LieuxSlugRouteImport.update({
+  id: '/lieux_/$slug',
+  path: '/lieux/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManuelBookIdRoute = ManuelBookIdRouteImport.update({
+  id: '/manuel_/$bookId',
+  path: '/manuel/$bookId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PersonnagesSlugRoute = PersonnagesSlugRouteImport.update({
+  id: '/personnages_/$slug',
+  path: '/personnages/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StrongIdRoute = StrongIdRouteImport.update({
+  id: '/strong/$id',
+  path: '/strong/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EtudePlansIdRoute = EtudePlansIdRouteImport.update({
+  id: '/etude_/plans/$id',
+  path: '/etude/plans/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManuelBookIdChapterRoute = ManuelBookIdChapterRouteImport.update({
+  id: '/manuel_/$bookId_/$chapter',
+  path: '/manuel/$bookId/$chapter',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/abonnement': typeof AbonnementRoute
+  '/academie': typeof AcademieRoute
+  '/admin': typeof AdminRoute
+  '/aide': typeof AideRoute
+  '/application': typeof ApplicationRoute
+  '/auth': typeof AuthRoute
+  '/bible': typeof BibleRoute
+  '/chronologie': typeof ChronologieRoute
+  '/commentaires': typeof CommentairesRoute
+  '/communaute': typeof CommunauteRoute
+  '/comparer': typeof ComparerRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/dictionnaire': typeof DictionnaireRoute
+  '/documents': typeof DocumentsRoute
+  '/etude': typeof EtudeRoute
+  '/generaux': typeof GenerauxRoute
+  '/hors-ligne': typeof HorsLigneRoute
+  '/ia': typeof IaRoute
+  '/journal': typeof JournalRoute
+  '/lieux': typeof LieuxRoute
+  '/manuel': typeof ManuelRoute
+  '/memoriser': typeof MemoriserRoute
+  '/partager': typeof PartagerRoute
+  '/passage': typeof PassageRoute
+  '/personnages': typeof PersonnagesRoute
+  '/prieres': typeof PrieresRoute
+  '/profil': typeof ProfilRoute
+  '/quiz': typeof QuizRoute
+  '/recherche': typeof RechercheRoute
+  '/significations': typeof SignificationsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/statistiques': typeof StatistiquesRoute
+  '/api/chat': typeof ApiChatRoute
+  '/etude/guide': typeof EtudeGuideRoute
+  '/etude/modeles': typeof EtudeModelesRoute
+  '/etude/plan': typeof EtudePlanRoute
+  '/etude/verset': typeof EtudeVersetRoute
+  '/ia/$threadId': typeof IaThreadIdRoute
+  '/lieux/$slug': typeof LieuxSlugRoute
+  '/manuel/$bookId': typeof ManuelBookIdRoute
+  '/personnages/$slug': typeof PersonnagesSlugRoute
+  '/strong/$id': typeof StrongIdRoute
+  '/etude/plans/$id': typeof EtudePlansIdRoute
+  '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/abonnement': typeof AbonnementRoute
+  '/academie': typeof AcademieRoute
+  '/admin': typeof AdminRoute
+  '/aide': typeof AideRoute
+  '/application': typeof ApplicationRoute
+  '/auth': typeof AuthRoute
+  '/bible': typeof BibleRoute
+  '/chronologie': typeof ChronologieRoute
+  '/commentaires': typeof CommentairesRoute
+  '/communaute': typeof CommunauteRoute
+  '/comparer': typeof ComparerRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/dictionnaire': typeof DictionnaireRoute
+  '/documents': typeof DocumentsRoute
+  '/etude': typeof EtudeRoute
+  '/generaux': typeof GenerauxRoute
+  '/hors-ligne': typeof HorsLigneRoute
+  '/ia': typeof IaRoute
+  '/journal': typeof JournalRoute
+  '/lieux': typeof LieuxRoute
+  '/manuel': typeof ManuelRoute
+  '/memoriser': typeof MemoriserRoute
+  '/partager': typeof PartagerRoute
+  '/passage': typeof PassageRoute
+  '/personnages': typeof PersonnagesRoute
+  '/prieres': typeof PrieresRoute
+  '/profil': typeof ProfilRoute
+  '/quiz': typeof QuizRoute
+  '/recherche': typeof RechercheRoute
+  '/significations': typeof SignificationsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/statistiques': typeof StatistiquesRoute
+  '/api/chat': typeof ApiChatRoute
+  '/etude/guide': typeof EtudeGuideRoute
+  '/etude/modeles': typeof EtudeModelesRoute
+  '/etude/plan': typeof EtudePlanRoute
+  '/etude/verset': typeof EtudeVersetRoute
+  '/ia/$threadId': typeof IaThreadIdRoute
+  '/lieux/$slug': typeof LieuxSlugRoute
+  '/manuel/$bookId': typeof ManuelBookIdRoute
+  '/personnages/$slug': typeof PersonnagesSlugRoute
+  '/strong/$id': typeof StrongIdRoute
+  '/etude/plans/$id': typeof EtudePlansIdRoute
+  '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/abonnement': typeof AbonnementRoute
+  '/academie': typeof AcademieRoute
+  '/admin': typeof AdminRoute
+  '/aide': typeof AideRoute
+  '/application': typeof ApplicationRoute
+  '/auth': typeof AuthRoute
+  '/bible': typeof BibleRoute
+  '/chronologie': typeof ChronologieRoute
+  '/commentaires': typeof CommentairesRoute
+  '/communaute': typeof CommunauteRoute
+  '/comparer': typeof ComparerRoute
+  '/confidentialite': typeof ConfidentialiteRoute
+  '/dictionnaire': typeof DictionnaireRoute
+  '/documents': typeof DocumentsRoute
+  '/etude': typeof EtudeRoute
+  '/generaux': typeof GenerauxRoute
+  '/hors-ligne': typeof HorsLigneRoute
+  '/ia': typeof IaRoute
+  '/journal': typeof JournalRoute
+  '/lieux': typeof LieuxRoute
+  '/manuel': typeof ManuelRoute
+  '/memoriser': typeof MemoriserRoute
+  '/partager': typeof PartagerRoute
+  '/passage': typeof PassageRoute
+  '/personnages': typeof PersonnagesRoute
+  '/prieres': typeof PrieresRoute
+  '/profil': typeof ProfilRoute
+  '/quiz': typeof QuizRoute
+  '/recherche': typeof RechercheRoute
+  '/significations': typeof SignificationsRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/statistiques': typeof StatistiquesRoute
+  '/api/chat': typeof ApiChatRoute
+  '/etude_/guide': typeof EtudeGuideRoute
+  '/etude_/modeles': typeof EtudeModelesRoute
+  '/etude_/plan': typeof EtudePlanRoute
+  '/etude_/verset': typeof EtudeVersetRoute
+  '/ia_/$threadId': typeof IaThreadIdRoute
+  '/lieux_/$slug': typeof LieuxSlugRoute
+  '/manuel_/$bookId': typeof ManuelBookIdRoute
+  '/personnages_/$slug': typeof PersonnagesSlugRoute
+  '/strong/$id': typeof StrongIdRoute
+  '/etude_/plans/$id': typeof EtudePlansIdRoute
+  '/manuel_/$bookId_/$chapter': typeof ManuelBookIdChapterRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/abonnement'
+    | '/academie'
+    | '/admin'
+    | '/aide'
+    | '/application'
+    | '/auth'
+    | '/bible'
+    | '/chronologie'
+    | '/commentaires'
+    | '/communaute'
+    | '/comparer'
+    | '/confidentialite'
+    | '/dictionnaire'
+    | '/documents'
+    | '/etude'
+    | '/generaux'
+    | '/hors-ligne'
+    | '/ia'
+    | '/journal'
+    | '/lieux'
+    | '/manuel'
+    | '/memoriser'
+    | '/partager'
+    | '/passage'
+    | '/personnages'
+    | '/prieres'
+    | '/profil'
+    | '/quiz'
+    | '/recherche'
+    | '/significations'
+    | '/sitemap.xml'
+    | '/statistiques'
+    | '/api/chat'
+    | '/etude/guide'
+    | '/etude/modeles'
+    | '/etude/plan'
+    | '/etude/verset'
+    | '/ia/$threadId'
+    | '/lieux/$slug'
+    | '/manuel/$bookId'
+    | '/personnages/$slug'
+    | '/strong/$id'
+    | '/etude/plans/$id'
+    | '/manuel/$bookId/$chapter'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/abonnement'
+    | '/academie'
+    | '/admin'
+    | '/aide'
+    | '/application'
+    | '/auth'
+    | '/bible'
+    | '/chronologie'
+    | '/commentaires'
+    | '/communaute'
+    | '/comparer'
+    | '/confidentialite'
+    | '/dictionnaire'
+    | '/documents'
+    | '/etude'
+    | '/generaux'
+    | '/hors-ligne'
+    | '/ia'
+    | '/journal'
+    | '/lieux'
+    | '/manuel'
+    | '/memoriser'
+    | '/partager'
+    | '/passage'
+    | '/personnages'
+    | '/prieres'
+    | '/profil'
+    | '/quiz'
+    | '/recherche'
+    | '/significations'
+    | '/sitemap.xml'
+    | '/statistiques'
+    | '/api/chat'
+    | '/etude/guide'
+    | '/etude/modeles'
+    | '/etude/plan'
+    | '/etude/verset'
+    | '/ia/$threadId'
+    | '/lieux/$slug'
+    | '/manuel/$bookId'
+    | '/personnages/$slug'
+    | '/strong/$id'
+    | '/etude/plans/$id'
+    | '/manuel/$bookId/$chapter'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
+  id:
+    | '__root__'
+    | '/'
+    | '/abonnement'
+    | '/academie'
+    | '/admin'
+    | '/aide'
+    | '/application'
+    | '/auth'
+    | '/bible'
+    | '/chronologie'
+    | '/commentaires'
+    | '/communaute'
+    | '/comparer'
+    | '/confidentialite'
+    | '/dictionnaire'
+    | '/documents'
+    | '/etude'
+    | '/generaux'
+    | '/hors-ligne'
+    | '/ia'
+    | '/journal'
+    | '/lieux'
+    | '/manuel'
+    | '/memoriser'
+    | '/partager'
+    | '/passage'
+    | '/personnages'
+    | '/prieres'
+    | '/profil'
+    | '/quiz'
+    | '/recherche'
+    | '/significations'
+    | '/sitemap.xml'
+    | '/statistiques'
+    | '/api/chat'
+    | '/etude_/guide'
+    | '/etude_/modeles'
+    | '/etude_/plan'
+    | '/etude_/verset'
+    | '/ia_/$threadId'
+    | '/lieux_/$slug'
+    | '/manuel_/$bookId'
+    | '/personnages_/$slug'
+    | '/strong/$id'
+    | '/etude_/plans/$id'
+    | '/manuel_/$bookId_/$chapter'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AbonnementRoute: typeof AbonnementRoute
+  AcademieRoute: typeof AcademieRoute
+  AdminRoute: typeof AdminRoute
+  AideRoute: typeof AideRoute
+  ApplicationRoute: typeof ApplicationRoute
+  AuthRoute: typeof AuthRoute
+  BibleRoute: typeof BibleRoute
+  ChronologieRoute: typeof ChronologieRoute
+  CommentairesRoute: typeof CommentairesRoute
+  CommunauteRoute: typeof CommunauteRoute
+  ComparerRoute: typeof ComparerRoute
+  ConfidentialiteRoute: typeof ConfidentialiteRoute
+  DictionnaireRoute: typeof DictionnaireRoute
+  DocumentsRoute: typeof DocumentsRoute
+  EtudeRoute: typeof EtudeRoute
+  GenerauxRoute: typeof GenerauxRoute
+  HorsLigneRoute: typeof HorsLigneRoute
+  IaRoute: typeof IaRoute
+  JournalRoute: typeof JournalRoute
+  LieuxRoute: typeof LieuxRoute
+  ManuelRoute: typeof ManuelRoute
+  MemoriserRoute: typeof MemoriserRoute
+  PartagerRoute: typeof PartagerRoute
+  PassageRoute: typeof PassageRoute
+  PersonnagesRoute: typeof PersonnagesRoute
+  PrieresRoute: typeof PrieresRoute
+  ProfilRoute: typeof ProfilRoute
+  QuizRoute: typeof QuizRoute
+  RechercheRoute: typeof RechercheRoute
+  SignificationsRoute: typeof SignificationsRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  StatistiquesRoute: typeof StatistiquesRoute
+  ApiChatRoute: typeof ApiChatRoute
+  EtudeGuideRoute: typeof EtudeGuideRoute
+  EtudeModelesRoute: typeof EtudeModelesRoute
+  EtudePlanRoute: typeof EtudePlanRoute
+  EtudeVersetRoute: typeof EtudeVersetRoute
+  IaThreadIdRoute: typeof IaThreadIdRoute
+  LieuxSlugRoute: typeof LieuxSlugRoute
+  ManuelBookIdRoute: typeof ManuelBookIdRoute
+  PersonnagesSlugRoute: typeof PersonnagesSlugRoute
+  StrongIdRoute: typeof StrongIdRoute
+  EtudePlansIdRoute: typeof EtudePlansIdRoute
+  ManuelBookIdChapterRoute: typeof ManuelBookIdChapterRoute
+  LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
+  LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +650,379 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/abonnement': {
+      id: '/abonnement'
+      path: '/abonnement'
+      fullPath: '/abonnement'
+      preLoaderRoute: typeof AbonnementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/academie': {
+      id: '/academie'
+      path: '/academie'
+      fullPath: '/academie'
+      preLoaderRoute: typeof AcademieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aide': {
+      id: '/aide'
+      path: '/aide'
+      fullPath: '/aide'
+      preLoaderRoute: typeof AideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/application': {
+      id: '/application'
+      path: '/application'
+      fullPath: '/application'
+      preLoaderRoute: typeof ApplicationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/bible': {
+      id: '/bible'
+      path: '/bible'
+      fullPath: '/bible'
+      preLoaderRoute: typeof BibleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chronologie': {
+      id: '/chronologie'
+      path: '/chronologie'
+      fullPath: '/chronologie'
+      preLoaderRoute: typeof ChronologieRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/commentaires': {
+      id: '/commentaires'
+      path: '/commentaires'
+      fullPath: '/commentaires'
+      preLoaderRoute: typeof CommentairesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/communaute': {
+      id: '/communaute'
+      path: '/communaute'
+      fullPath: '/communaute'
+      preLoaderRoute: typeof CommunauteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comparer': {
+      id: '/comparer'
+      path: '/comparer'
+      fullPath: '/comparer'
+      preLoaderRoute: typeof ComparerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/confidentialite': {
+      id: '/confidentialite'
+      path: '/confidentialite'
+      fullPath: '/confidentialite'
+      preLoaderRoute: typeof ConfidentialiteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dictionnaire': {
+      id: '/dictionnaire'
+      path: '/dictionnaire'
+      fullPath: '/dictionnaire'
+      preLoaderRoute: typeof DictionnaireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documents': {
+      id: '/documents'
+      path: '/documents'
+      fullPath: '/documents'
+      preLoaderRoute: typeof DocumentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/etude': {
+      id: '/etude'
+      path: '/etude'
+      fullPath: '/etude'
+      preLoaderRoute: typeof EtudeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/generaux': {
+      id: '/generaux'
+      path: '/generaux'
+      fullPath: '/generaux'
+      preLoaderRoute: typeof GenerauxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/hors-ligne': {
+      id: '/hors-ligne'
+      path: '/hors-ligne'
+      fullPath: '/hors-ligne'
+      preLoaderRoute: typeof HorsLigneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ia': {
+      id: '/ia'
+      path: '/ia'
+      fullPath: '/ia'
+      preLoaderRoute: typeof IaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/journal': {
+      id: '/journal'
+      path: '/journal'
+      fullPath: '/journal'
+      preLoaderRoute: typeof JournalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lieux': {
+      id: '/lieux'
+      path: '/lieux'
+      fullPath: '/lieux'
+      preLoaderRoute: typeof LieuxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manuel': {
+      id: '/manuel'
+      path: '/manuel'
+      fullPath: '/manuel'
+      preLoaderRoute: typeof ManuelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/memoriser': {
+      id: '/memoriser'
+      path: '/memoriser'
+      fullPath: '/memoriser'
+      preLoaderRoute: typeof MemoriserRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partager': {
+      id: '/partager'
+      path: '/partager'
+      fullPath: '/partager'
+      preLoaderRoute: typeof PartagerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/passage': {
+      id: '/passage'
+      path: '/passage'
+      fullPath: '/passage'
+      preLoaderRoute: typeof PassageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personnages': {
+      id: '/personnages'
+      path: '/personnages'
+      fullPath: '/personnages'
+      preLoaderRoute: typeof PersonnagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prieres': {
+      id: '/prieres'
+      path: '/prieres'
+      fullPath: '/prieres'
+      preLoaderRoute: typeof PrieresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profil': {
+      id: '/profil'
+      path: '/profil'
+      fullPath: '/profil'
+      preLoaderRoute: typeof ProfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/quiz': {
+      id: '/quiz'
+      path: '/quiz'
+      fullPath: '/quiz'
+      preLoaderRoute: typeof QuizRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recherche': {
+      id: '/recherche'
+      path: '/recherche'
+      fullPath: '/recherche'
+      preLoaderRoute: typeof RechercheRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/significations': {
+      id: '/significations'
+      path: '/significations'
+      fullPath: '/significations'
+      preLoaderRoute: typeof SignificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/statistiques': {
+      id: '/statistiques'
+      path: '/statistiques'
+      fullPath: '/statistiques'
+      preLoaderRoute: typeof StatistiquesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/etude_/guide': {
+      id: '/etude_/guide'
+      path: '/etude/guide'
+      fullPath: '/etude/guide'
+      preLoaderRoute: typeof EtudeGuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/etude_/modeles': {
+      id: '/etude_/modeles'
+      path: '/etude/modeles'
+      fullPath: '/etude/modeles'
+      preLoaderRoute: typeof EtudeModelesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/etude_/plan': {
+      id: '/etude_/plan'
+      path: '/etude/plan'
+      fullPath: '/etude/plan'
+      preLoaderRoute: typeof EtudePlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/etude_/verset': {
+      id: '/etude_/verset'
+      path: '/etude/verset'
+      fullPath: '/etude/verset'
+      preLoaderRoute: typeof EtudeVersetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ia_/$threadId': {
+      id: '/ia_/$threadId'
+      path: '/ia/$threadId'
+      fullPath: '/ia/$threadId'
+      preLoaderRoute: typeof IaThreadIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lieux_/$slug': {
+      id: '/lieux_/$slug'
+      path: '/lieux/$slug'
+      fullPath: '/lieux/$slug'
+      preLoaderRoute: typeof LieuxSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manuel_/$bookId': {
+      id: '/manuel_/$bookId'
+      path: '/manuel/$bookId'
+      fullPath: '/manuel/$bookId'
+      preLoaderRoute: typeof ManuelBookIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/personnages_/$slug': {
+      id: '/personnages_/$slug'
+      path: '/personnages/$slug'
+      fullPath: '/personnages/$slug'
+      preLoaderRoute: typeof PersonnagesSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/strong/$id': {
+      id: '/strong/$id'
+      path: '/strong/$id'
+      fullPath: '/strong/$id'
+      preLoaderRoute: typeof StrongIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/etude_/plans/$id': {
+      id: '/etude_/plans/$id'
+      path: '/etude/plans/$id'
+      fullPath: '/etude/plans/$id'
+      preLoaderRoute: typeof EtudePlansIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manuel_/$bookId_/$chapter': {
+      id: '/manuel_/$bookId_/$chapter'
+      path: '/manuel/$bookId/$chapter'
+      fullPath: '/manuel/$bookId/$chapter'
+      preLoaderRoute: typeof ManuelBookIdChapterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AbonnementRoute: AbonnementRoute,
+  AcademieRoute: AcademieRoute,
+  AdminRoute: AdminRoute,
+  AideRoute: AideRoute,
+  ApplicationRoute: ApplicationRoute,
+  AuthRoute: AuthRoute,
+  BibleRoute: BibleRoute,
+  ChronologieRoute: ChronologieRoute,
+  CommentairesRoute: CommentairesRoute,
+  CommunauteRoute: CommunauteRoute,
+  ComparerRoute: ComparerRoute,
+  ConfidentialiteRoute: ConfidentialiteRoute,
+  DictionnaireRoute: DictionnaireRoute,
+  DocumentsRoute: DocumentsRoute,
+  EtudeRoute: EtudeRoute,
+  GenerauxRoute: GenerauxRoute,
+  HorsLigneRoute: HorsLigneRoute,
+  IaRoute: IaRoute,
+  JournalRoute: JournalRoute,
+  LieuxRoute: LieuxRoute,
+  ManuelRoute: ManuelRoute,
+  MemoriserRoute: MemoriserRoute,
+  PartagerRoute: PartagerRoute,
+  PassageRoute: PassageRoute,
+  PersonnagesRoute: PersonnagesRoute,
+  PrieresRoute: PrieresRoute,
+  ProfilRoute: ProfilRoute,
+  QuizRoute: QuizRoute,
+  RechercheRoute: RechercheRoute,
+  SignificationsRoute: SignificationsRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
+  StatistiquesRoute: StatistiquesRoute,
+  ApiChatRoute: ApiChatRoute,
+  EtudeGuideRoute: EtudeGuideRoute,
+  EtudeModelesRoute: EtudeModelesRoute,
+  EtudePlanRoute: EtudePlanRoute,
+  EtudeVersetRoute: EtudeVersetRoute,
+  IaThreadIdRoute: IaThreadIdRoute,
+  LieuxSlugRoute: LieuxSlugRoute,
+  ManuelBookIdRoute: ManuelBookIdRoute,
+  PersonnagesSlugRoute: PersonnagesSlugRoute,
+  StrongIdRoute: StrongIdRoute,
+  EtudePlansIdRoute: EtudePlansIdRoute,
+  ManuelBookIdChapterRoute: ManuelBookIdChapterRoute,
+  LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
+  LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
