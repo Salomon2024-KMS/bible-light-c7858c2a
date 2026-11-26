@@ -29,6 +29,11 @@ import { MeditationPlayer } from "@/components/bible/MeditationPlayer";
 import { supabase } from "@/integrations/supabase/client";
 import { syncPersonalData } from "@/lib/local-db";
 import { flushPendingReads } from "@/lib/personal";
+import {
+  completeOAuthCallback,
+  consumePendingOAuthCallback,
+  OAUTH_CALLBACK_EVENT,
+} from "@/lib/google-auth";
 
 
 function NotFoundComponent() {
@@ -185,7 +190,23 @@ function RootComponent() {
     });
     sync();
     window.addEventListener("online", sync);
-    return () => { subscription.unsubscribe(); window.removeEventListener("online", sync); };
+    const handleNativeOAuth = (url: string) => {
+      void completeOAuthCallback(url).then((res) => {
+        if (res.ok) void router.navigate({ to: "/bible", replace: true });
+      });
+    };
+    const pendingOAuth = consumePendingOAuthCallback();
+    if (pendingOAuth) handleNativeOAuth(pendingOAuth);
+    const onNativeOAuth = (e: Event) => {
+      const url = (e as CustomEvent<string>).detail;
+      if (typeof url === "string") handleNativeOAuth(url);
+    };
+    window.addEventListener(OAUTH_CALLBACK_EVENT, onNativeOAuth);
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener("online", sync);
+      window.removeEventListener(OAUTH_CALLBACK_EVENT, onNativeOAuth);
+    };
   }, [queryClient, router]);
   useEffect(() => {
     // Web fonts load without blocking the first paint (avoids a blank screen at launch).
