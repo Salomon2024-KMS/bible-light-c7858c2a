@@ -3,7 +3,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, MapPin, Search, X } from "lucide-react";
 import { PageLoader } from "@/components/layout/PageLoader";
-import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 import {
   brochureIndexQuery,
@@ -12,27 +11,21 @@ import {
   type BrochureSort,
 } from "@/lib/brochures";
 
-const PAGE_SIZE = 60;
-
 export function BrochureCatalog() {
   const { t } = useI18n();
   const { data, isLoading, error } = useQuery(brochureIndexQuery());
   const [query, setQuery] = useState("");
   const [year, setYear] = useState<number | "all">("all");
   const [sort, setSort] = useState<BrochureSort>("date-asc");
-  const [limit, setLimit] = useState(PAGE_SIZE);
 
   const years = useMemo(() => (data ? brochureYears(data) : []), [data]);
   const filtered = useMemo(
     () => (data ? filterBrochures(data, { query, year, sort }) : []),
     [data, query, year, sort],
   );
-  const visible = filtered.slice(0, limit);
 
   if (isLoading) return <PageLoader />;
   if (error || !data) return <p className="text-sm text-destructive">{t("manual.load.error")}</p>;
-
-  const resetLimit = () => setLimit(PAGE_SIZE);
 
   return (
     <div className="space-y-3">
@@ -41,7 +34,7 @@ export function BrochureCatalog() {
         <input
           type="search"
           value={query}
-          onChange={(e) => { setQuery(e.target.value); resetLimit(); }}
+          onChange={(e) => setQuery(e.target.value)}
           placeholder={t("manual.brochure.search")}
           aria-label={t("manual.brochure.search")}
           className="h-10 w-full rounded-xl border border-border bg-card pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
@@ -49,7 +42,7 @@ export function BrochureCatalog() {
         {query ? (
           <button
             type="button"
-            onClick={() => { setQuery(""); resetLimit(); }}
+            onClick={() => setQuery("")}
             aria-label={t("common.close")}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
@@ -63,7 +56,6 @@ export function BrochureCatalog() {
           value={year}
           onChange={(e) => {
             setYear(e.target.value === "all" ? "all" : Number(e.target.value));
-            resetLimit();
           }}
           aria-label={t("manual.brochure.allYears")}
           className="h-9 min-w-0 flex-1 rounded-xl border border-border bg-card px-3 text-sm text-foreground"
@@ -75,7 +67,7 @@ export function BrochureCatalog() {
         </select>
         <select
           value={sort}
-          onChange={(e) => { setSort(e.target.value as BrochureSort); resetLimit(); }}
+          onChange={(e) => setSort(e.target.value as BrochureSort)}
           aria-label={t("manual.brochure.sort.dateAsc")}
           className="h-9 min-w-0 flex-1 rounded-xl border border-border bg-card px-3 text-sm text-foreground"
         >
@@ -94,7 +86,7 @@ export function BrochureCatalog() {
       ) : (
         <>
           <ul className="space-y-2.5">
-            {visible.map((b) => (
+            {filtered.map((b) => (
               <li key={b.c}>
                 <Link
                   to="/manuel/brochure/$code"
@@ -127,16 +119,6 @@ export function BrochureCatalog() {
               </li>
             ))}
           </ul>
-          {visible.length < filtered.length ? (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setLimit((n) => n + PAGE_SIZE)}
-              className="w-full shadow-none"
-            >
-              {t("manual.brochure.loadMore")} ({filtered.length - visible.length})
-            </Button>
-          ) : null}
         </>
       )}
     </div>
