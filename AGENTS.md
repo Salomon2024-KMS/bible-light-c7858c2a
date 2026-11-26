@@ -65,3 +65,4 @@ use the editor.
 - This project is a code copy; its data and users stay in the original Bible Light Lovable project, whose public backend address is in `.env`.
 - Project handover lives in `docs/` (README + full redacted chat history); read it first so a new account keeps prior decisions.
 - Manual brochure selection is a frontend-only pending state until corpus integration; do not query or modify shared library data for it.
+- The Manual entry route is a four-category hub; category lists live at `/manuel/section/$category` so opening the hub never displays a saved category's contents.
