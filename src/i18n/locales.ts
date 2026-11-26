@@ -19,6 +19,21 @@ export type LocaleCode = (typeof locales)[number]["code"];
 export const defaultLocale: LocaleCode = "fr";
 
 const fr = {
+  "manual.title": "Manuel",
+  "manual.subtitle": "Livres d'études, cantiques et paroles de chansons",
+  "manual.study": "Livre d'étude",
+  "manual.hymn": "Cantique",
+  "manual.song": "Parole de chanson",
+  "manual.brochure": "Brochures du message du temps de la fin",
+  "manual.brochure.pending": "Brochures en préparation",
+  "manual.load.error": "Impossible de charger la bibliothèque.",
+  "manual.study.pending": "Livres d'études en préparation",
+  "manual.hymn.pending": "Cantiques en préparation",
+  "manual.song.pending": "Paroles de chansons en préparation",
+  "manual.study.empty": "Aucun livre n'est encore publié. Les livres ajoutés apparaîtront ici.",
+  "manual.hymn.empty": "Aucun recueil de cantiques n'est encore publié. Les recueils ajoutés apparaîtront ici.",
+  "manual.song.empty": "Aucune parole de chanson n'est encore publiée. Les chansons ajoutées apparaîtront ici.",
+  "manual.author": "Auteur :",
   "home.greet.morning": "Paix sur votre matin",
   "study.sec.explore": "Explorer la Bible",
   "study.sec.spirit": "Vie spirituelle",

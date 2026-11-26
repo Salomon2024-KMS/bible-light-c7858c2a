@@ -5,6 +5,8 @@ import { ChevronRight } from "lucide-react";
 import { RI } from "@/components/ui/RealIcons";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { PageLoader } from "@/components/layout/PageLoader";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/I18nProvider";
 import { authorLabel, manualBooksQuery, type ManualCategory } from "@/lib/manual";
 import { autoCacheManualLibrary } from "@/lib/offline";
 
@@ -24,45 +26,55 @@ export const Route = createFileRoute("/manuel")({
 });
 
 function ManualPage() {
-  const [category, setCategory] = useState<ManualCategory>("study");
+  const { t } = useI18n();
+  const [category, setCategory] = useState<ManualCategory | "brochure">("study");
   useEffect(() => {
     const saved = localStorage.getItem("manual-category");
-    if (saved === "hymn" || saved === "study" || saved === "song") setCategory(saved);
+    if (saved === "hymn" || saved === "study" || saved === "song" || saved === "brochure") setCategory(saved);
   }, []);
-  const choose = (c: ManualCategory) => {
+  const choose = (c: ManualCategory | "brochure") => {
     setCategory(c);
     localStorage.setItem("manual-category", c);
   };
-  const { data, isLoading, error } = useQuery(manualBooksQuery(category));
+  const { data, isLoading, error } = useQuery({
+    ...manualBooksQuery(category === "brochure" ? "study" : category),
+    enabled: category !== "brochure",
+  });
   useEffect(() => { void autoCacheManualLibrary(); }, []);
-  const tabs: { id: ManualCategory; label: string; icon: typeof RI.bible }[] = [
-    { id: "study", label: "Livres d'études", icon: RI.dictionary },
-    { id: "hymn", label: "Cantiques", icon: RI.harp },
-    { id: "song", label: "Paroles de chansons", icon: RI.song },
+  const tabs: { id: ManualCategory | "brochure"; label: string; icon: typeof RI.bible }[] = [
+    { id: "study", label: t("manual.study"), icon: RI.dictionary },
+    { id: "hymn", label: t("manual.hymn"), icon: RI.harp },
+    { id: "song", label: t("manual.song"), icon: RI.song },
+    { id: "brochure", label: t("manual.brochure"), icon: RI.openbook },
   ];
   return (
-    <AppScreen title="Manuel" subtitle="Livres d'études, cantiques et paroles de chansons">
-      <div role="tablist" className="grid grid-cols-3 gap-2 rounded-2xl border border-border bg-card p-1">
+    <AppScreen title={t("manual.title")} subtitle={t("manual.subtitle")}>
+      <div role="group" aria-label={t("manual.title")} className="grid grid-cols-2 gap-2">
         {tabs.map(({ id, label, icon: Icon }) => (
-          <button
+          <Button
             key={id}
-            role="tab"
-            aria-selected={category === id}
+            variant={category === id ? "default" : "outline"}
+            aria-pressed={category === id}
             onClick={() => choose(id)}
-            className={`flex min-w-0 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${category === id ? "bg-primary text-primary-foreground shadow-gold" : "text-muted-foreground hover:text-foreground"}`}
+            className="h-28 min-w-0 flex-col gap-2 whitespace-normal px-2 py-3 text-center shadow-none"
           >
-            <Icon size={22} className="shrink-0" />
-            <span className="truncate">{label}</span>
-          </button>
+            <Icon size={28} className="shrink-0" />
+            <span className="max-w-full break-words text-sm leading-tight">{label}</span>
+          </Button>
         ))}
       </div>
-      {isLoading ? <PageLoader /> : error ? (
-        <p className="text-sm text-destructive">Impossible de charger la bibliothèque.</p>
+      {category === "brochure" ? (
+        <section className="py-6 text-center">
+          <RI.openbook size={56} className="mx-auto" />
+          <p className="mt-3 font-display text-lg font-semibold">{t("manual.brochure.pending")}</p>
+        </section>
+      ) : isLoading ? <PageLoader /> : error ? (
+        <p className="text-sm text-destructive">{t("manual.load.error")}</p>
       ) : !data?.length ? (
         <section className="card-premium p-6 text-center">
           {category === "study" ? <RI.dictionary size={56} className="mx-auto" /> : category === "hymn" ? <RI.harp size={56} className="mx-auto" /> : <RI.song size={56} className="mx-auto" />}
-          <p className="mt-3 font-display text-lg font-semibold">{category === "study" ? "Livres d'études en préparation" : category === "hymn" ? "Cantiques en préparation" : "Paroles de chansons en préparation"}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{category === "study" ? "Aucun livre n'est encore publié. Les livres ajoutés apparaîtront ici." : category === "hymn" ? "Aucun recueil de cantiques n'est encore publié. Les recueils ajoutés apparaîtront ici." : "Aucune parole de chanson n'est encore publiée. Les chansons ajoutées apparaîtront ici."}</p>
+          <p className="mt-3 font-display text-lg font-semibold">{t(category === "study" ? "manual.study.pending" : category === "hymn" ? "manual.hymn.pending" : "manual.song.pending")}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t(category === "study" ? "manual.study.empty" : category === "hymn" ? "manual.hymn.empty" : "manual.song.empty")}</p>
         </section>
       ) : (
         <ul className="space-y-3">
@@ -74,7 +86,7 @@ function ManualPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block break-words font-display text-lg font-semibold leading-snug">{b.title}</span>
-                  <span className="block break-words text-xs text-muted-foreground">Auteur : {authorLabel(b.author)}</span>
+                  <span className="block break-words text-xs text-muted-foreground">{t("manual.author")} {authorLabel(b.author)}</span>
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
               </Link>
