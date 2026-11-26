@@ -56,9 +56,10 @@ export const searchBackgrounds = createServerFn({ method: "GET" })
 
 /** Unsplash API guideline: trigger download tracking when a photo is used. */
 export const trackUnsplash = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ url: z.string().url().startsWith("https://api.unsplash.com/") }).parse(d))
+  .inputValidator((d) => z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) }).parse(d))
   .handler(async ({ data }) => {
     const key = process.env['UNSPLASH_ACCESS_KEY'];
-    if (key) await fetch(data.url, { headers: { Authorization: `Client-ID ${key}` } }).catch(() => undefined);
+    // The server builds the only allowed endpoint; callers can't choose the URL.
+    if (key) await fetch(`https://api.unsplash.com/photos/${data.id}/download`, { headers: { Authorization: `Client-ID ${key}` } }).catch(() => undefined);
     return { ok: true };
   });

@@ -2,12 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Lock, Star, Trophy, ShieldAlert } from "lucide-react";
 import { AppScreen } from "@/components/layout/AppScreen";
-import { AdBreak } from "@/components/premium/AdBreak";
 import { meta } from "@/components/layout/SignInGate";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { TranslationKey } from "@/i18n/locales";
 import { useAuth } from "@/hooks/useAuth";
-import { usePremium } from "@/lib/premium";
 import { supabase } from "@/integrations/supabase/client";
 import data from "@/data/mcreveil-quiz.json";
 import { LEVEL_SIZE, doneCount, isPass, key, merge, passed, unlocked, type Progress } from "@/lib/academy";
@@ -27,7 +25,6 @@ const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
 function Academy() {
   const { t } = useI18n();
   const { user } = useAuth();
-  const { adFree } = usePremium();
   const [pr, setPr] = useState<Progress>({});
   const [play, setPlay] = useState<{ p: number; l: number; qs: QQ[]; rescue?: boolean } | null>(null);
   const [i, setI] = useState(0);
@@ -113,9 +110,8 @@ function Academy() {
             </div>
             <div className="mt-5 flex flex-col gap-2">
               {!ok && !play.rescue && (
-                <button className="rounded-xl bg-gold px-4 py-3 text-sm font-semibold text-gold-foreground" onClick={() => (adFree ? startRescue() : setAd(true))}>{t("acad.rescue")}</button>
+                <button className="rounded-xl bg-gold px-4 py-3 text-sm font-semibold text-gold-foreground" onClick={() => startRescue()}>{t("acad.rescue")}</button>
               )}
-              <AdBreak open={ad} reward={t("acad.rescue")} onDone={() => { setAd(false); startRescue(); }} onClose={() => setAd(false)} />
               <button className="rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground" onClick={() => start(play.p, play.l)}>{t("acad.retry")}</button>
               <button className="rounded-xl border px-4 py-3 text-sm" onClick={() => setPlay(null)}>{t("acad.back")}</button>
             </div>

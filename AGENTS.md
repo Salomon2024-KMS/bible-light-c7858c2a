@@ -63,3 +63,4 @@ use the editor.
 - Mobile detection lives in `src/lib/mobile-app.ts` (VITE_MOBILE plus a runtime Capacitor/localhost check), so local-first paths never depend on one build flag.
 - Android meditation uses a Media3 MediaSessionService through the Capacitor MeditationAudio bridge; browser audio remains separate, so notifications, focus, sleep timers and listening-credit expiry survive WebView suspension. Audio cache uses bounded LRU fragments in cacheDir and never touches bundled offline data.
 - This project is a code copy; its data and users stay in the original Bible Light Lovable project, whose public backend address is in `.env`.
+- Project handover lives in `docs/` (README + full redacted chat history); read it first so a new account keeps prior decisions.

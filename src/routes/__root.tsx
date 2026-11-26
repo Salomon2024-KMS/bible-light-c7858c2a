@@ -26,7 +26,6 @@ import { ReadingReminder } from "@/components/plan/ReadingReminder";
 import { AiLauncher } from "@/components/ai/AiLauncher";
 import { FirstLaunchGuide } from "@/components/layout/FirstLaunchGuide";
 import { MeditationPlayer } from "@/components/bible/MeditationPlayer";
-import { AppOpenAd } from "@/components/premium/AppOpenAd";
 import { supabase } from "@/integrations/supabase/client";
 import { syncPersonalData } from "@/lib/local-db";
 import { flushPendingReads } from "@/lib/personal";
@@ -215,7 +214,6 @@ function RootComponent() {
             <AiLauncher />
             <FirstLaunchGuide />
             <MeditationPlayer />
-            <AppOpenAd />
           </div>
         </I18nProvider>
       </ThemeProvider>

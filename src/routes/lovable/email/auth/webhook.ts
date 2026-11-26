@@ -56,11 +56,13 @@ export const Route = createFileRoute("/lovable/email/auth/webhook")({
                 }),
             },
             recovery: {
-              subject: 'Reset your password',
+              subject: 'Votre code de réinitialisation BIBLE LIGHT',
               render: (data) =>
                 React.createElement(RecoveryEmail, {
                   siteName: SITE_NAME,
-                  confirmationUrl: data.url,
+                  siteUrl: SITE_URL,
+                  recipient: data.email,
+                  token: data.token ?? '',
                 }),
             },
             email_change: {

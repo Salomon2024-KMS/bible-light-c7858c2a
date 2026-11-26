@@ -29,7 +29,7 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-const NETWORK_TIMEOUT_MS = 12000;
+const NETWORK_TIMEOUT_MS = 25000;
 
 function isNetworkError(message?: string) {
   return !!message && /failed to fetch|network|load failed|fetch/i.test(message);
@@ -53,7 +53,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [mode, setMode] = useState<"in" | "up">("in");
-  const [step, setStep] = useState<"form" | "verify">("form");
+  const [step, setStep] = useState<"form" | "verify" | "reset">("form");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
@@ -62,7 +62,7 @@ function AuthPage() {
   const [resendIn, setResendIn] = useState(30);
 
   useEffect(() => {
-    if (step !== "verify" || resendIn <= 0) return;
+    if (step === "form" || resendIn <= 0) return;
     const timer = window.setTimeout(() => setResendIn((value) => value - 1), 1000);
     return () => window.clearTimeout(timer);
   }, [resendIn, step]);
@@ -70,6 +70,12 @@ function AuthPage() {
   const friendly = (message?: string) => {
     if (message === "__timeout__") return t("auth.timeout");
     if ((typeof navigator !== "undefined" && navigator.onLine === false) || isNetworkError(message)) return t("auth.offline");
+    const m = (message ?? "").toLowerCase();
+    if (m.includes("invalid login")) return t("auth.err_credentials");
+    if (m.includes("already registered") || m.includes("already been registered")) return t("auth.err_exists");
+    if (m.includes("not confirmed")) return t("auth.err_unconfirmed");
+    if (m.includes("weak") || m.includes("password should")) return t("auth.err_weak");
+    if (m.includes("rate limit") || m.includes("too many") || m.includes("security purposes")) return t("auth.err_rate");
     return message ?? t("auth.timeout");
   };
 
@@ -136,6 +142,42 @@ function AuthPage() {
     }
   };
 
+  const [newPassword, setNewPassword] = useState("");
+
+  const forgot = async () => {
+    setMsg(null);
+    if (!email) { setMsg(t("auth.reset_need_email")); return; }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) { setMsg(t("auth.offline")); return; }
+    setBusy(true);
+    try {
+      const { error } = await withTimeout(supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth` }));
+      if (error) setMsg(friendly(error.message));
+      else { setOtp(""); setNewPassword(""); setStep("reset"); setResendIn(30); }
+    } catch (err) {
+      setMsg(friendly(err instanceof Error ? err.message : undefined));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const reset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (otp.length !== 6 || newPassword.length < 8) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const v = await withTimeout(supabase.auth.verifyOtp({ email, token: otp, type: "recovery" }));
+      if (v.error) { setMsg(isNetworkError(v.error.message) ? t("auth.offline") : t("auth.code_invalid")); return; }
+      const u = await withTimeout(supabase.auth.updateUser({ password: newPassword }));
+      if (u.error) setMsg(friendly(u.error.message));
+      else navigate({ to: "/bible" });
+    } catch (err) {
+      setMsg(friendly(err instanceof Error ? err.message : undefined));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const google = async () => {
     // The Android app never leaves for the browser: Google is hidden there, e-mail sign-in stays in-app.
     if (isMobile) return;
@@ -154,6 +196,44 @@ function AuthPage() {
   }, [user, navigate]);
 
   if (user) return <SignedIn email={user.email ?? ""} />;
+
+  if (step === "reset") {
+    return (
+      <main className="auth-page min-h-dvh px-4 py-8 sm:px-6 sm:py-12">
+        <div className="mx-auto flex min-h-[calc(100dvh-6rem)] max-w-3xl flex-col items-center justify-center">
+          <img src={logo.url} alt={t("app.name")} className="mb-7 h-20 w-36 object-contain" />
+          <section className="auth-verify-card w-full max-w-xl px-6 py-10 text-center sm:px-12 sm:py-12">
+            <h1 className="font-sans text-2xl font-bold sm:text-3xl">{t("auth.reset_title")}</h1>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted-foreground">
+              {t("auth.reset_desc")} <strong className="text-foreground">{maskedEmail}</strong>
+            </p>
+            <form onSubmit={reset} className="mt-8 space-y-4">
+              <InputOTP maxLength={6} pattern={REGEXP_ONLY_DIGITS} value={otp} onChange={setOtp} autoFocus aria-label={t("auth.code_label")} containerClassName="justify-center gap-0">
+                <InputOTPGroup>
+                  {Array.from({ length: 6 }, (_, index) => (
+                    <InputOTPSlot key={index} index={index} className="h-14 w-11 bg-card text-lg sm:w-14" />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+              <PasswordInput required minLength={8} autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} placeholder={t("auth.password")} className="h-12 bg-background" />
+              <Button type="submit" disabled={busy || otp.length !== 6 || newPassword.length < 8} className="h-12 w-full rounded-md text-base">
+                {busy ? t("common.loading") : t("auth.reset_save")}
+              </Button>
+            </form>
+            {msg ? <p role="status" className="mt-4 text-sm text-muted-foreground">{msg}</p> : null}
+            <Button type="button" variant="ghost" disabled={resendIn > 0 || busy} onClick={forgot} className="mt-5">
+              {resendIn > 0 ? `${t("auth.resend_in")} ${resendIn} ${t("auth.seconds")}` : t("auth.resend")}
+            </Button>
+            <div className="mt-3">
+              <Button type="button" variant="ghost" onClick={() => { setStep("form"); setOtp(""); setMsg(null); }} className="text-muted-foreground">
+                <ArrowLeft aria-hidden="true" /> {t("auth.signin")}
+              </Button>
+            </div>
+          </section>
+        </div>
+      </main>
+    );
+  }
 
   if (step === "verify") {
     return (
@@ -243,6 +323,11 @@ function AuthPage() {
                 {busy ? t("common.loading") : mode === "in" ? t("auth.signin") : t("auth.signup")}
               </Button>
             </form>
+            {mode === "in" ? (
+              <Button type="button" variant="link" disabled={busy} onClick={forgot} className="mt-1 h-auto w-full py-1 text-sm text-muted-foreground">
+                {t("auth.forgot")}
+              </Button>
+            ) : null}
             {msg ? <p role="status" className="mt-3 text-center text-sm text-muted-foreground">{msg}</p> : null}
             <Button type="button" variant="link" onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(null); }} className="mt-2 h-auto w-full whitespace-normal py-1 text-center text-gold">
               {mode === "in" ? t("auth.switch_signup") : t("auth.switch_signin")}

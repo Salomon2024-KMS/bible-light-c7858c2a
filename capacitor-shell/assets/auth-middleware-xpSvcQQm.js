@@ -1,0 +1,1 @@
+import{Ct as e}from"./index-CJFni0DC.js";var t=e({type:`function`});export{t};

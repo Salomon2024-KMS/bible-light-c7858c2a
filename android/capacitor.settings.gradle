@@ -2,8 +2,6 @@
 include ':capacitor-android'
 project(':capacitor-android').projectDir = new File('plugins/capacitor-android')
 
-include ':capacitor-community-admob'
-project(':capacitor-community-admob').projectDir = new File('plugins/capacitor-community-admob')
 
 include ':capacitor-filesystem'
 project(':capacitor-filesystem').projectDir = new File('plugins/capacitor-filesystem')

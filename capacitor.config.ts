@@ -12,7 +12,6 @@ const config: CapacitorConfig = {
   },
   android: { allowMixedContent: false },
   plugins: {
-    AdMob: { appId: "ca-app-pub-6810358487629351~3382221048" },
   },
 };
 

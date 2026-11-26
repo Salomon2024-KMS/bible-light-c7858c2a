@@ -25,7 +25,8 @@ export const getCommunityStats = createServerFn({ method: "GET" })
     const q = (quiz.data ?? []).filter((x) => x.updated_at.slice(0, 10) >= since);
 
     const readers = new Map<string, { s: number; ch: number }>();
-    for (const x of r) { const u = readers.get(x.user_id) ?? { s: 0, ch: 0 }; u.s += x.seconds; u.ch++; readers.set(x.user_id, u); }
+    // Rows are capped server-side; a chapter only counts when it was actually read for 30 s.
+    for (const x of r) { const u = readers.get(x.user_id) ?? { s: 0, ch: 0 }; u.s += Math.min(x.seconds, 1800); if (x.seconds >= 30) u.ch++; readers.set(x.user_id, u); }
     const listeners = new Map<string, number>();
     const tracks = new Map<string, number>();
     for (const x of m) { listeners.set(x.user_id, (listeners.get(x.user_id) ?? 0) + x.seconds); tracks.set(x.track_id, (tracks.get(x.track_id) ?? 0) + x.seconds); }

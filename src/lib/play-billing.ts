@@ -1,5 +1,5 @@
 /** Client side Google Play Billing (cordova-plugin-purchase inside the Capacitor Android shell). */
-import { adPlatform } from "./admob";
+import { adPlatform } from "./platform";
 
 export const PLAY_PRODUCT_ID = "premium_monthly";
 export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.biblelight.app";

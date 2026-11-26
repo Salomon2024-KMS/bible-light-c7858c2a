@@ -19,7 +19,6 @@
 
 # AdMob / services Google
 -keep class com.google.android.gms.ads.** { *; }
--keep class com.getcapacitor.community.admob.** { *; }
 -dontwarn com.google.android.gms.**
 
 # Application

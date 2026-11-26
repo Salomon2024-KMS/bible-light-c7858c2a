@@ -1,7 +1,4 @@
 import { useEffect, useState } from "react";
-import { nativeInterstitial } from "@/lib/admob";
-import { AdBreak } from "@/components/premium/AdBreak";
-import { countRead, HYMN_AD_EVERY, STUDY_AD_EVERY, usePremium } from "@/lib/premium";
 import { autoCacheManualBook } from "@/lib/offline";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ImageIcon, Moon, Pause, Sun, Volume2 } from "lucide-react";
@@ -35,14 +32,6 @@ function LessonPage() {
   const n = Number(chapter);
   const { data, isLoading } = useQuery(manualBookQuery(bookId));
   useEffect(() => { void autoCacheManualBook(bookId); }, [bookId]);
-  const { adFree, ready } = usePremium();
-  const [ad, setAd] = useState(false);
-  const kind = (data?.book as { category?: string } | undefined)?.category;
-  useEffect(() => {
-    if (!data || !ready || adFree) return;
-    const hymn = kind === "hymn" || kind === "song";
-    if (countRead(hymn ? "hymn" : "study", hymn ? HYMN_AD_EVERY : STUDY_AD_EVERY)) void nativeInterstitial().then((shown) => { if (!shown) setAd(true); });
-  }, [bookId, n, !!data, ready, adFree, kind]);
   const ch = data?.chapters.find((c) => c.number === n);
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
@@ -72,7 +61,6 @@ function LessonPage() {
   const heading = ch && isHymn ? splitHymnTitle(ch.title, ch.number).name : ch?.title;
   return (
     <article className="mx-auto w-full max-w-2xl px-5 pb-28 pt-0">
-      <AdBreak open={ad} onDone={() => setAd(false)} onClose={() => setAd(false)} />
       <div className="sticky top-0 z-30 -mx-5 flex items-center gap-1 border-b border-border bg-background/95 px-5 py-2 backdrop-blur">
         <Link to="/manuel/$bookId" params={{ bookId }} className="inline-flex min-w-0 flex-1 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4 shrink-0" /> <span className="truncate">{data?.book.title ?? "Manuel"}</span>
