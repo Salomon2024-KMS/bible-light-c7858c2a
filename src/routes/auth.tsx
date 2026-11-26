@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/hooks/useAuth";
 import {
   completeOAuthCallback,
@@ -195,25 +196,40 @@ function AuthPage() {
     }
     setGoogleBusy(true);
     try {
-      const redirectTo = getGoogleRedirectTo(isMobile);
-      const { data, error } = await withTimeout(
-        supabase.auth.signInWithOAuth({
-          provider: "google",
-          options: { redirectTo, skipBrowserRedirect: isMobile },
-        }),
-      );
-      if (error) {
-        setMsg(friendly(error.message));
+      if (isMobile) {
+        const redirectTo = getGoogleRedirectTo(true);
+        const { data, error } = await withTimeout(
+          supabase.auth.signInWithOAuth({
+            provider: "google",
+            options: { redirectTo, skipBrowserRedirect: true },
+          }),
+        );
+        if (error) {
+          setMsg(friendly(error.message));
+          setGoogleBusy(false);
+          return;
+        }
+        if (data?.url) {
+          await openOAuthInSystemBrowser(data.url);
+        } else {
+          setMsg(t("auth.err_google"));
+        }
         setGoogleBusy(false);
         return;
       }
-      if (isMobile && data?.url) {
-        await openOAuthInSystemBrowser(data.url);
+      const result = await withTimeout(
+        lovable.auth.signInWithOAuth("google", {
+          redirect_uri: `${window.location.origin}/auth`,
+        }),
+      );
+      if (result.error) {
+        setMsg(friendly(result.error instanceof Error ? result.error.message : String(result.error)));
         setGoogleBusy(false);
-      } else if (!data?.url) {
-        setMsg(t("auth.err_google"));
-        setGoogleBusy(false);
+        return;
       }
+      if (result.redirected) return;
+      setGoogleBusy(false);
+      navigate({ to: "/bible", replace: true });
     } catch (err) {
       setMsg(friendly(err instanceof Error ? err.message : undefined));
       setGoogleBusy(false);
