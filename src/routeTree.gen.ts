@@ -54,6 +54,7 @@ import { Route as PersonnagesSlugRouteImport } from './routes/personnages_.$slug
 import { Route as StrongIdRouteImport } from './routes/strong.$id'
 import { Route as EtudePlansIdRouteImport } from './routes/etude_.plans.$id'
 import { Route as ManuelBookIdChapterRouteImport } from './routes/manuel_.$bookId_.$chapter'
+import { Route as ManuelBrochureCodeRouteImport } from './routes/manuel_.brochure.$code'
 import { Route as ManuelSectionCategoryRouteImport } from './routes/manuel_.section.$category'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
@@ -283,6 +284,11 @@ const ManuelBookIdChapterRoute = ManuelBookIdChapterRouteImport.update({
   path: '/manuel/$bookId/$chapter',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManuelBrochureCodeRoute = ManuelBrochureCodeRouteImport.update({
+  id: '/manuel_/brochure/$code',
+  path: '/manuel/brochure/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ManuelSectionCategoryRoute = ManuelSectionCategoryRouteImport.update({
   id: '/manuel_/section/$category',
   path: '/manuel/section/$category',
@@ -345,6 +351,7 @@ export interface FileRoutesByFullPath {
   '/strong/$id': typeof StrongIdRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
+  '/manuel/brochure/$code': typeof ManuelBrochureCodeRoute
   '/manuel/section/$category': typeof ManuelSectionCategoryRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -395,6 +402,7 @@ export interface FileRoutesByTo {
   '/strong/$id': typeof StrongIdRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
+  '/manuel/brochure/$code': typeof ManuelBrochureCodeRoute
   '/manuel/section/$category': typeof ManuelSectionCategoryRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -446,6 +454,7 @@ export interface FileRoutesById {
   '/strong/$id': typeof StrongIdRoute
   '/etude_/plans/$id': typeof EtudePlansIdRoute
   '/manuel_/$bookId_/$chapter': typeof ManuelBookIdChapterRoute
+  '/manuel_/brochure/$code': typeof ManuelBrochureCodeRoute
   '/manuel_/section/$category': typeof ManuelSectionCategoryRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
@@ -498,6 +507,7 @@ export interface FileRouteTypes {
     | '/strong/$id'
     | '/etude/plans/$id'
     | '/manuel/$bookId/$chapter'
+    | '/manuel/brochure/$code'
     | '/manuel/section/$category'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -548,6 +558,7 @@ export interface FileRouteTypes {
     | '/strong/$id'
     | '/etude/plans/$id'
     | '/manuel/$bookId/$chapter'
+    | '/manuel/brochure/$code'
     | '/manuel/section/$category'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -598,6 +609,7 @@ export interface FileRouteTypes {
     | '/strong/$id'
     | '/etude_/plans/$id'
     | '/manuel_/$bookId_/$chapter'
+    | '/manuel_/brochure/$code'
     | '/manuel_/section/$category'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
@@ -649,6 +661,7 @@ export interface RootRouteChildren {
   StrongIdRoute: typeof StrongIdRoute
   EtudePlansIdRoute: typeof EtudePlansIdRoute
   ManuelBookIdChapterRoute: typeof ManuelBookIdChapterRoute
+  ManuelBrochureCodeRoute: typeof ManuelBrochureCodeRoute
   ManuelSectionCategoryRoute: typeof ManuelSectionCategoryRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
@@ -971,6 +984,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManuelBookIdChapterRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/manuel_/brochure/$code': {
+      id: '/manuel_/brochure/$code'
+      path: '/manuel/brochure/$code'
+      fullPath: '/manuel/brochure/$code'
+      preLoaderRoute: typeof ManuelBrochureCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/manuel_/section/$category': {
       id: '/manuel_/section/$category'
       path: '/manuel/section/$category'
@@ -1041,6 +1061,7 @@ const rootRouteChildren: RootRouteChildren = {
   StrongIdRoute: StrongIdRoute,
   EtudePlansIdRoute: EtudePlansIdRoute,
   ManuelBookIdChapterRoute: ManuelBookIdChapterRoute,
+  ManuelBrochureCodeRoute: ManuelBrochureCodeRoute,
   ManuelSectionCategoryRoute: ManuelSectionCategoryRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,

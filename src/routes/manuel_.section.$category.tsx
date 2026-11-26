@@ -5,6 +5,7 @@ import { ArrowLeft, ChevronRight } from "lucide-react";
 import { RI } from "@/components/ui/RealIcons";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { PageLoader } from "@/components/layout/PageLoader";
+import { BrochureCatalog } from "@/components/manual/BrochureCatalog";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 import { authorLabel, manualBooksQuery } from "@/lib/manual";
@@ -55,10 +56,7 @@ function ManualSection() {
         <h2 className="min-w-0 break-words font-display text-xl font-semibold leading-snug">{t(category === "brochure" ? "manual.brochure" : `manual.${libraryCategory}`)}</h2>
       </div>
       {category === "brochure" ? (
-        <section className="py-6 text-center">
-          <Icon size={56} className="mx-auto" />
-          <p className="mt-3 font-display text-lg font-semibold">{t("manual.brochure.pending")}</p>
-        </section>
+        <BrochureCatalog />
       ) : isLoading ? <PageLoader /> : error ? (
         <p className="text-sm text-destructive">{t("manual.load.error")}</p>
       ) : !data?.length ? (

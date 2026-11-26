@@ -122,7 +122,8 @@ export async function kvGet<T>(key: string): Promise<T | null> {
     });
   } catch { return null; }
 }
-async function kvSet(key: string, value: unknown) {
+export async function kvSet(key: string, value: unknown) {
+  if (typeof indexedDB === "undefined") return;
   const db = await open();
   await new Promise<void>((res, rej) => {
     const tx = db.transaction(KV, "readwrite");

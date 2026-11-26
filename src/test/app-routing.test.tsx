@@ -14,6 +14,13 @@ describe("App routing", () => {
     expect(matches.at(-1)?.params).toEqual({ category });
   });
 
+  it("matches a brochure reader route by sermon code", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const matches = router.matchRoutes("/manuel/brochure/63-0324E");
+    expect(matches.at(-1)?.routeId).toBe("/manuel_/brochure/$code");
+    expect(matches.at(-1)?.params).toEqual({ code: "63-0324E" });
+  });
+
   it("matches a page for / instead of falling back to not found", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
 
