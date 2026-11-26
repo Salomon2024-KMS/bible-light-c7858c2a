@@ -3,6 +3,8 @@
 - [x] Brochures du Message (source Shekinah) : 1 156 sermons extraits et embarqués hors ligne (`public/brochures/`), catalogue filtrable dans `/manuel/section/brochure`, lecteur par paragraphes numérotés dans `/manuel/brochure/$code`.
 - [x] Manuel : accueil à quatre boutons et listes dans des sections séparées ; parcours réels et affichage vérifiés à 635×537, 390×844 et 1280×1800 ; cinq tests de navigation passent.
 
+- [x] Barre de recherche du catalogue des brochures : une seule croix qui efface le texte sans quitter le champ ; cinq tests et parcours navigateur (635×537) vérifiés.
+
 - [x] Lecteur Bible : recherche masquée au défilement et pendant l’audio ; enchaînement chapitre/livre fiabilisé ; six tests et parcours navigateur Jean 1→2 / Matthieu 28→Marc 1 validés avec voix simulée.
 - [ ] Livraison Android de ces corrections : régénérer les fichiers embarqués et créer un nouvel AAB signé dans Android Studio ; test sur téléphone réel restant.
 

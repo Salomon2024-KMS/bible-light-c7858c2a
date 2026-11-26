@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -38,6 +38,7 @@ function BrochureReaderPage() {
   const [fontSize, setFontSize] = useState(17);
   const [showFind, setShowFind] = useState(false);
   const [findQuery, setFindQuery] = useState("");
+  const findRef = useRef<HTMLInputElement>(null);
   const [jumpVal, setJumpVal] = useState("");
   const [activePara, setActivePara] = useState<number | null>(null);
   const [sel, setSel] = useState("");
@@ -131,14 +132,16 @@ function BrochureReaderPage() {
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <div className="relative min-w-0 flex-1">
               <input
-                type="search"
+                ref={findRef}
+                type="text"
+                inputMode="search"
                 value={findQuery}
                 onChange={(e) => setFindQuery(e.target.value)}
                 placeholder={t("manual.brochure.find")}
                 className="h-9 w-full rounded-lg border border-border bg-card px-3 pr-8 text-sm text-foreground"
               />
               {findQuery ? (
-                <button type="button" onClick={() => setFindQuery("")} aria-label={t("common.close")} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground">
+                <button type="button" onClick={() => { setFindQuery(""); findRef.current?.focus(); }} aria-label={t("common.clear")} className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground">
                   <X className="h-4 w-4" />
                 </button>
               ) : null}

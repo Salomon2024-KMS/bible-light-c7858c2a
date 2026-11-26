@@ -4,6 +4,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The app draws its own clear (X) button in search fields; hide the browser's
+   native one so a field never shows two crosses at once. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 /*
  * BIBLE LIGHT design system.
  * Palette: bleu nuit (nuit), ivoire (ivory), or (gold).

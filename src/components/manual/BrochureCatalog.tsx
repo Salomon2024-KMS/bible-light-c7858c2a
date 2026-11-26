@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, MapPin, Search, X } from "lucide-react";
@@ -17,6 +17,7 @@ export function BrochureCatalog() {
   const [query, setQuery] = useState("");
   const [year, setYear] = useState<number | "all">("all");
   const [sort, setSort] = useState<BrochureSort>("date-asc");
+  const searchRef = useRef<HTMLInputElement>(null);
 
   const years = useMemo(() => (data ? brochureYears(data) : []), [data]);
   const filtered = useMemo(
@@ -32,7 +33,9 @@ export function BrochureCatalog() {
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <input
-          type="search"
+          ref={searchRef}
+          type="text"
+          inputMode="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t("manual.brochure.search")}
@@ -42,8 +45,11 @@ export function BrochureCatalog() {
         {query ? (
           <button
             type="button"
-            onClick={() => setQuery("")}
-            aria-label={t("common.close")}
+            onClick={() => {
+              setQuery("");
+              searchRef.current?.focus();
+            }}
+            aria-label={t("common.clear")}
             className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" />

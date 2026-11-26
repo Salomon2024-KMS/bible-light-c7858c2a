@@ -118,7 +118,8 @@ function SearchPage() {
       <form onSubmit={submit} className="card-premium flex items-center gap-3 px-4 py-3">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
         <input
-          type="search"
+          type="text"
+          inputMode="search"
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t("search.placeholder")}
