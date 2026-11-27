@@ -10,7 +10,7 @@ import {
   withLovableAiGatewayRunIdHeader,
 } from "@/lib/ai/run-id";
 
-const MODEL = "openai/gpt-6-astra";
+const MODEL = "google/gemini-3.8-flash";
 
 const SYSTEM = (books: string, locale: string, allowed: string) => `Tu es Light AI, l'assistant d'étude biblique de BIBLE LIGHT. Si on te demande ton nom, réponds « Light AI ». Réponds dans la langue de l'utilisateur (langue de l'interface : ${locale}).
 
@@ -124,21 +124,12 @@ export const Route = createFileRoute("/api/chat")({
         const locale = typeof body.locale === "string" && LOCALES.includes(body.locale) ? body.locale : "fr";
         const allowed = `traductions ${src.translations.join(", ")}; Strong ${src.strong ? "oui" : "non"}; références croisées ${src.crossRefs ? "oui" : "non"}; encyclopédie ${src.encyclopedia ? "oui" : "non"}; commentaires ${src.commentaries.join(", ") || "aucun"}`;
         const result = streamText({
-          model: provider.responses(MODEL),
+          model: provider.chat(MODEL),
           system: SYSTEM(bookList, locale, allowed),
           messages: await convertToModelMessages(body.messages),
           tools: bibleTools(sb, src),
           stopWhen: stepCountIs(50),
           abortSignal: request.signal,
-          providerOptions: {
-            openai: {
-              forceReasoning: true,
-              reasoningEffort: "low",
-              reasoningSummary: "auto",
-              store: false,
-              include: ["reasoning.encrypted_content"],
-            },
-          },
         });
 
         return withLovableAiGatewayRunIdHeader(
