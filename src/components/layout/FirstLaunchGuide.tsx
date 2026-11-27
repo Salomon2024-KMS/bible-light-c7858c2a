@@ -4,6 +4,8 @@ import { BookOpen, Compass, LayoutGrid, Settings2, Sparkles } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { TranslationKey } from "@/i18n/locales";
+import { isMobileApp } from "@/lib/mobile-app";
+import { CONSENT_EVENT } from "./ConsentBanner";
 
 const KEY = "biblelight_guide_seen";
 const CONSENT = "bible-light.consent";
@@ -23,19 +25,29 @@ export function FirstLaunchGuide() {
   const location = useLocation();
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
+  const blocked = location.pathname === "/auth" || location.pathname.startsWith("/admin");
 
   useEffect(() => {
     const check = () => {
-      if (!localStorage.getItem(KEY) && localStorage.getItem(CONSENT)) setOpen(true);
+      if (blocked || localStorage.getItem(KEY)) return;
+      if (isMobileApp) {
+        localStorage.setItem(KEY, "1");
+        setOpen(true);
+      } else if (localStorage.getItem(CONSENT)) {
+        setOpen(true);
+      }
     };
     check();
-    const id = window.setInterval(check, 1500);
     const replay = () => { setI(0); setOpen(true); };
+    window.addEventListener(CONSENT_EVENT, check);
     window.addEventListener(EVENT, replay);
-    return () => { window.clearInterval(id); window.removeEventListener(EVENT, replay); };
-  }, []);
+    return () => {
+      window.removeEventListener(CONSENT_EVENT, check);
+      window.removeEventListener(EVENT, replay);
+    };
+  }, [blocked]);
 
-  if (!open || location.pathname === "/auth" || location.pathname.startsWith("/admin")) return null;
+  if (!open || blocked) return null;
 
   const close = () => { localStorage.setItem(KEY, "1"); setOpen(false); };
   const step = steps[i] ?? steps[0];
