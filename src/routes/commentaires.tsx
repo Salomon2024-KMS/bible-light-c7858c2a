@@ -1,15 +1,13 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { PageLoader } from "@/components/layout/PageLoader";
 import { useI18n } from "@/i18n/I18nProvider";
 import { booksQuery, DEFAULT_TR } from "@/lib/bible";
-import { getCommentary } from "@/lib/commentary.functions";
-import { loadCommentary } from "@/lib/commentary-local";
+import { useCommentary } from "@/lib/commentary-local";
 
 export const Route = createFileRoute("/commentaires")({
   staticData: { sitemap: true },
@@ -43,12 +41,7 @@ function CommentaryPage() {
   const books = useQuery(booksQuery).data;
   const book = books?.find((x) => x.num === b);
   const go = (nb: number, nc: number) => navigate({ to: "/commentaires", search: { b: nb, c: nc } });
-  const fetchIt = useServerFn(getCommentary);
-  const { data, isLoading } = useQuery({
-    queryKey: ["commentary", id, b, c, locale],
-    queryFn: () => loadCommentary(() => fetchIt({ data: { id, book: b, chapter: c, locale } }), { id, book: b, chapter: c, locale }),
-    staleTime: Infinity,
-  });
+  const { data, isLoading, isTranslating } = useCommentary({ id, book: b, chapter: c, locale });
 
   return (
     <AppScreen title={t("comm.title")} subtitle={t("comm.subtitle")}>
@@ -75,6 +68,7 @@ function CommentaryPage() {
       <div className="card-premium p-4">
         {isLoading ? <PageLoader /> : data && data.items.length ? (
           <div className="space-y-3">
+            {isTranslating ? <p className="text-xs text-gold">{t("common.loading")}</p> : null}
             {data.items.map((it) => (
               <p key={it.verse} className="text-sm leading-relaxed"><span className="mr-1 font-semibold text-gold">v.{it.verse}</span>{it.text}</p>
             ))}

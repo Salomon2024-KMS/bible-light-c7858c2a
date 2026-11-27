@@ -1,6 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { ChevronLeft, Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -9,8 +8,7 @@ import { AppScreen } from "@/components/layout/AppScreen";
 import { useI18n } from "@/i18n/I18nProvider";
 import { booksQuery, chapterQuery, crossRefsQuery, fetchVerses, refLabel, stripTags, translationsQuery } from "@/lib/bible";
 import { usePreferredTranslation } from "@/lib/preferred-translation";
-import { getCommentary } from "@/lib/commentary.functions";
-import { loadCommentary } from "@/lib/commentary-local";
+import { useCommentary } from "@/lib/commentary-local";
 import { createThread } from "@/lib/ai-threads";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -50,12 +48,7 @@ function VerseStudy() {
     enabled: !!xrefs?.length,
     queryFn: () => fetchVerses(tr, (xrefs ?? []).slice(0, 8).map((r) => ({ book: r.to_book, chapter: r.to_chapter, verse: r.to_verse }))),
   });
-  const fetchComm = useServerFn(getCommentary);
-  const { data: commentary, isLoading: cl } = useQuery({
-    queryKey: ["comm", comm, b, c, locale],
-    staleTime: Infinity,
-    queryFn: () => loadCommentary(() => fetchComm({ data: { id: comm, book: b, chapter: c, locale } }), { id: comm, book: b, chapter: c, locale }),
-  });
+  const { data: commentary, isLoading: cl, isTranslating } = useCommentary({ id: comm, book: b, chapter: c, locale, verse: v });
   const book = books?.find((x) => x.num === b);
   const verse = chapter?.find((x) => x.verse === v);
   const label = refLabel(books, b, c, v, locale);
@@ -126,6 +119,7 @@ function VerseStudy() {
           ))}
         </div>
         <div className="mt-3 text-sm leading-relaxed">
+          {isTranslating ? <p className="mb-2 text-xs text-gold">{t("common.loading")}</p> : null}
           {cl ? t("common.loading") : commItems.length ? commItems.map((i) => <p key={i.verse}><span className="font-semibold">v. {i.verse} — </span>{i.text.slice(0, 1800)}</p>) : <p className="text-muted-foreground">{t("verse_study.none")}</p>}
         </div>
         {commentary?.source ? <p className="mt-3 text-[11px] text-muted-foreground">{commentary.source}{commentary.translated ? ` · ${t("study.commentary.translated")}` : ""}</p> : null}

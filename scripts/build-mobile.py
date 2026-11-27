@@ -37,7 +37,8 @@ for p in SHELL.iterdir():
     shutil.rmtree(p) if p.is_dir() else p.unlink()
 for p in DIST.iterdir():
     if p.name in ("sw.js", "_headers"): continue
-    (shutil.copytree if p.is_dir() else shutil.copy2)(p, SHELL / p.name)
+    if p.is_dir(): shutil.copytree(p, SHELL / p.name, dirs_exist_ok=True)
+    else: shutil.copy2(p, SHELL / p.name)
 shutil.copy2(ROOT / "scripts/mobile/offline-api.js", SHELL / "offline-api.js")
 
 # Web fonts, stored locally.

@@ -1,6 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { z } from "zod";
 import { ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
@@ -11,8 +10,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import type { TranslationKey } from "@/i18n/locales";
 import { booksQuery, chapterQuery, DEFAULT_TR, refLabel, stripTags, type Book } from "@/lib/bible";
 import { chapterEntitiesQuery, chapterStrongsQuery, chapterXrefsQuery, formatYear } from "@/lib/encyclo";
-import { getCommentary } from "@/lib/commentary.functions";
-import { loadCommentary } from "@/lib/commentary-local";
+import { useCommentary } from "@/lib/commentary-local";
 import { createThread } from "@/lib/ai-threads";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -191,8 +189,7 @@ const COMMENTARY_IDS = [
 function CommentaryTab({ b, c }: { b: number; c: number }) {
   const { t, locale } = useI18n();
   const [id, setId] = useState<(typeof COMMENTARY_IDS)[number][0]>("matthew-henry");
-  const fetchIt = useServerFn(getCommentary);
-  const { data, isLoading } = useQuery({ queryKey: ["commentary", id, b, c, locale], queryFn: () => loadCommentary(() => fetchIt({ data: { id, book: b, chapter: c, locale } }), { id, book: b, chapter: c, locale }), staleTime: Infinity });
+  const { data, isLoading, isTranslating } = useCommentary({ id, book: b, chapter: c, locale });
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-2">
@@ -201,7 +198,7 @@ function CommentaryTab({ b, c }: { b: number; c: number }) {
         ))}
       </div>
       <p className="text-xs text-muted-foreground">{t("study.commentary.notice")}</p>
-      {isLoading ? <PageLoader /> : null}
+      {isLoading ? <PageLoader /> : isTranslating ? <p className="text-xs text-gold">{t("common.loading")}</p> : null}
       {data && data.items.length ? (
         <>
           <div className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
