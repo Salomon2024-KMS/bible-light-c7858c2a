@@ -22,6 +22,18 @@ import com.google.common.util.concurrent.ListenableFuture;
 public class MeditationAudioPlugin extends Plugin {
     private ListenableFuture<MediaController> future;
     private MediaController controller;
+    private byte[] artworkBytes;
+    private byte[] loadArtwork() {
+        if (artworkBytes != null) return artworkBytes;
+        try (java.io.InputStream in = getContext().getResources().openRawResource(R.drawable.logo_media);
+             java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream()) {
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            artworkBytes = out.toByteArray();
+        } catch (Exception ignored) { /* fallback to artworkUri */ }
+        return artworkBytes;
+    }
     private void withController(PluginCall call, Runnable action) {
         getActivity().runOnUiThread(() -> {
             if (controller != null && controller.isConnected()) { action.run(); return; }
@@ -68,10 +80,14 @@ public class MeditationAudioPlugin extends Plugin {
             String id = call.getString("id", "");
             MediaItem current = controller.getCurrentMediaItem();
             if (current == null || !current.mediaId.equals(id) || call.getBoolean("replace", false)) {
+                MediaMetadata.Builder meta = new MediaMetadata.Builder()
+                    .setTitle(call.getString("title", ""))
+                    .setArtist("BIBLE LIGHT").setAlbumTitle("BIBLE LIGHT")
+                    .setArtworkUri(Uri.parse("android.resource://" + getContext().getPackageName() + "/drawable/logo_media"));
+                byte[] art = loadArtwork();
+                if (art != null && art.length > 0) meta.setArtworkData(art, MediaMetadata.PICTURE_TYPE_FRONT_COVER);
                 controller.setMediaItem(new MediaItem.Builder().setMediaId(id).setUri(Uri.parse(url))
-                    .setMediaMetadata(new MediaMetadata.Builder().setTitle(call.getString("title", ""))
-                        .setArtist("BIBLE LIGHT").setAlbumTitle("BIBLE LIGHT")
-                        .setArtworkUri(Uri.parse("android.resource://" + getContext().getPackageName() + "/mipmap/ic_launcher")).build()).build());
+                    .setMediaMetadata(meta.build()).build());
                 double at = call.getDouble("position", 0.0);
                 if (at > 0) controller.seekTo((long)(at * 1000));
             }

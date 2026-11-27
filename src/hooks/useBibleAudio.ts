@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isMeditationActive } from "@/lib/meditation-audio";
+import logo from "@/assets/bible-light-logo.png.asset.json";
 
 const KEY = "bible-light.audio";
 type Saved = { id: string; index: number; rate: number; continuous: boolean };
@@ -93,7 +94,11 @@ export function useBibleAudio(opts: { id: string; texts: string[]; lang: string;
       speechSynthesis.speak(u);
     };
     if ("mediaSession" in navigator && !isMeditationActive()) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: o.title, artist: "Bible Light" });
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: o.title,
+        artist: "Bible Light",
+        artwork: [{ src: new URL(logo.url, window.location.origin).href, sizes: "1254x1254", type: "image/png" }],
+      });
       navigator.mediaSession.setActionHandler("pause", () => stop());
     }
     // Voices load asynchronously on first use; wait briefly for them.
