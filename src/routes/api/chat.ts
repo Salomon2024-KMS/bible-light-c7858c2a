@@ -79,10 +79,11 @@ export const Route = createFileRoute("/api/chat")({
         const { data: thread } = await sb.from("ai_threads").select("id,title").eq("id", body.threadId).maybeSingle();
         if (!thread) return new Response("Not found", { status: 404 });
 
-        // Limitation anti-abus : 60 questions par heure et par utilisateur
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        // Limitation anti-abus : 60 questions par heure et par utilisateur (table serveur inviolable)
         const since = new Date(Date.now() - 3600_000).toISOString();
-        const { count } = await sb.from("ai_messages").select("id", { count: "exact", head: true })
-          .eq("user_id", userData.user.id).eq("role", "user").gte("created_at", since);
+        const { count } = await supabaseAdmin.from("ai_rate_events").select("id", { count: "exact", head: true })
+          .eq("user_id", userData.user.id).gte("created_at", since);
         if ((count ?? 0) >= 60) return new Response("Rate limit", { status: 429 });
 
         const apiKey = process.env["LOVABLE_API_KEY"];
@@ -91,9 +92,11 @@ export const Route = createFileRoute("/api/chat")({
         const { data: books } = await sb.from("books").select("num,name_fr,name_en").order("num");
         const bookList = (books ?? []).map((b) => `${b.num} ${b.name_fr}/${b.name_en}`).join("; ");
 
+        await supabaseAdmin.from("ai_rate_events").insert({ user_id: userData.user.id });
+
         const last = body.messages[body.messages.length - 1];
         if (last?.role === "user") {
-          await sb.from("ai_messages").upsert(
+          await supabaseAdmin.from("ai_messages").upsert(
             { thread_id: thread.id, user_id: userData.user.id, msg_id: last.id, role: "user", parts: last.parts as never },
             { onConflict: "thread_id,msg_id" },
           );
@@ -131,7 +134,7 @@ export const Route = createFileRoute("/api/chat")({
             originalMessages: body.messages,
             sendReasoning: true,
             onFinish: async ({ responseMessage }) => {
-              const { error } = await sb.from("ai_messages").upsert(
+              const { error } = await supabaseAdmin.from("ai_messages").upsert(
                 {
                   thread_id: thread.id,
                   user_id: userData.user.id,

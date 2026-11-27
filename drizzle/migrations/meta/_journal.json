@@ -8,6 +8,13 @@
       "when": 1795722465333,
       "tag": "0000_init_bible_light_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795794839257,
+      "tag": "0001_harden_rls_and_server_writes",
+      "breakpoints": true
     }
   ]
 }

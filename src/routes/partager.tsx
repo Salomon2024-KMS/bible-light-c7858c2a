@@ -206,7 +206,7 @@ function SharePage() {
 
   const pick = (b: Background) => {
     setBg(b);
-    if (b.source === "unsplash" && b.id.startsWith("us-")) void track({ data: { id: b.id.slice(3) } });
+    if (b.source === "unsplash" && b.id.startsWith("us-")) void track({ data: { id: b.id.slice(3) } }).catch(() => undefined);
   };
   const encode = (q: number) => new Promise<Blob | null>((r) => canvas.current ? canvas.current.toBlob(r, "image/jpeg", q) : r(null));
   const blob = () => ready.current ? Promise.resolve(ready.current) : encode(0.95);

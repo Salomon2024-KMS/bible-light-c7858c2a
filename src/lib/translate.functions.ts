@@ -83,9 +83,10 @@ export const translateStrong = createServerFn({ method: "POST" })
     const hit = cache[input.locale];
     if (hit && hasCompleteTranslation(orig, hit)) return { ...hit, translated: true };
     if (!orig.definition && !orig.kjvDef && !orig.derivation) return orig;
-    // Only signed-in users may trigger paid AI translation and write to the shared cache.
+    // Only signed-in users may trigger paid AI translation; only content staff may update the shared dictionary.
     const { getOptionalUserId } = await import("./optional-auth.server");
-    if (!(await getOptionalUserId())) return orig;
+    const userId = await getOptionalUserId();
+    if (!userId) return orig;
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) return orig;
     const target = LANGS[input.locale] ?? "français";
@@ -109,7 +110,13 @@ export const translateStrong = createServerFn({ method: "POST" })
         translated: true,
       };
       const entry = { definition: out.definition, kjvDef: out.kjvDef, derivation: out.derivation };
-      // Never overwrite an existing complete translation: write only to fill a missing cache entry.
+      const { data: staffRoles } = await supabaseAdmin
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", userId)
+        .in("role", ["super_admin", "admin", "content_manager"]);
+      if (!staffRoles?.length) return out;
+      // Only verified content staff persist missing translations to the shared dictionary table.
       const { data: fresh } = await supabaseAdmin.from("strongs").select("definition_fr,kjv_def_fr,derivation_fr,i18n").eq("id", input.id).maybeSingle();
       const freshCache = (fresh?.i18n ?? {}) as typeof cache;
       const already = input.locale === "fr"

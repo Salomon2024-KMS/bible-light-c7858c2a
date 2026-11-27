@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { recordReading } from "./reading-log.functions";
 
 /* ---------- Reading log (stats) ---------- */
 type PendingRead = { day: string; book: number; chapter: number; seconds: number };
@@ -19,12 +20,8 @@ export function mergePending(list: PendingRead[], r: PendingRead): PendingRead[]
 }
 
 async function sendReading(r: PendingRead) {
-  const { data, error } = await supabase.from("reading_log").select("id,seconds").match({ day: r.day, book: r.book, chapter: r.chapter }).maybeSingle();
-  if (error) throw error;
-  const res = data
-    ? await supabase.from("reading_log").update({ seconds: data.seconds + r.seconds }).eq("id", data.id)
-    : await supabase.from("reading_log").insert(r);
-  if (res.error) throw res.error;
+  const seconds = Math.min(Math.max(1, Math.round(r.seconds)), 600);
+  await recordReading({ data: { book: r.book, chapter: r.chapter, seconds } });
 }
 
 /** Records reading time; kept on the device while offline or signed out, sent when connection returns. */

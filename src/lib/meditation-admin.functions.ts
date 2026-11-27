@@ -44,12 +44,12 @@ export const deleteMeditationTrack = createServerFn({ method: "POST" })
 
 /** Public: short-lived listening URL for an active stored track (the bucket itself stays private, no listing). */
 export const getMeditationAudioUrl = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ path: z.string().trim().min(1).max(300) }).parse(d))
+  .inputValidator((d) => z.object({ path: z.string().trim().min(1).max(300).regex(/^[a-zA-Z0-9._/-]+$/).refine((p) => !p.includes("..") && !p.startsWith("/")) }).parse(d))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await supabaseAdmin.from("meditation_tracks").select("id").eq("url", `storage:${data.path}`).eq("active", true).maybeSingle();
     if (!row) return { url: null as string | null };
-    // 4 h link (fetched fresh on each play): covers long continuous sessions; ad/credit rules are enforced client-side per listening hour.
-    const { data: signed } = await supabaseAdmin.storage.from("meditation-audio").createSignedUrl(data.path, 60 * 60 * 4);
+    // Short 5-minute signed URL so deactivated or removed tracks expire promptly; the player refreshes on demand while active.
+    const { data: signed } = await supabaseAdmin.storage.from("meditation-audio").createSignedUrl(data.path, 60 * 5);
     return { url: signed?.signedUrl ?? null };
   });

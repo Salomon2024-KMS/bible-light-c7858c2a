@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { Lock, Star, Trophy, ShieldAlert } from "lucide-react";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { meta } from "@/components/layout/SignInGate";
@@ -9,6 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import data from "@/data/mcreveil-quiz.json";
 import { LEVEL_SIZE, doneCount, isPass, key, merge, passed, unlocked, type Progress } from "@/lib/academy";
+import { submitQuizAttempt } from "@/lib/quiz.functions";
 
 export const Route = createFileRoute("/academie")({
   staticData: { sitemap: true },
@@ -25,6 +27,7 @@ const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
 function Academy() {
   const { t } = useI18n();
   const { user } = useAuth();
+  const submitAttempt = useServerFn(submitQuizAttempt);
   const [pr, setPr] = useState<Progress>({});
   const [play, setPlay] = useState<{ p: number; l: number; qs: QQ[]; rescue?: boolean } | null>(null);
   const [i, setI] = useState(0);
@@ -44,7 +47,6 @@ function Academy() {
   const save = (next: Progress) => {
     setPr(next);
     localStorage.setItem(LS, JSON.stringify(next));
-    if (user) void supabase.from("quiz_progress").upsert({ user_id: user.id, data: next, updated_at: new Date().toISOString() });
   };
   const done = doneCount(pr);
   const pct = Math.round((done / 75) * 100);
@@ -77,12 +79,6 @@ function Academy() {
     if (!q) {
       const total = play.qs.length;
       const ok = play.rescue ? score === total : isPass(score, total);
-      if (ok && !passed(pr, play.p, play.l)) {
-        const val = play.rescue ? Math.ceil(LEVEL_SIZE * 0.7) : score;
-        queueMicrotask(() => save({ ...pr, [key(play.p, play.l)]: Math.max(pr[key(play.p, play.l)] ?? 0, val) }));
-      } else if (!play.rescue && score > (pr[key(play.p, play.l)] ?? 0)) {
-        queueMicrotask(() => save({ ...pr, [key(play.p, play.l)]: score }));
-      }
       return (
         <AppScreen title={t("acad.title")} subtitle={t(`acad.part.${play.p}` as TranslationKey)}>
           {banner}
@@ -120,9 +116,34 @@ function Academy() {
       );
     }
     const pick = (k: number) => {
-      if (q.answers.includes(k)) setScore((s) => s + 1);
-      setPicks((a) => [...a, k]);
+      const nextScore = score + (q.answers.includes(k) ? 1 : 0);
+      const nextPicks = [...picks, k];
+      setScore(nextScore);
+      setPicks(nextPicks);
       setI(i + 1);
+      if (i + 1 === play.qs.length) {
+        if (user) {
+          void submitAttempt({
+            data: {
+              part: play.p,
+              level: play.l,
+              rescue: !!play.rescue,
+              answers: play.qs.map((qq, idx) => ({ q: qq.q, pick: nextPicks[idx] ?? -1 })),
+            },
+          })
+            .then((res) => save(res.progress))
+            .catch(() => undefined);
+        } else {
+          const total = play.qs.length;
+          const ok = play.rescue ? nextScore === total : isPass(nextScore, total);
+          if (ok && !passed(pr, play.p, play.l)) {
+            const val = play.rescue ? Math.ceil(LEVEL_SIZE * 0.7) : nextScore;
+            save({ ...pr, [key(play.p, play.l)]: Math.max(pr[key(play.p, play.l)] ?? 0, val) });
+          } else if (!play.rescue && nextScore > (pr[key(play.p, play.l)] ?? 0)) {
+            save({ ...pr, [key(play.p, play.l)]: nextScore });
+          }
+        }
+      }
     };
     return (
       <AppScreen title={play.rescue ? t("acad.rescue") : `${t(`acad.part.${play.p}` as TranslationKey)}`} subtitle={`${lvl(play.l)} — ${i + 1} / ${play.qs.length}`}>

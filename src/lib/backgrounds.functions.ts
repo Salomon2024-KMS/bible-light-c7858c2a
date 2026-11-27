@@ -1,9 +1,26 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Background } from "./backgrounds";
 
 const cache = new Map<string, { at: number; items: Background[] }>();
+const servedUnsplashIds = new Map<string, number>();
 const TTL = 60 * 60 * 1000;
+const MAX_SERVED_IDS = 5000;
+
+function rememberUnsplashId(id: string) {
+  const now = Date.now();
+  if (servedUnsplashIds.size >= MAX_SERVED_IDS) {
+    for (const [k, at] of servedUnsplashIds) {
+      if (now - at > TTL) servedUnsplashIds.delete(k);
+    }
+    if (servedUnsplashIds.size >= MAX_SERVED_IDS) {
+      const first = servedUnsplashIds.keys().next().value;
+      if (first) servedUnsplashIds.delete(first);
+    }
+  }
+  servedUnsplashIds.set(id, now);
+}
 
 async function pexels(q: string, page: number): Promise<Background[]> {
   const key = process.env['PEXELS_API_KEY'];
@@ -27,15 +44,18 @@ async function unsplash(q: string, page: number): Promise<Background[]> {
   const r = await fetch(`https://api.unsplash.com/search/photos?query=${encodeURIComponent(q)}&per_page=30&page=${page}&content_filter=high`, { headers: { Authorization: `Client-ID ${key}` } });
   if (!r.ok) return [];
   const j = (await r.json()) as { results?: { id: string; urls: { raw: string; thumb: string }; user: { name: string; links: { html: string } }; links: { download_location: string } }[] };
-  return (j.results ?? []).map((p) => ({
-    id: `us-${p.id}`,
-    thumb: p.urls.thumb,
-    full: `${p.urls.raw}&w=1920&fm=webp&q=80`,
-    source: "unsplash" as const,
-    author: p.user.name,
-    authorUrl: `${p.user.links.html}?utm_source=bible_light&utm_medium=referral`,
-    downloadLocation: p.links.download_location,
-  }));
+  return (j.results ?? []).map((p) => {
+    rememberUnsplashId(p.id);
+    return {
+      id: `us-${p.id}`,
+      thumb: p.urls.thumb,
+      full: `${p.urls.raw}&w=1920&fm=webp&q=80`,
+      source: "unsplash" as const,
+      author: p.user.name,
+      authorUrl: `${p.user.links.html}?utm_source=bible_light&utm_medium=referral`,
+      downloadLocation: p.links.download_location,
+    };
+  });
 }
 
 export const searchBackgrounds = createServerFn({ method: "GET" })
@@ -56,10 +76,17 @@ export const searchBackgrounds = createServerFn({ method: "GET" })
 
 /** Unsplash API guideline: trigger download tracking when a photo is used. */
 export const trackUnsplash = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ id: z.string().regex(/^[A-Za-z0-9_-]{1,64}$/) }).parse(d))
   .handler(async ({ data }) => {
+    const servedAt = servedUnsplashIds.get(data.id);
+    if (!servedAt || Date.now() - servedAt > TTL) {
+      servedUnsplashIds.delete(data.id);
+      return { ok: false };
+    }
+    servedUnsplashIds.delete(data.id);
     const key = process.env['UNSPLASH_ACCESS_KEY'];
-    // The server builds the only allowed endpoint; callers can't choose the URL.
+    // Only photo IDs served by searchBackgrounds can trigger a one-time Unsplash download ping.
     if (key) await fetch(`https://api.unsplash.com/photos/${data.id}/download`, { headers: { Authorization: `Client-ID ${key}` } }).catch(() => undefined);
     return { ok: true };
   });
