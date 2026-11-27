@@ -24,3 +24,6 @@
 - [x] Copie du code dans ce projet (choix : garder le projet d'origine comme base de données) : installer, brancher l'aperçu sur les données d'origine, vérifier le démarrage.
 - [x] Musiques de méditation : les 22 fichiers sont de retour dans cette copie (2 adorations + 20 pistes xender), référencés depuis `src/lib/meditation-audio.ts`.
 - [x] Icône de navigateur `public/favicon.ico` régénérée à partir du logo Bible Light (16/32/48/64 px), identique à `favicon.png`.
+
+- [x] Refus Google Play : confidentialité actualisée et vérifiée sans compte dans l’aperçu (HTTP 200) ; publication publique demandée.
+- [ ] Confirmer l’accès public à `/confidentialite` après déploiement, puis renvoyer les modifications dans Play Console (action du propriétaire).
