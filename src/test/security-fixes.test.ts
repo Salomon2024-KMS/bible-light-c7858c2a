@@ -9,11 +9,10 @@ describe("security hardening invariants", () => {
     expect(src).toContain("servedUnsplashIds.delete(data.id)");
   });
 
-  it("MeditationPlayer ties unlimited listening to usePremium().adFree", () => {
+  it("MeditationPlayer keeps meditation free and unlimited with no paywall", () => {
     const src = readFileSync("src/components/bible/MeditationPlayer.tsx", "utf8");
     expect(src).not.toContain("setMeditationUnlimited(true)");
-    expect(src).toContain("const { adFree } = usePremium()");
-    expect(src).toContain("setMeditationUnlimited(adFree)");
+    expect(src).not.toContain("PremiumOfferCard");
   });
 
   it("translateStrong restricts shared strongs table updates to content staff", () => {

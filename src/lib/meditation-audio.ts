@@ -68,37 +68,13 @@ export function applyTrackRows(rows: TrackRow[], hiddenIds: string[] = []) {
 }
 export const builtinTrackList = builtinTracks;
 
-/** Free listeners get 1 h of continuous listening, renewed by watching an ad. Premium/staff are unlimited. */
+/** Meditation listening is currently free and unlimited for all users. */
 export const FREE_LISTEN_MS = 60 * 60_000;
-let unlimited = false;
-let creditTimer: ReturnType<typeof setInterval> | null = null;
-function creditUntil() {
-  if (typeof sessionStorage === "undefined") return 0;
-  return Number(sessionStorage.getItem("bl-med-credit") ?? 0);
-}
-export function setMeditationUnlimited(v: boolean) {
-  unlimited = v;
-  if (v && state.needsUnlock) set({ needsUnlock: false });
+export function setMeditationUnlimited(_v: boolean) {
   if (nativeMeditation && state.trackId) void meditationNative.limits(nativeLimits()).catch(() => {});
 }
 export function grantListeningHour() {
-  sessionStorage.setItem("bl-med-credit", String(Date.now() + FREE_LISTEN_MS));
-  set({ needsUnlock: false, creditEndsAt: Date.now() + FREE_LISTEN_MS });
   if (state.trackId) playTrack(state.trackId, state.title);
-}
-function hasCredit() {
-  if (unlimited) return true;
-  let until = creditUntil();
-  if (!until) { until = Date.now() + FREE_LISTEN_MS; sessionStorage.setItem("bl-med-credit", String(until)); }
-  set({ creditEndsAt: until });
-  return until > Date.now();
-}
-function watchCredit() {
-  if (creditTimer) return;
-  creditTimer = setInterval(() => {
-    if (unlimited || !audio || audio.paused) return;
-    if (creditUntil() <= Date.now()) { audio.pause(); set({ needsUnlock: true, open: true }); }
-  }, 15_000);
 }
 
 export type MeditationState = {
@@ -126,7 +102,7 @@ let nativeReady = false;
 let nativeAttempt = 0;
 
 function nativeLimits() {
-  return { creditDeadline: unlimited ? 0 : creditUntil(), sleepDeadline: state.sleepEndsAt ?? 0 };
+  return { creditDeadline: 0, sleepDeadline: state.sleepEndsAt ?? 0 };
 }
 
 /** Restore notification controls and player state when Android resumes the WebView. */
@@ -135,9 +111,7 @@ export function initializeNativeMeditation() {
   nativeReady = true;
   const receive = (value: NativeAudioState) => {
     nativePosition = value.position;
-    const expired = !unlimited && creditUntil() > 0 && creditUntil() <= Date.now();
-    set({ trackId: value.trackId || null, title: value.title, playing: value.playing, loading: value.loading,
-      needsUnlock: expired && Boolean(value.trackId), ...(expired && value.trackId ? { open: true } : {}) });
+    set({ trackId: value.trackId || null, title: value.title, playing: value.playing, loading: value.loading, needsUnlock: false });
     const tr = meditationTracks.find((t) => t.id === value.trackId);
     // Private link refresh is bounded, and never attempts to fix decoder errors.
     if (tr?.url.startsWith("storage:") && value.errorCode === 2004 && !recoveryAttempted) {
@@ -284,10 +258,8 @@ function startTrack(id: string, title: string) {
     if (typeof window !== "undefined") window.alert("Connexion Internet requise pour écouter les musiques de méditation.");
     return;
   }
-  if (!hasCredit()) { set({ trackId: id, title, needsUnlock: true, open: true }); return; }
   if (nativeMeditation) { void startNativeTrack(track, title); return; }
   const a = el();
-  watchCredit();
   if (state.trackId !== id) {
     if (track.url.startsWith("storage:")) {
       set({ trackId: id, title, loading: true });

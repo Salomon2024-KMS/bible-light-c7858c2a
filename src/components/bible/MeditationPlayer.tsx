@@ -1,8 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { PremiumOfferCard } from "@/components/premium/PremiumOfferCard";
-import { usePremium } from "@/lib/premium";
 import { Headphones, Loader2, Moon, Pause, Play, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -11,8 +9,6 @@ import { Button } from "@/components/ui/button";
 import {
   meditationTracks,
   applyTrackRows,
-  grantListeningHour,
-  setMeditationUnlimited,
   type MeditationTrack,
   playTrack,
   setMeditationOpen,
@@ -43,9 +39,7 @@ export function MeditationButton({ className = "" }: { className?: string }) {
 export function MeditationPlayer() {
   const { t } = useI18n();
   const m = useMeditation();
-  const { adFree } = usePremium();
   useEffect(() => { initializeNativeMeditation(); }, []);
-  useEffect(() => { setMeditationUnlimited(adFree); }, [adFree]);
   const rows = useQuery({ queryKey: ["meditation-tracks"], staleTime: 10 * 60_000, queryFn: async () => {
     const [tracks, hidden] = await Promise.all([supabase.from("meditation_tracks").select("*"), supabase.rpc("hidden_builtin_tracks")]);
     return { rows: tracks.data ?? [], hidden: (hidden.data ?? []).map((h) => h.id) };
@@ -60,14 +54,6 @@ export function MeditationPlayer() {
              <SheetTitle className="pr-8 font-display text-xl">{trackTitle(t as never, meditationTracks.find((tr) => tr.id === m.trackId))}</SheetTitle>
             <p className="text-sm text-muted-foreground">{t("med.hint")}</p>
           </SheetHeader>
-          {m.needsUnlock && !adFree && (
-            <div className="mt-4 space-y-3 rounded-2xl border border-gold/50 bg-accent/40 p-4">
-              <Button type="button" onClick={grantListeningHour} className="w-full rounded-xl bg-gold text-gold-foreground hover:bg-gold/90">
-                {t("med.unlock" as never)}
-              </Button>
-              <PremiumOfferCard />
-            </div>
-          )}
           <div className="mt-4 max-h-[50vh] space-y-2 overflow-y-auto pr-1">
             {meditationTracks.map((tr) => {
               const active = m.trackId === tr.id;
