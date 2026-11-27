@@ -4,9 +4,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { MeditationButton } from "@/components/bible/MeditationPlayer";
-import { Check, ChevronsLeft, ChevronsRight, ChevronDown, Languages, Moon, Sun, Pause, Play, Search, Settings2, Volume2, Columns3, GraduationCap, Download } from "lucide-react";
+import { Check, ChevronLeft, ChevronsLeft, ChevronsRight, ChevronDown, Languages, Moon, Sun, Pause, Play, Search, Settings2, Volume2, Columns3, GraduationCap, Download } from "lucide-react";
 import { useBibleAudio } from "@/hooks/useBibleAudio";
-import { canResumeChapter, nextReadingChapter } from "@/lib/bible-reading";
+import { buildReadingPosition, canResumeChapter, nextReadingChapter } from "@/lib/bible-reading";
 import { PageLoader } from "@/components/layout/PageLoader";
 import { logReading } from "@/lib/personal";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -104,7 +104,7 @@ function BiblePage() {
   // Save progress.
   useEffect(() => {
     if (!search.b) return;
-    const pos: Position = { t: tr, b, c, v: search.v };
+    const pos: Position = buildReadingPosition(tr, b, c, search.v);
     localStorage.setItem(LAST_READ_KEY, JSON.stringify(pos));
     if (user)
       supabase
@@ -117,14 +117,31 @@ function BiblePage() {
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!verses) return;
-    if (search.v) listRef.current?.querySelector(`[data-v="${search.v}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
-    else window.scrollTo({ top: 0 });
+    if (!search.v) {
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        listRef.current?.querySelector(`[data-v="${search.v}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
   }, [verses, search.v]);
 
   const [picker, setPicker] = useState(false);
   const [pickBook, setPickBook] = useState<number | null>(null);
+  const [pickChapter, setPickChapter] = useState<number | null>(null);
   const [panel, setPanel] = useState(false);
   const [selected, setSelected] = useState<Verse | null>(null);
+  const { data: pickVerses, isLoading: pickVersesLoading } = useQuery({
+    ...chapterQuery(tr, pickBook ?? b, pickChapter ?? c),
+    enabled: picker && pickBook !== null && pickChapter !== null,
+  });
   const [trOpen, setTrOpen] = useState(false);
   const trRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -163,6 +180,20 @@ function BiblePage() {
   }, []);
 
   const goChapter = (nb: number, nc: number) => navigate({ search: { t: tr, b: nb, c: nc } });
+  const goToVerse = (nb: number, nc: number, nv?: number) => {
+    const pos = buildReadingPosition(tr, nb, nc, nv);
+    localStorage.setItem(LAST_READ_KEY, JSON.stringify(pos));
+    navigate({ search: nv ? { t: tr, b: nb, c: nc, v: nv } : { t: tr, b: nb, c: nc } });
+  };
+  const selectVerse = (v: Verse, strongId: string | null = null) => {
+    setWord(strongId);
+    setSelected(v);
+    const pos = buildReadingPosition(tr, b, c, v.verse);
+    localStorage.setItem(LAST_READ_KEY, JSON.stringify(pos));
+    if (search.v !== v.verse) {
+      navigate({ search: { t: tr, b, c, v: v.verse }, replace: true });
+    }
+  };
   const prev = () => {
     if (c > 1) goChapter(b, c - 1);
     else if (b > 1) goChapter(b - 1, books?.find((x) => x.num === b - 1)?.chapters ?? 1);
@@ -305,11 +336,11 @@ function BiblePage() {
             <ChevronsLeft className="h-6 w-6" />
           </button>
           <div className="flex min-w-0 flex-1 flex-col items-center leading-tight">
-            <button type="button" onClick={() => { setPickBook(null); setBookQuery(""); setPicker(true); }} className="max-w-full truncate rounded px-2 font-display text-base font-semibold hover:text-gold">
+            <button type="button" onClick={() => { setPickBook(null); setPickChapter(null); setBookQuery(""); setPicker(true); }} className="max-w-full truncate rounded px-2 font-display text-base font-semibold hover:text-gold">
               {bookName}
             </button>
             <div className="flex items-center gap-1 text-sm text-muted-foreground">
-              <button type="button" onClick={() => { setPickBook(b); setPicker(true); }} className="rounded px-1.5 hover:text-foreground">
+              <button type="button" onClick={() => { setPickBook(b); setPickChapter(null); setPicker(true); }} className="rounded px-1.5 hover:text-foreground">
                 {t("reader.chapter")} {c}/{book?.chapters ?? "…"}
               </button>
               {verses?.length ? (
@@ -348,13 +379,13 @@ function BiblePage() {
               data-v={v.verse}
               role="button"
               tabIndex={0}
-              onClick={() => { setWord(null); setSelected(v); }}
-              onKeyDown={(e) => e.key === "Enter" && setSelected(v)}
-              className={`flex cursor-pointer gap-3 whitespace-pre-wrap border-b border-border/60 px-1 py-3 transition-colors last:border-b-0 hover:bg-accent/40 ${search.v === v.verse ? "bg-accent/50" : ""}`}
+              onClick={() => selectVerse(v)}
+              onKeyDown={(e) => e.key === "Enter" && selectVerse(v)}
+              className={`flex cursor-pointer gap-3 whitespace-pre-wrap border-b border-border/60 px-1 py-3 transition-colors last:border-b-0 hover:bg-accent/40 ${search.v === v.verse ? "border-l-2 border-l-gold bg-accent/60 pl-2.5 font-semibold" : ""}`}
               style={hl ? { background: `var(--hl-${hl})` } : undefined}
             >
               <div className="min-w-0 flex-1">
-                {isKjv ? <KjvTokens raw={v.text} onWord={(id) => { setSelected(v); setWord(id); }} /> : v.text}
+                {isKjv ? <KjvTokens raw={v.text} onWord={(id) => selectVerse(v, id)} /> : v.text}
               </div>
               {settings.numbers ? (
                 <span className="shrink-0 select-none pt-0.5 font-sans text-[0.62em] font-semibold leading-none text-muted-foreground">
@@ -389,26 +420,66 @@ function BiblePage() {
       ) : null}
 
 
-      {/* Book / chapter picker */}
-      <Sheet open={picker} onOpenChange={setPicker}>
+      {/* Book / chapter / verse picker */}
+      <Sheet open={picker} onOpenChange={(open) => { setPicker(open); if (!open) setPickChapter(null); }}>
         <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto">
           <SheetHeader>
             <SheetTitle className="font-display text-2xl">
-              {pickBook ? `${(() => { const pb = books?.find((x) => x.num === pickBook); return pb ? bookLabel(pb, locale) : ""; })()} — ${t("reader.chapter")}` : t("reader.books")}
+              {pickBook && pickChapter
+                ? `${(() => { const pb = books?.find((x) => x.num === pickBook); return pb ? bookLabel(pb, locale) : ""; })()} ${pickChapter} — ${t("audio.verse")}`
+                : pickBook
+                  ? `${(() => { const pb = books?.find((x) => x.num === pickBook); return pb ? bookLabel(pb, locale) : ""; })()} — ${t("reader.chapter")}`
+                  : t("reader.books")}
             </SheetTitle>
           </SheetHeader>
-          {pickBook ? (
-            <div className="mx-auto grid max-w-lg grid-cols-6 gap-2 p-4">
-              {Array.from({ length: books?.find((x) => x.num === pickBook)?.chapters ?? 0 }, (_, i) => i + 1).map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => { goChapter(pickBook, n); setPicker(false); }}
-                  className={`rounded-lg border py-2 text-sm ${pickBook === b && n === c ? "border-gold bg-accent" : "border-border"}`}
-                >
-                  {n}
+          {pickBook && pickChapter ? (
+            <div className="mx-auto max-w-lg space-y-3 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <button type="button" onClick={() => setPickChapter(null)} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:border-gold">
+                  <ChevronLeft className="h-3.5 w-3.5" /> {t("reader.chapter")}
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => { goToVerse(pickBook, pickChapter, 1); setPicker(false); setPickBook(null); setPickChapter(null); }}
+                  className="rounded-full border border-gold/40 px-3 py-1.5 text-xs font-semibold text-gold hover:bg-gold/10"
+                >
+                  {t("reader.chapter")} {pickChapter}
+                </button>
+              </div>
+              {pickVersesLoading ? (
+                <PageLoader />
+              ) : (
+                <div className="grid grid-cols-6 gap-2">
+                  {pickVerses?.map((v) => (
+                    <button
+                      key={v.verse}
+                      type="button"
+                      onClick={() => { goToVerse(pickBook, pickChapter, v.verse); setPicker(false); setPickBook(null); setPickChapter(null); }}
+                      className={`rounded-lg border py-2 text-sm ${pickBook === b && pickChapter === c && search.v === v.verse ? "border-gold bg-accent font-semibold" : "border-border"}`}
+                    >
+                      {v.verse}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : pickBook ? (
+            <div className="mx-auto max-w-lg space-y-3 p-4">
+              <button type="button" onClick={() => setPickBook(null)} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:border-gold">
+                <ChevronLeft className="h-3.5 w-3.5" /> {t("reader.books")}
+              </button>
+              <div className="grid grid-cols-6 gap-2">
+                {Array.from({ length: books?.find((x) => x.num === pickBook)?.chapters ?? 0 }, (_, i) => i + 1).map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setPickChapter(n)}
+                    className={`rounded-lg border py-2 text-sm ${pickBook === b && n === c ? "border-gold bg-accent font-semibold" : "border-border"}`}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
             </div>
           ) : (
             <div className="mx-auto max-w-lg space-y-5 p-4">
@@ -448,7 +519,7 @@ function BiblePage() {
           </SheetHeader>
           <div className="mx-auto grid max-w-lg grid-cols-6 gap-2 p-4">
             {verses?.map((v) => (
-              <button key={v.verse} type="button" onClick={() => { navigate({ search: { t: tr, b, c, v: v.verse } }); setVersePicker(false); }} className={`rounded-lg border py-2 text-sm ${search.v === v.verse ? "border-gold bg-accent" : "border-border"}`}>
+              <button key={v.verse} type="button" onClick={() => { goToVerse(b, c, v.verse); setVersePicker(false); }} className={`rounded-lg border py-2 text-sm ${search.v === v.verse ? "border-gold bg-accent font-semibold" : "border-border"}`}>
                 {v.verse}
               </button>
             ))}
