@@ -22,4 +22,5 @@
 - [ ] Hors-ligne Android en 3 étapes : (1) parcours local — surlignages, signets, notes faits ; plans, journal, prières, mémorisation faits ; (2) contenus embarqués ; (3) démarrage Android local.
 
 - [x] Copie du code dans ce projet (choix : garder le projet d'origine comme base de données) : installer, brancher l'aperçu sur les données d'origine, vérifier le démarrage.
-- [ ] Musiques de méditation intégrées (22 fichiers) absentes de cette copie : à renvoyer depuis le projet d'origine.
+- [x] Musiques de méditation : les 22 fichiers sont de retour dans cette copie (2 adorations + 20 pistes xender), référencés depuis `src/lib/meditation-audio.ts`.
+- [x] Icône de navigateur `public/favicon.ico` régénérée à partir du logo Bible Light (16/32/48/64 px), identique à `favicon.png`.
