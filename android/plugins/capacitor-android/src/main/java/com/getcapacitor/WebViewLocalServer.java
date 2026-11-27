@@ -581,6 +581,10 @@ public class WebViewLocalServer {
                 if (path.endsWith(".js") || path.endsWith(".mjs")) {
                     // Make sure JS files get the proper mimetype to support ES modules
                     mimeType = "application/javascript";
+                } else if (path.endsWith(".json")) {
+                    mimeType = "application/json";
+                } else if (path.endsWith(".gz")) {
+                    mimeType = "application/gzip";
                 } else if (path.endsWith(".wasm")) {
                     mimeType = "application/wasm";
                 } else {

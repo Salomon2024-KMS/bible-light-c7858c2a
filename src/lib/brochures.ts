@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import { gunzipSync, strFromU8 } from "fflate";
 import { kvGet, kvSet } from "@/lib/offline";
 
 export type BrochureMeta = {
@@ -17,6 +18,7 @@ export type BrochureSort = "date-asc" | "date-desc" | "title-asc";
 
 const INDEX_KV_KEY = "brochures_index_v1";
 const yearKvKey = (year: number) => `brochures_year_${year}_v1`;
+const REMOTE_BROCHURES_ORIGIN = "https://bible-light.lovable.app";
 
 let indexPromise: Promise<BrochureMeta[]> | null = null;
 const yearCache = new Map<number, Promise<Record<string, BrochureParagraph[]>>>();
@@ -66,15 +68,33 @@ export function filterBrochures(
   return sorted;
 }
 
+export function decodeBrochureBytes<T>(buf: Uint8Array): T {
+  const isGzip = buf.length >= 2 && buf[0] === 0x1f && buf[1] === 0x8b;
+  const text = isGzip ? strFromU8(gunzipSync(buf)) : strFromU8(buf);
+  return JSON.parse(text) as T;
+}
+
 async function parseGzipJson<T>(res: Response): Promise<T> {
   const buf = new Uint8Array(await res.arrayBuffer());
-  const isGzip = buf.length >= 2 && buf[0] === 0x1f && buf[1] === 0x8b;
-  if (isGzip && typeof DecompressionStream !== "undefined") {
-    const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"));
-    const text = await new Response(stream).text();
-    return JSON.parse(text) as T;
+  return decodeBrochureBytes<T>(buf);
+}
+
+async function fetchBrochureResource<T>(path: string, parse: (res: Response) => Promise<T>): Promise<T> {
+  const candidates = [path];
+  if (typeof window !== "undefined" && window.location.origin !== REMOTE_BROCHURES_ORIGIN) {
+    candidates.push(`${REMOTE_BROCHURES_ORIGIN}${path}`);
   }
-  return JSON.parse(new TextDecoder().decode(buf)) as T;
+  let lastErr: unknown;
+  for (const url of candidates) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`brochures ${url} ${res.status}`);
+      return await parse(res);
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr instanceof Error ? lastErr : new Error(`brochures ${path} failed`);
 }
 
 export async function loadBrochureIndex(): Promise<BrochureMeta[]> {
@@ -82,9 +102,11 @@ export async function loadBrochureIndex(): Promise<BrochureMeta[]> {
     indexPromise = (async () => {
       const cached = await kvGet<BrochureMeta[]>(INDEX_KV_KEY).catch(() => undefined);
       if (cached && cached.length > 0) return cached;
-      const res = await fetch("/brochures/index.json");
-      if (!res.ok) throw new Error(`brochures index ${res.status}`);
-      const data = (await res.json()) as BrochureMeta[];
+      const data = await fetchBrochureResource<BrochureMeta[]>("/brochures/index.json", async (res) => {
+        const parsed = await parseGzipJson<BrochureMeta[]>(res);
+        if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("invalid brochures index");
+        return parsed;
+      });
       void kvSet(INDEX_KV_KEY, data).catch(() => {});
       return data;
     })().catch((err) => {
@@ -101,9 +123,14 @@ export async function loadBrochureYear(year: number): Promise<Record<string, Bro
   const promise = (async () => {
     const cached = await kvGet<Record<string, BrochureParagraph[]>>(yearKvKey(year)).catch(() => undefined);
     if (cached && Object.keys(cached).length > 0) return cached;
-    const res = await fetch(`/brochures/${year}.json.gz`);
-    if (!res.ok) throw new Error(`brochures ${year} ${res.status}`);
-    const data = await parseGzipJson<Record<string, BrochureParagraph[]>>(res);
+    const data = await fetchBrochureResource<Record<string, BrochureParagraph[]>>(
+      `/brochures/${year}.json.gz`,
+      async (res) => {
+        const parsed = await parseGzipJson<Record<string, BrochureParagraph[]>>(res);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error(`invalid brochures ${year}`);
+        return parsed;
+      },
+    );
     void kvSet(yearKvKey(year), data).catch(() => {});
     return data;
   })().catch((err) => {

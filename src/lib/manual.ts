@@ -37,13 +37,13 @@ export const manualBooksQuery = (category: ManualCategory) =>
   queryOptions({
     queryKey: ["manual-books", category],
     queryFn: async () => {
-      if (offline()) { const o = await offlineBooks(category); if (o) return o; }
+      if (offline()) { const o = await offlineBooks(category); if (o && o.length > 0) return o; }
       const { data, error } = await (supabase.from("manual_books") as any)
         .select("id,title,author,description")
         .eq("category", category)
         .order("sort")
         .order("title");
-      if (error) { const o = await offlineBooks(category); if (o) return o; throw error; }
+      if (error) { const o = await offlineBooks(category); if (o && o.length > 0) return o; throw error; }
       return data as ManualBook[];
     },
   });
@@ -52,14 +52,14 @@ export const manualBookQuery = (id: string) =>
   queryOptions({
     queryKey: ["manual-book", id],
     queryFn: async () => {
-      if (offline()) { const o = await offlineBook(id); if (o !== undefined) return o; }
+      if (offline()) { const o = await offlineBook(id); if (o && o.chapters.length > 0) return o; }
       const [b, c] = await Promise.all([
         supabase.from("manual_books").select("id,title,author,description,category").eq("id", id).maybeSingle(),
         supabase.from("manual_chapters").select("id,number,title,content").eq("book_id", id).order("number"),
       ]);
       if (b.error || c.error) {
         const o = await offlineBook(id);
-        if (o !== undefined) return o;
+        if (o && o.chapters.length > 0) return o;
         throw b.error ?? c.error;
       }
       return b.data ? { book: b.data as ManualBook, chapters: (c.data ?? []) as ManualChapter[] } : null;

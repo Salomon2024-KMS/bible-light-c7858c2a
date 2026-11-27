@@ -13,7 +13,7 @@ import {
 
 export function BrochureCatalog() {
   const { t } = useI18n();
-  const { data, isLoading, error } = useQuery(brochureIndexQuery());
+  const { data, isLoading, error, refetch } = useQuery(brochureIndexQuery());
   const [query, setQuery] = useState("");
   const [year, setYear] = useState<number | "all">("all");
   const [sort, setSort] = useState<BrochureSort>("date-asc");
@@ -26,7 +26,16 @@ export function BrochureCatalog() {
   );
 
   if (isLoading) return <PageLoader />;
-  if (error || !data) return <p className="text-sm text-destructive">{t("manual.load.error")}</p>;
+  if (error || !data) {
+    return (
+      <div className="card-premium space-y-3 p-4">
+        <p className="text-sm text-destructive">{t("manual.load.error")}</p>
+        <button type="button" onClick={() => void refetch()} className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent">
+          {t("common.retry")}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">

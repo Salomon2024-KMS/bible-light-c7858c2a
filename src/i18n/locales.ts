@@ -455,6 +455,7 @@ const fr = {
   "common.error": "Impossible de charger ces données.",
   "common.close": "Fermer",
   "common.clear": "Effacer la recherche",
+  "common.retry": "Réessayer",
   "common.save": "Enregistrer",
   "common.delete": "Supprimer",
   "common.signin_required": "Connectez-vous pour enregistrer vos surlignages, favoris et notes.",
@@ -1555,6 +1556,7 @@ const en: Dict = {
   "profile.account.hint": "Account creation and sync come next.",
   "common.soon": "Soon",
   "common.clear": "Clear search",
+  "common.retry": "Retry",
   "common.open": "Open",
 };
 

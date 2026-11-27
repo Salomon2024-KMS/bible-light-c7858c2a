@@ -33,7 +33,7 @@ function BrochureReaderPage() {
   const { t } = useI18n();
   const { theme, setTheme } = useTheme();
   const navigate = useNavigate();
-  const { data, isLoading, error } = useQuery(brochureDetailQuery(code));
+  const { data, isLoading, error, refetch } = useQuery(brochureDetailQuery(code));
 
   const [fontSize, setFontSize] = useState(17);
   const [showFind, setShowFind] = useState(false);
@@ -180,7 +180,12 @@ function BrochureReaderPage() {
       ) : null}
 
       {error || !data ? (
-        <p className="card-premium mt-6 p-5 text-sm text-muted-foreground">{t("manual.brochure.notFound")}</p>
+        <div className="card-premium mt-6 space-y-3 p-5">
+          <p className="text-sm text-muted-foreground">{t("manual.brochure.notFound")}</p>
+          <button type="button" onClick={() => void refetch()} className="rounded-lg border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground hover:bg-accent">
+            {t("common.retry")}
+          </button>
+        </div>
       ) : (
         <>
           <header className="mt-4">
