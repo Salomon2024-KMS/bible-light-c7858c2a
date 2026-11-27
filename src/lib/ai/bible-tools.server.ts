@@ -28,16 +28,22 @@ function flatten(c: HelloContent): string {
 export async function fetchCommentary(id: CommentaryId, book: number, chapter: number) {
   const code = HELLOAO[book];
   if (!code) return null;
-  const res = await fetch(`https://bible.helloao.org/api/c/${id}/${code}/${chapter}.json`);
-  if (!res.ok) return null;
-  const j = (await res.json()) as {
-    chapter?: { introduction?: string; content?: { type: string; number?: number; content?: HelloContent[] }[] };
-  };
-  const items = (j.chapter?.content ?? [])
-    .filter((x) => x.type === "verse")
-    .map((x) => ({ verse: x.number ?? 0, text: flatten(x.content ?? []).replace(/\s+/g, " ").trim() }))
-    .filter((x) => x.text);
-  return { source: COMMENTARIES[id], introduction: j.chapter?.introduction ?? null, items };
+  try {
+    const res = await fetch(`https://bible.helloao.org/api/c/${id}/${code}/${chapter}.json`, {
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return null;
+    const j = (await res.json()) as {
+      chapter?: { introduction?: string; content?: { type: string; number?: number; content?: HelloContent[] }[] };
+    };
+    const items = (j.chapter?.content ?? [])
+      .filter((x) => x.type === "verse")
+      .map((x) => ({ verse: x.number ?? 0, text: flatten(x.content ?? []).replace(/\s+/g, " ").trim() }))
+      .filter((x) => x.text);
+    return { source: COMMENTARIES[id], introduction: j.chapter?.introduction ?? null, items };
+  } catch {
+    return null;
+  }
 }
 
 export function bibleTools(sb: SupabaseClient, src: AiSources = DEFAULT_AI_SOURCES) {
@@ -50,8 +56,8 @@ export function bibleTools(sb: SupabaseClient, src: AiSources = DEFAULT_AI_SOURC
         translation: TRS,
         book: z.number(),
         chapter: z.number(),
-        verse_start: z.number().nullable(),
-        verse_end: z.number().nullable(),
+        verse_start: z.number().nullable().optional(),
+        verse_end: z.number().nullable().optional(),
       }),
       execute: async ({ translation, book, chapter, verse_start, verse_end }) => {
         let q = sb.from("verses").select("verse,text").eq("translation_id", translation).eq("book", book).eq("chapter", chapter);
@@ -59,7 +65,14 @@ export function bibleTools(sb: SupabaseClient, src: AiSources = DEFAULT_AI_SOURC
         if (verse_end ?? verse_start) q = q.lte("verse", (verse_end ?? verse_start)!);
         const { data, error } = await q.order("verse").limit(180);
         if (error) return { error: error.message };
-        return { translation, book, chapter, verses: (data ?? []).map((v) => ({ v: v.verse, text: strip(v.text) })) };
+        const verses = (data ?? []).map((v) => ({ v: v.verse, text: strip(v.text) }));
+        return {
+          translation,
+          book,
+          chapter,
+          verses,
+          ...(verses.length === 0 ? { note: "Aucun verset trouvé pour cette référence dans cette traduction." } : {}),
+        };
       },
     }),
     search_verses: tool({
@@ -108,10 +121,13 @@ export function bibleTools(sb: SupabaseClient, src: AiSources = DEFAULT_AI_SOURC
       execute: async ({ book, chapter }) => {
         const { data } = await sb.from("entity_verses").select("kind,slug").eq("book", book).eq("chapter", chapter).limit(400);
         const pick = (k: string) => [...new Set((data ?? []).filter((d) => d.kind === k).map((d) => d.slug as string))].slice(0, 25);
+        const peopleSlugs = pick("person");
+        const placeSlugs = pick("place");
+        const eventIds = pick("event").map(Number).filter((n) => !Number.isNaN(n));
         const [p, l, e] = await Promise.all([
-          sb.from("people").select("slug,name,birth_year,death_year,description").in("slug", pick("person")),
-          sb.from("places").select("slug,name,feature_type,comment").in("slug", pick("place")),
-          sb.from("events").select("id,title,start_year,duration").in("id", pick("event").map(Number)),
+          peopleSlugs.length ? sb.from("people").select("slug,name,birth_year,death_year,description").in("slug", peopleSlugs) : Promise.resolve({ data: [] }),
+          placeSlugs.length ? sb.from("places").select("slug,name,feature_type,comment").in("slug", placeSlugs) : Promise.resolve({ data: [] }),
+          eventIds.length ? sb.from("events").select("id,title,start_year,duration").in("id", eventIds) : Promise.resolve({ data: [] }),
         ]);
         return {
           source: "Theographic Bible Metadata — CC BY-SA 4.0 (dates : chronologie traditionnelle d'Ussher, indicative)",
@@ -131,7 +147,12 @@ export function bibleTools(sb: SupabaseClient, src: AiSources = DEFAULT_AI_SOURC
     }),
     commentary: tool({
       description: "Public-domain commentary on a chapter (English). Quote briefly and always name the author.",
-      inputSchema: z.object({ id: z.enum((src.commentaries.length ? src.commentaries : ["matthew-henry"]) as [string, ...string[]]), book: z.number(), chapter: z.number(), verse: z.number().nullable() }),
+      inputSchema: z.object({
+        id: z.enum((src.commentaries.length ? src.commentaries : ["matthew-henry"]) as [string, ...string[]]),
+        book: z.number(),
+        chapter: z.number(),
+        verse: z.number().nullable().optional(),
+      }),
       execute: async ({ id, book, chapter, verse }) => {
         const c = await fetchCommentary(id as CommentaryId, book, chapter);
         if (!c) return { error: "not available" };
