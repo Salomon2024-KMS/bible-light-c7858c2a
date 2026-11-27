@@ -137,7 +137,7 @@ export function DashboardShell({
                 ) : null}
                 <DropdownMenuSeparator />
                 {user ? (
-                  <DropdownMenuItem onSelect={signOut}><LogOut className="mr-2 h-4 w-4" />Se déconnecter</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={signOut}><LogOut className="mr-2 h-4 w-4" />{t("auth.signout")}</DropdownMenuItem>
                 ) : (
                   <DropdownMenuItem onSelect={() => navigate({ to: "/auth" })}><LogIn className="mr-2 h-4 w-4" />Se connecter / S'inscrire</DropdownMenuItem>
                 )}

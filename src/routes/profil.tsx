@@ -1,6 +1,5 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { supabase } from "@/integrations/supabase/client";
-import { BarChart3, BookOpen, Brain, CalendarCheck, FileText, HandHeart, HelpCircle, Home, Moon, NotebookPen, Settings, Shield, Sparkles, Sun } from "lucide-react";
+import { BarChart3, BookOpen, Brain, CalendarCheck, HandHeart, HelpCircle, Home, Moon, NotebookPen, Settings, Shield, Sparkles, Sun } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { useStaffRole } from "@/hooks/useStaffRole";
 import { DashboardShell } from "@/components/layout/DashboardShell";
@@ -55,7 +54,7 @@ function ProfilePage() {
     <DashboardShell eyebrow={t("dash.personal_space")} title={activeTab === "settings" ? t("profile.subtitle") : t("dash.overview")} userLabel={user?.user_metadata?.["display_name"] || user?.email || t("profile.title")} roleLabel={user ? t("dash.member") : t("dash.guest")} groups={[
       { label: t("dash.pilotage"), items: [{ key: "overview", label: t("dash.overview"), icon: Home, active: activeTab === "overview", onClick: () => openTab("overview") }, { key: "stats", label: t("stats.title"), icon: BarChart3, to: "/statistiques" }] },
       { label: t("nav.study"), items: [{ key: "bible", label: t("nav.bible"), icon: BookOpen, to: "/bible" }, { key: "plans", label: t("study.plans"), icon: CalendarCheck, to: "/etude" }, { key: "journal", label: t("journal.title"), icon: NotebookPen, to: "/journal" }, { key: "prayers", label: t("prayer.title"), icon: HandHeart, to: "/prieres" }, { key: "memory", label: t("study.memorize"), icon: Brain, to: "/memoriser" }, { key: "ai", label: t("ai.title"), icon: Sparkles, to: "/ia" }] },
-      { label: t("dash.account"), items: [{ key: "settings", label: t("profile.subtitle"), icon: Settings, active: activeTab === "settings", onClick: () => openTab("settings") }, { key: "docs", label: t("docs.link"), icon: FileText, to: "/documents" }, { key: "help", label: t("help.link"), icon: HelpCircle, to: "/aide" }] },
+      { label: t("dash.account"), items: [{ key: "settings", label: t("profile.subtitle"), icon: Settings, active: activeTab === "settings", onClick: () => openTab("settings") }, { key: "help", label: t("help.link"), icon: HelpCircle, to: "/aide" }] },
     ]}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div role="tablist" aria-label={t("dash.personal_space")} className="inline-flex rounded-xl border border-border bg-card p-1">
@@ -128,12 +127,6 @@ function ProfilePage() {
       </section>
 
       <AccountData />
-      {user ? (
-        <button type="button" onClick={async () => { await supabase.auth.signOut(); navigate({ to: "/auth", replace: true }); }} className="card-premium block p-5 text-left text-sm font-semibold">Se déconnecter ({user.email}) →</button>
-      ) : (
-        <Link to="/auth" className="card-premium block p-5 text-sm font-semibold">Se connecter / S'inscrire →</Link>
-      )}
-      <Link to="/documents" className="card-premium block p-5 text-sm font-semibold">{t("docs.link")} →</Link>
       <Link to="/aide" className="card-premium block p-5 text-sm font-semibold">{t("help.link")} →</Link>
       </div>
       )}
