@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { TranslationKey } from "@/i18n/locales";
@@ -40,6 +40,11 @@ function PrivacyPage() {
           {s.p.map((key) => <p key={key} className="text-sm text-muted-foreground">{t(key)}</p>)}
           {s.h === "privacy.analytics.title" && (
             <a href="https://lovable.dev/privacy" className="text-sm text-primary underline">{t("privacy.analytics.link")}</a>
+          )}
+          {s.h === "privacy.rights.title" && (
+            <Link to="/suppression-compte" className="inline-block text-sm text-primary underline">
+              {t("privacy.delete.link")}
+            </Link>
           )}
         </section>
       ))}

@@ -42,6 +42,7 @@ import { Route as RechercheRouteImport } from './routes/recherche'
 import { Route as SignificationsRouteImport } from './routes/significations'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatistiquesRouteImport } from './routes/statistiques'
+import { Route as SuppressionCompteRouteImport } from './routes/suppression-compte'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as EtudeGuideRouteImport } from './routes/etude_.guide'
 import { Route as EtudeModelesRouteImport } from './routes/etude_.modeles'
@@ -224,6 +225,11 @@ const StatistiquesRoute = StatistiquesRouteImport.update({
   path: '/statistiques',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SuppressionCompteRoute = SuppressionCompteRouteImport.update({
+  id: '/suppression-compte',
+  path: '/suppression-compte',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -339,6 +345,7 @@ export interface FileRoutesByFullPath {
   '/significations': typeof SignificationsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistiques': typeof StatistiquesRoute
+  '/suppression-compte': typeof SuppressionCompteRoute
   '/api/chat': typeof ApiChatRoute
   '/etude/guide': typeof EtudeGuideRoute
   '/etude/modeles': typeof EtudeModelesRoute
@@ -390,6 +397,7 @@ export interface FileRoutesByTo {
   '/significations': typeof SignificationsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistiques': typeof StatistiquesRoute
+  '/suppression-compte': typeof SuppressionCompteRoute
   '/api/chat': typeof ApiChatRoute
   '/etude/guide': typeof EtudeGuideRoute
   '/etude/modeles': typeof EtudeModelesRoute
@@ -442,6 +450,7 @@ export interface FileRoutesById {
   '/significations': typeof SignificationsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistiques': typeof StatistiquesRoute
+  '/suppression-compte': typeof SuppressionCompteRoute
   '/api/chat': typeof ApiChatRoute
   '/etude_/guide': typeof EtudeGuideRoute
   '/etude_/modeles': typeof EtudeModelesRoute
@@ -495,6 +504,7 @@ export interface FileRouteTypes {
     | '/significations'
     | '/sitemap.xml'
     | '/statistiques'
+    | '/suppression-compte'
     | '/api/chat'
     | '/etude/guide'
     | '/etude/modeles'
@@ -546,6 +556,7 @@ export interface FileRouteTypes {
     | '/significations'
     | '/sitemap.xml'
     | '/statistiques'
+    | '/suppression-compte'
     | '/api/chat'
     | '/etude/guide'
     | '/etude/modeles'
@@ -597,6 +608,7 @@ export interface FileRouteTypes {
     | '/significations'
     | '/sitemap.xml'
     | '/statistiques'
+    | '/suppression-compte'
     | '/api/chat'
     | '/etude_/guide'
     | '/etude_/modeles'
@@ -649,6 +661,7 @@ export interface RootRouteChildren {
   SignificationsRoute: typeof SignificationsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatistiquesRoute: typeof StatistiquesRoute
+  SuppressionCompteRoute: typeof SuppressionCompteRoute
   ApiChatRoute: typeof ApiChatRoute
   EtudeGuideRoute: typeof EtudeGuideRoute
   EtudeModelesRoute: typeof EtudeModelesRoute
@@ -900,6 +913,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StatistiquesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/suppression-compte': {
+      id: '/suppression-compte'
+      path: '/suppression-compte'
+      fullPath: '/suppression-compte'
+      preLoaderRoute: typeof SuppressionCompteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -1049,6 +1069,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignificationsRoute: SignificationsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatistiquesRoute: StatistiquesRoute,
+  SuppressionCompteRoute: SuppressionCompteRoute,
   ApiChatRoute: ApiChatRoute,
   EtudeGuideRoute: EtudeGuideRoute,
   EtudeModelesRoute: EtudeModelesRoute,
