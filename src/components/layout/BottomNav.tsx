@@ -24,7 +24,7 @@ export function BottomNav() {
   const { t } = useI18n();
   const location = useLocation();
 
-  if (location.pathname === "/auth" || location.pathname === "/admin" || location.pathname === "/profil") return null;
+  if (location.pathname === "/auth" || location.pathname === "/admin") return null;
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/90 backdrop-blur-xl">

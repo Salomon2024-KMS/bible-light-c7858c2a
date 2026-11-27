@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { Bell, BookOpen, Brain, CalendarCheck, ChevronLeft, ChevronRight, LogIn, LogOut, Menu, User as UserIcon, X, type LucideIcon } from "lucide-react";
+import { Bell, BookOpen, Brain, CalendarCheck, ChevronLeft, ChevronRight, LayoutDashboard, LogIn, LogOut, Menu, Settings, Shield, X, type LucideIcon } from "lucide-react";
 import { useStaffRole } from "@/hooks/useStaffRole";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
@@ -86,7 +86,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className="dashboard-shell min-h-screen bg-muted/45 pb-24 md:flex md:pb-0">
+    <div className="dashboard-shell min-h-screen bg-muted/45 pb-24 md:flex">
       <aside className={`fixed inset-y-0 left-0 z-50 hidden flex-col bg-sidebar transition-[width] duration-200 md:flex ${collapsed ? "w-[72px]" : "w-64"}`}>{navigation}</aside>
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 md:hidden">
@@ -130,7 +130,12 @@ export function DashboardShell({
               <DropdownMenuContent align="end" className="w-60">
                 <DropdownMenuLabel className="truncate">{user?.email ?? roleLabel}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => navigate({ to: "/profil" })}><UserIcon className="mr-2 h-4 w-4" />Mon profil</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate({ to: "/profil", search: { tab: "overview" } })}><LayoutDashboard className="mr-2 h-4 w-4" />{t("dash.overview")}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate({ to: "/profil", search: { tab: "settings" } })}><Settings className="mr-2 h-4 w-4" />{t("profile.subtitle")}</DropdownMenuItem>
+                {staff.isStaff ? (
+                  <DropdownMenuItem onSelect={() => navigate({ to: "/admin" })}><Shield className="mr-2 h-4 w-4" />{t("dash.management")}</DropdownMenuItem>
+                ) : null}
+                <DropdownMenuSeparator />
                 {user ? (
                   <DropdownMenuItem onSelect={signOut}><LogOut className="mr-2 h-4 w-4" />Se déconnecter</DropdownMenuItem>
                 ) : (

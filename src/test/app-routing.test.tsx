@@ -28,4 +28,14 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
   });
+
+  it("matches /profil with overview and settings search tabs", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+    const overview = router.matchRoutes("/profil", { tab: "overview" });
+    const settings = router.matchRoutes("/profil", { tab: "settings" });
+    expect(overview.at(-1)?.routeId).toBe("/profil");
+    expect(overview.at(-1)?.search).toEqual({ tab: "overview" });
+    expect(settings.at(-1)?.routeId).toBe("/profil");
+    expect(settings.at(-1)?.search).toEqual({ tab: "settings" });
+  });
 });
