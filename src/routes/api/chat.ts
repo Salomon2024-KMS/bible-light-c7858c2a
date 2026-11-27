@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 import { createOpenAI } from "@ai-sdk/openai";
-import { convertToModelMessages, stepCountIs, streamText, type UIMessage } from "ai";
+import { convertToModelMessages, stepCountIs, streamText, validateUIMessages, type UIMessage } from "ai";
+import { assembleChatHistory, parseChatSubmission } from "@/lib/ai/chat-history";
 import { bibleTools } from "@/lib/ai/bible-tools.server";
 import { normalizeSources } from "@/lib/ai-sources";
 import {
@@ -36,8 +37,6 @@ SOURCES AUTORISÉES PAR L'UTILISATEUR : ${allowed}. N'utilise que ces sources ; 
 
 Livres (numéro = paramètre book) : ${books}`;
 
-type Body = { messages: UIMessage[]; threadId: string; locale?: string; sources?: unknown };
-
 // The Android app runs locally (http://localhost) and calls this route cross-origin.
 const CORS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -69,15 +68,26 @@ export const Route = createFileRoute("/api/chat")({
         const { data: userData, error: userErr } = await sb.auth.getUser(token);
         if (userErr || !userData.user) return new Response("Unauthorized", { status: 401 });
 
-        const body = (await request.json()) as Body;
-        if (!body.threadId || !Array.isArray(body.messages) || body.messages.length > 200) return new Response("Bad request", { status: 400 });
-        // Instructions are server-owned: only user/assistant turns are accepted from the client.
-        const validRoles = body.messages.every(
-          (m) => m && typeof m === "object" && (m.role === "user" || m.role === "assistant") && Array.isArray(m.parts),
-        );
-        if (!validRoles) return new Response("Bad request", { status: 400 });
-        const { data: thread } = await sb.from("ai_threads").select("id,title").eq("id", body.threadId).maybeSingle();
+        let body: ReturnType<typeof parseChatSubmission>;
+        try { body = parseChatSubmission(await request.json()); }
+        catch { return new Response("Bad request", { status: 400 }); }
+        const { data: thread } = await sb.from("ai_threads").select("id,title")
+          .eq("id", body.threadId).eq("user_id", userData.user.id).maybeSingle();
         if (!thread) return new Response("Not found", { status: 404 });
+
+        const { data: stored, error: historyError } = await sb.from("ai_messages")
+          .select("msg_id,role,parts").eq("thread_id", thread.id).eq("user_id", userData.user.id)
+          .order("created_at", { ascending: false }).limit(200);
+        if (historyError) return new Response("History unavailable", { status: 503 });
+        let trustedHistory: UIMessage[];
+        try {
+          trustedHistory = stored?.length ? await validateUIMessages({ messages: stored.reverse().map(
+            (message) => ({ id: message.msg_id, role: message.role, parts: message.parts }),
+          ) }) : [];
+        } catch { return new Response("History unavailable", { status: 503 }); }
+        let messages: UIMessage[];
+        try { messages = assembleChatHistory(trustedHistory, body.last); }
+        catch { return new Response("Message conflict", { status: 409 }); }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         // Limitation anti-abus : 60 questions par heure et par utilisateur (table serveur inviolable)
@@ -94,12 +104,14 @@ export const Route = createFileRoute("/api/chat")({
 
         await supabaseAdmin.from("ai_rate_events").insert({ user_id: userData.user.id });
 
-        const last = body.messages[body.messages.length - 1];
-        if (last?.role === "user") {
-          await supabaseAdmin.from("ai_messages").upsert(
-            { thread_id: thread.id, user_id: userData.user.id, msg_id: last.id, role: "user", parts: last.parts as never },
-            { onConflict: "thread_id,msg_id" },
+        const last = body.last;
+        if (!trustedHistory.some((message) => message.id === last.id)) {
+          const { error: saveError } = await supabaseAdmin.from("ai_messages").insert(
+            { thread_id: thread.id, user_id: userData.user.id, msg_id: last.id, role: "user", parts: last.parts },
           );
+          if (saveError) return new Response("Message unavailable", { status: 503 });
+        }
+        {
           if (!thread.title) {
             const text = last.parts.map((p) => (p.type === "text" ? p.text : "")).join(" ").trim();
             await sb.from("ai_threads").update({ title: text.slice(0, 80) }).eq("id", thread.id);
@@ -123,7 +135,7 @@ export const Route = createFileRoute("/api/chat")({
         const result = streamText({
           model: provider.chat(MODEL),
           system: SYSTEM(bookList, locale, allowed),
-          messages: await convertToModelMessages(body.messages),
+          messages: await convertToModelMessages(messages),
           tools: bibleTools(sb, src),
           stopWhen: stepCountIs(50),
           abortSignal: request.signal,
@@ -131,10 +143,10 @@ export const Route = createFileRoute("/api/chat")({
 
         return withLovableAiGatewayRunIdHeader(
           result.toUIMessageStreamResponse({
-            originalMessages: body.messages,
+            originalMessages: messages,
             sendReasoning: true,
             onFinish: async ({ responseMessage }) => {
-              const { error } = await supabaseAdmin.from("ai_messages").upsert(
+              const { error } = await supabaseAdmin.from("ai_messages").insert(
                 {
                   thread_id: thread.id,
                   user_id: userData.user.id,
@@ -142,7 +154,6 @@ export const Route = createFileRoute("/api/chat")({
                   role: "assistant",
                   parts: responseMessage.parts as never,
                 },
-                { onConflict: "thread_id,msg_id" },
               );
               if (error) console.error("save assistant message failed", error.message);
             },

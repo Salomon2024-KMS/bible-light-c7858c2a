@@ -15,6 +15,13 @@
       "when": 1795794839257,
       "tag": "0001_harden_rls_and_server_writes",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795797074304,
+      "tag": "0002_public_community_aggregates",
+      "breakpoints": true
     }
   ]
 }

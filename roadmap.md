@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Quatre alertes de sécurité sélectionnées : statistiques publiques limitées aux agrégats anonymes et historique Light AI vérifié côté serveur ; 49 tests réussis, statistiques réelles et conversation avec tentative de falsification vérifiées dans le navigateur.
+
 - [x] Brochures du Message (source Shekinah) : 1 156 sermons extraits et embarqués hors ligne (`public/brochures/`), catalogue filtrable dans `/manuel/section/brochure`, lecteur par paragraphes numérotés dans `/manuel/brochure/$code`.
 - [x] Manuel : accueil à quatre boutons et listes dans des sections séparées ; parcours réels et affichage vérifiés à 635×537, 390×844 et 1280×1800 ; cinq tests de navigation passent.
 

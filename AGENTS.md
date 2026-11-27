@@ -35,6 +35,7 @@ use the editor.
 - Each space is a route in `src/routes/` inside the `__root.tsx` shell + BottomNav; every route sets `staticData.sitemap` (router-derived sitemap).
 - Bible data lives in Cloud tables (`translations` with licence + `published`, `verses`, `strongs`, `verse_strongs`, `cross_refs`); word taps use Strong-tagged `kjv`.
 - AI = RAG in `src/routes/api/chat.ts` + `src/lib/ai/bible-tools.server.ts`; verses only from tool output; threads in `ai_threads`/`ai_messages`.
+- Chat accepts only the latest user text; model history comes from owner-scoped persisted messages, never client-supplied assistant turns, to prevent forged responses and tool results.
 - Encyclopedia from Theographic (CC BY-SA); commentaries fetched live from helloao, never stored.
 - HelloAO commentaries are translated server-side into the saved UI locale, which defaults to the device language.
 - Personal data = per-user RLS tables; audio = speechSynthesis; offline = IndexedDB, only for permitted licences.
@@ -50,7 +51,7 @@ use the editor.
 - Private meditation playback allows one automatic link refresh per explicit play attempt for network/source errors, never decode errors; a single metadata handler restores position without accumulating listeners.
 - Keep installed splash icon backgrounds aligned with the splash design token; feather only the outer image edges to preserve the original logo without a visible square.
 - The splash is server-rendered visible and hidden by an early inline script flag (`data-splash-seen`) on repeat visits in the same session; this prevents the home page flashing before the splash. Web fonts load non-blocking (`data-font-async`) so first paint is never delayed.
-- Community statistics are aggregated server-side in `community-stats.functions.ts` from `reading_log`, `meditation_log` and `quiz_progress`, exposing only anonymous aliases so rankings never leak identities.
+- Public community statistics use the fixed `community_stats_summary` aggregate function through a publishable client; the handler never reads private activity rows, and its strict output schema permits only totals and anonymous aliases.
 
 - Android embeds the real web app as an SPA built by `scripts/build-mobile.py` into `capacitor-shell/` (no `server.url`); `offline-api.js` loads first and answers Cloud reads from bundled JSON when offline, so the phone shows the identical interface offline. Rebuild and ship a new AAB after any change.
 - Guest personal rows are claimed for the first signed-in account and transferred idempotently through the authenticated client; failed transfers stay visible only to that account, preventing disappearance and cross-account imports.

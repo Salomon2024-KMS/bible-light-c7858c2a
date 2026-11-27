@@ -30,7 +30,7 @@ describe("security hardening invariants", () => {
   it("chat rate limiting uses the server-only ai_rate_events table", () => {
     const src = readFileSync("src/routes/api/chat.ts", "utf8");
     expect(src).toContain('supabaseAdmin.from("ai_rate_events")');
-    expect(src).toContain('supabaseAdmin.from("ai_messages").upsert');
+    expect(src).toContain('supabaseAdmin.from("ai_messages").insert');
   });
 
   it("quiz and reading_log writes go through validated server functions", () => {
