@@ -3,13 +3,16 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useAuth } from "@/hooks/useAuth";
 import { getCommentary, type CommentaryLocale } from "./commentary.functions";
+import {
+  COMMENTARY_SOURCES,
+  fetchHelloAoCommentary,
+  getCachedOnlineCommentary,
+  getCommentaryMeta,
+  isOnlineCommentary,
+  type CommentarySourceId,
+} from "./online-commentaries";
 
-const SOURCES: Record<string, string> = {
-  "matthew-henry": "Matthew Henry, Commentary on the Whole Bible (1706–1721) — domaine public",
-  "jamieson-fausset-brown": "Jamieson, Fausset & Brown, Commentary (1871) — domaine public",
-  "adam-clarke": "Adam Clarke, Commentary (1810–1826) — domaine public",
-};
-export type CommentarySourceId = "matthew-henry" | "jamieson-fausset-brown" | "adam-clarke";
+export type { CommentarySourceId };
 type Item = { verse: number; text: string };
 export type CommentaryResult = { source: string; introduction: string | null; items: Item[]; translated: boolean } | null;
 
@@ -41,10 +44,16 @@ function loadBook(id: string, book: number) {
 }
 
 export async function localCommentary(id: string, book: number, chapter: number): Promise<CommentaryResult> {
+  if (isOnlineCommentary(id)) return null;
   const data = await loadBook(id, book);
   if (!data) return null;
   const items = data[String(chapter)];
-  return { source: SOURCES[id] ?? id, introduction: null, items: (items ?? []).map(([verse, text]) => ({ verse, text })), translated: false };
+  return {
+    source: COMMENTARY_SOURCES[id as CommentarySourceId] ?? id,
+    introduction: null,
+    items: (items ?? []).map(([verse, text]) => ({ verse, text })),
+    translated: false,
+  };
 }
 
 /** Instant bundled text first on both Web and Android; server fallback only when missing locally. */
@@ -72,16 +81,33 @@ export function useCommentary(args: {
   const baseQuery = useQuery({
     queryKey: ["commentary-base", id, book, chapter],
     staleTime: Infinity,
+    retry: false,
     queryFn: async (): Promise<CommentaryResult> => {
+      if (isOnlineCommentary(id)) {
+        const cached = await getCachedOnlineCommentary(id, book, chapter);
+        if (cached) return cached;
+        if (typeof navigator !== "undefined" && !navigator.onLine) {
+          throw new Error("ONLINE_REQUIRED");
+        }
+        try {
+          return await fetchHelloAoCommentary(id, book, chapter);
+        } catch {
+          if (typeof navigator !== "undefined" && !navigator.onLine) {
+            throw new Error("ONLINE_REQUIRED");
+          }
+          return fetchIt({ data: { id, book, chapter, locale: "en", translate: false } });
+        }
+      }
       const local = await localCommentary(id, book, chapter);
       if (local && local.items.length) return local;
       return fetchIt({ data: { id, book, chapter, locale: "en", translate: false } });
     },
   });
 
+  const sourceLang = getCommentaryMeta(id)?.language ?? "en";
   const canTranslate =
     !!user &&
-    locale !== "en" &&
+    locale !== sourceLang &&
     !!baseQuery.data?.items.length &&
     (typeof navigator === "undefined" || navigator.onLine);
 
@@ -107,6 +133,7 @@ export function useCommentary(args: {
   return {
     data,
     isLoading: baseQuery.isLoading,
+    error: baseQuery.error,
     isTranslating: canTranslate && translatedQuery.isFetching && !translatedQuery.data?.translated,
   };
 }

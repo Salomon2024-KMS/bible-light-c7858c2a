@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { ALL_COMMENTARY_IDS, getCommentaryMeta } from "./online-commentaries";
 
 const LOCALES = ["fr", "en", "es", "pt", "ln", "sw", "kg", "lu"] as const;
 export type CommentaryLocale = (typeof LOCALES)[number];
@@ -56,7 +57,7 @@ async function translateChunk(apiKey: string, items: CommentaryItem[], locale: C
         messages: [
           {
             role: "system",
-            content: `Traduis fidèlement ces commentaires bibliques anciens de l'anglais vers le ${LANGUAGE_NAMES[locale]}. Ce sont des commentaires, jamais le texte biblique. N'ajoute, ne retire et n'interprète aucune information. Conserve chaque numéro de verset. Réponds uniquement avec un tableau JSON strict d'objets {"verse":nombre,"text":"traduction"}, dans le même ordre, sans texte ni balise autour.`,
+            content: `Traduis fidèlement ces commentaires bibliques anciens vers le ${LANGUAGE_NAMES[locale]}. Ce sont des commentaires, jamais le texte biblique. N'ajoute, ne retire et n'interprète aucune information. Conserve chaque numéro de verset. Réponds uniquement avec un tableau JSON strict d'objets {"verse":nombre,"text":"traduction"}, dans le même ordre, sans texte ni balise autour.`,
           },
           { role: "user", content: JSON.stringify(items) },
         ],
@@ -76,7 +77,7 @@ async function translateChunk(apiKey: string, items: CommentaryItem[], locale: C
 export const getCommentary = createServerFn({ method: "GET" })
   .inputValidator((d) =>
     z.object({
-      id: z.enum(["matthew-henry", "jamieson-fausset-brown", "adam-clarke"]),
+      id: z.enum(ALL_COMMENTARY_IDS),
       book: z.number(),
       chapter: z.number(),
       locale: z.enum(LOCALES).default("fr"),
@@ -93,7 +94,8 @@ export const getCommentary = createServerFn({ method: "GET" })
         ? commentary.items.filter((i) => i.verse <= data.verse!).slice(-1)
         : commentary.items;
     const base = { ...commentary, items: targetItems, translated: false };
-    if (!data.translate || data.locale === "en" || !targetItems.length) return base;
+    const sourceLang = getCommentaryMeta(data.id)?.language ?? "en";
+    if (!data.translate || data.locale === sourceLang || !targetItems.length) return base;
     // AI translation (paid) is reserved to signed-in users; others get the original text.
     const { getOptionalUserId } = await import("./optional-auth.server");
     if (!(await getOptionalUserId())) return base;

@@ -2,6 +2,7 @@ import { tool } from "ai";
 import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { DEFAULT_AI_SOURCES, type AiSources } from "@/lib/ai-sources";
+import { COMMENTARY_SOURCES, type CommentarySourceId } from "@/lib/online-commentaries";
 
 const strip = (t: string) => t.replace(/\[[GH]\d+\]/g, "").replace(/<\/?em>/g, "");
 
@@ -10,12 +11,8 @@ const HELLOAO: Record<number, string> = {};
   .split(" ")
   .forEach((c, i) => (HELLOAO[i + 1] = c));
 
-export const COMMENTARIES = {
-  "matthew-henry": "Matthew Henry, Commentary on the Whole Bible (1706–1721) — domaine public",
-  "jamieson-fausset-brown": "Jamieson, Fausset & Brown, Commentary (1871) — domaine public",
-  "adam-clarke": "Adam Clarke, Commentary (1810–1826) — domaine public",
-} as const;
-export type CommentaryId = keyof typeof COMMENTARIES;
+export const COMMENTARIES = COMMENTARY_SOURCES;
+export type CommentaryId = CommentarySourceId;
 
 type HelloContent = string | { text?: string; lineBreak?: boolean } | HelloContent[];
 function flatten(c: HelloContent): string {

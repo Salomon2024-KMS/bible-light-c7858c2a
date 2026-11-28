@@ -8,7 +8,8 @@ import { AppScreen } from "@/components/layout/AppScreen";
 import { useI18n } from "@/i18n/I18nProvider";
 import { booksQuery, chapterQuery, crossRefsQuery, fetchVerses, refLabel, stripTags, translationsQuery } from "@/lib/bible";
 import { usePreferredTranslation } from "@/lib/preferred-translation";
-import { useCommentary } from "@/lib/commentary-local";
+import { useCommentary, type CommentarySourceId } from "@/lib/commentary-local";
+import { CommentaryPicker } from "@/components/bible/CommentaryPicker";
 import { createThread } from "@/lib/ai-threads";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -28,7 +29,6 @@ export const Route = createFileRoute("/etude_/verset")({
   component: VerseStudy,
 });
 
-const COMMS = ["matthew-henry", "jamieson-fausset-brown", "adam-clarke"] as const;
 const sel = "rounded-lg border border-border bg-card px-2 py-2 text-sm";
 
 function VerseStudy() {
@@ -38,7 +38,7 @@ function VerseStudy() {
   const { user } = useAuth();
   const tr = usePreferredTranslation();
   const b = s.b ?? 43, c = s.c ?? 3, v = s.v ?? 16;
-  const [comm, setComm] = useState<(typeof COMMS)[number]>("matthew-henry");
+  const [comm, setComm] = useState<CommentarySourceId>("matthew-henry");
   const { data: books } = useQuery(booksQuery);
   const { data: trs } = useQuery(translationsQuery);
   const { data: chapter } = useQuery(chapterQuery(tr, b, c));
@@ -110,13 +110,9 @@ function VerseStudy() {
       </section>
 
       <section className="card-premium p-5">
-        <h2 className="font-display text-lg font-semibold">{t("verse_study.commentaries")}</h2>
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {COMMS.map((id) => (
-            <button key={id} onClick={() => setComm(id)} className={`rounded-full border px-3 py-1 text-xs ${comm === id ? "border-gold bg-accent" : "border-border"}`}>
-              {t(`ai.sources.c.${id}`)}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-lg font-semibold">{t("verse_study.commentaries")}</h2>
+          <CommentaryPicker value={comm} onChange={setComm} />
         </div>
         <div className="mt-3 text-sm leading-relaxed">
           {isTranslating ? <p className="mb-2 text-xs text-gold">{t("common.loading")}</p> : null}

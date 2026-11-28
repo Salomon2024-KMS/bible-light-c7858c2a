@@ -10,7 +10,8 @@ import { useI18n } from "@/i18n/I18nProvider";
 import type { TranslationKey } from "@/i18n/locales";
 import { booksQuery, chapterQuery, DEFAULT_TR, refLabel, stripTags, type Book } from "@/lib/bible";
 import { chapterEntitiesQuery, chapterStrongsQuery, chapterXrefsQuery, formatYear } from "@/lib/encyclo";
-import { useCommentary } from "@/lib/commentary-local";
+import { useCommentary, type CommentarySourceId } from "@/lib/commentary-local";
+import { CommentaryPicker } from "@/components/bible/CommentaryPicker";
 import { createThread } from "@/lib/ai-threads";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -180,22 +181,14 @@ function EntitiesTab({ b, c, mode }: { b: number; c: number; mode: "context" | "
   );
 }
 
-const COMMENTARY_IDS = [
-  ["matthew-henry", "Matthew Henry"],
-  ["jamieson-fausset-brown", "Jamieson-Fausset-Brown"],
-  ["adam-clarke", "Adam Clarke"],
-] as const;
-
 function CommentaryTab({ b, c }: { b: number; c: number }) {
   const { t, locale } = useI18n();
-  const [id, setId] = useState<(typeof COMMENTARY_IDS)[number][0]>("matthew-henry");
+  const [id, setId] = useState<CommentarySourceId>("matthew-henry");
   const { data, isLoading, isTranslating } = useCommentary({ id, book: b, chapter: c, locale });
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2">
-        {COMMENTARY_IDS.map(([k, n]) => (
-          <button key={k} onClick={() => setId(k)} className={`rounded-full px-3 py-1 text-xs ${id === k ? "bg-primary text-primary-foreground" : "border border-border"}`}>{n}</button>
-        ))}
+      <div className="flex items-center">
+        <CommentaryPicker value={id} onChange={setId} align="left" />
       </div>
       <p className="text-xs text-muted-foreground">{t("study.commentary.notice")}</p>
       {isLoading ? <PageLoader /> : isTranslating ? <p className="text-xs text-gold">{t("common.loading")}</p> : null}
