@@ -62,7 +62,7 @@ function OfflinePage() {
         )}
       </div>
       <select value={tr} onChange={(e) => setTr(e.target.value)} className="w-full rounded-full border border-border bg-card px-4 py-2 text-sm">
-        {translations?.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+        {translations?.filter((x) => !x.online).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
       </select>
       {translation && !allowed ? <p className="card-premium p-4 text-sm">{t("offline.denied")}</p> : null}
       {allowed ? (

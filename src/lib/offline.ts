@@ -8,6 +8,7 @@ import type { Translation, Verse } from "@/lib/bible";
 const DB = "bible-light-offline";
 const STORE = "chapters";
 const INDEX_KEY = "bible-light.offline-index";
+const ONLINE_CACHED_KEY = "bible-light.online-cached-v1";
 const KV = "data";
 
 function open(): Promise<IDBDatabase> {
@@ -30,6 +31,61 @@ export async function getOfflineChapter(tr: string, b: number, c: number): Promi
     req.onsuccess = () => res((req.result as Verse[]) ?? null);
     req.onerror = () => res(null);
   });
+}
+
+export async function saveOfflineChapter(tr: string, b: number, c: number, verses: Verse[]): Promise<void> {
+  if (typeof indexedDB === "undefined") return;
+  const db = await open();
+  await new Promise<void>((res, rej) => {
+    const tx = db.transaction(STORE, "readwrite");
+    tx.objectStore(STORE).put(verses, `${tr}.${b}.${c}`);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+export async function saveOfflineBookChapters(tr: string, book: number, byCh: Map<number, Verse[]>): Promise<void> {
+  if (typeof indexedDB === "undefined") return;
+  const db = await open();
+  await new Promise<void>((res, rej) => {
+    const tx = db.transaction(STORE, "readwrite");
+    for (const [c, vs] of byCh) tx.objectStore(STORE).put(vs, `${tr}.${book}.${c}`);
+    tx.oncomplete = () => res();
+    tx.onerror = () => rej(tx.error);
+  });
+  const idx = listOffline().filter((e) => !(e.tr === tr && e.book === book));
+  localStorage.setItem(INDEX_KEY, JSON.stringify([...idx, { tr, book }]));
+}
+
+const onlineCacheListeners = new Set<(ids: string[]) => void>();
+
+export function listCachedOnlineBibles(): string[] {
+  if (typeof localStorage === "undefined") return [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(ONLINE_CACHED_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export const isOnlineBibleCached = (tr: string): boolean => listCachedOnlineBibles().includes(tr);
+
+export function markOnlineBibleCached(tr: string): void {
+  if (typeof localStorage === "undefined") return;
+  const cur = listCachedOnlineBibles();
+  if (cur.includes(tr)) return;
+  const next = [...cur, tr];
+  localStorage.setItem(ONLINE_CACHED_KEY, JSON.stringify(next));
+  onlineCacheListeners.forEach((fn) => fn(next));
+}
+
+export function onOnlineCacheChange(listener: (ids: string[]) => void): () => void {
+  onlineCacheListeners.add(listener);
+  listener(listCachedOnlineBibles());
+  return () => {
+    onlineCacheListeners.delete(listener);
+  };
 }
 
 /** Restricted licences (all rights reserved) cannot be downloaded. */
@@ -96,7 +152,7 @@ export function cacheJson<T>(key: string, data?: T): T | null {
 const autoBusy = new Set<string>();
 /** Silently keep the book being read available offline (licence permitting). No prompt. */
 export async function autoCacheBook(t: Translation | undefined, book: number) {
-  if (!t || !canDownload(t) || typeof indexedDB === "undefined" || !navigator.onLine) return;
+  if (!t || t.online || !canDownload(t) || typeof indexedDB === "undefined" || !navigator.onLine) return;
   const k = `${t.id}.${book}`;
   if (autoBusy.has(k) || listOffline().some((e) => e.tr === t.id && e.book === book)) return;
   autoBusy.add(k);

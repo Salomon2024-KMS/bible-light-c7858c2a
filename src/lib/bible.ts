@@ -1,6 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { cacheJson, getOfflineChapter, offlineFind } from "@/lib/offline";
+import {
+  ONLINE_TRANSLATIONS,
+  downloadOnlineBibleInBackground,
+  fetchHelloAoChapter,
+  isOnlineTranslation,
+} from "@/lib/online-bibles";
 import { bookLabel } from "@/lib/book-names-ln";
 
 /**
@@ -8,7 +14,15 @@ import { bookLabel } from "@/lib/book-names-ln";
  * public-domain or openly licensed sources listed in `translations` (with licence + source).
  * To add a version: insert a `translations` row (with its licence) and its `verses` rows.
  */
-export type Translation = { id: string; name: string; language: string; license: string; source_url: string | null; has_strongs: boolean };
+export type Translation = {
+  id: string;
+  name: string;
+  language: string;
+  license: string;
+  source_url: string | null;
+  has_strongs: boolean;
+  online?: boolean;
+};
 export type Book = { num: number; osis: string; name_fr: string; name_en: string; testament: string; chapters: number };
 export type Verse = { book: number; chapter: number; verse: number; text: string };
 export type Strong = { id: string; lang: string; lemma: string | null; translit: string | null; pronunciation: string | null; derivation: string | null; definition: string | null; kjv_def: string | null; occurrences: number };
@@ -17,16 +31,17 @@ export const DEFAULT_TR = "ls1910";
 
 export const translationsQuery = queryOptions({
   // v3: renommage kikongo/tshiluba (« indisponible » au lieu de « traduction IA »)
-  queryKey: ["translations-v3"],
+  queryKey: ["translations-v4"],
   staleTime: 1000 * 60 * 60,
   queryFn: async () => {
     const { data, error } = await supabase.from("translations").select("*").eq("published", true).order("sort");
     if (error) {
       const c = cacheJson<Translation[]>("translations-v3");
-      if (c) return c;
+      if (c) return [...c, ...ONLINE_TRANSLATIONS];
       throw error;
     }
-    return cacheJson("translations-v3", data as Translation[])!;
+    const offline = cacheJson("translations-v3", data as Translation[])!;
+    return [...offline, ...ONLINE_TRANSLATIONS];
   },
 });
 
@@ -49,6 +64,19 @@ export const chapterQuery = (tr: string, book: number, chapter: number) =>
     queryKey: ["chapter", tr, book, chapter],
     staleTime: Infinity,
     queryFn: async () => {
+      if (isOnlineTranslation(tr)) {
+        const cached = typeof indexedDB !== "undefined" ? await getOfflineChapter(tr, book, chapter) : null;
+        if (cached) {
+          void downloadOnlineBibleInBackground(tr);
+          return cached;
+        }
+        if (typeof navigator !== "undefined" && !navigator.onLine) {
+          throw new Error("ONLINE_REQUIRED");
+        }
+        const verses = await fetchHelloAoChapter(tr, book, chapter);
+        void downloadOnlineBibleInBackground(tr);
+        return verses;
+      }
       if (typeof navigator !== "undefined" && !navigator.onLine) {
         const off = await getOfflineChapter(tr, book, chapter);
         if (off) return off;
@@ -74,6 +102,12 @@ export const verseQuery = (tr: string, book: number, chapter: number, verse: num
     queryKey: ["verse", tr, book, chapter, verse],
     staleTime: Infinity,
     queryFn: async () => {
+      if (isOnlineTranslation(tr)) {
+        const cached = typeof indexedDB !== "undefined" ? await getOfflineChapter(tr, book, chapter) : null;
+        const list = cached ?? (await fetchHelloAoChapter(tr, book, chapter));
+        void downloadOnlineBibleInBackground(tr);
+        return list.find((v) => v.verse === verse) ?? null;
+      }
       const { data, error } = await supabase
         .from("verses")
         .select("book,chapter,verse,text")

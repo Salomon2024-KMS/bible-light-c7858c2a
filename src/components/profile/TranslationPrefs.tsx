@@ -39,28 +39,38 @@ export function TranslationPrefs() {
             </SheetTitle>
             <SheetDescription>{t("profile.translations.pick")}</SheetDescription>
           </SheetHeader>
-          <div className="px-4 pb-6">
-            {(trs ?? []).map((tr) => {
-              const active = open ? get(open) === tr.id : false;
-              return (
-                <button
-                  key={tr.id}
-                  onClick={() => {
-                    if (open) set(open, tr.id);
-                    setOpen(null);
-                  }}
-                  className="flex w-full items-start gap-3 rounded-lg px-2 py-2 text-left hover:bg-muted"
-                >
-                  <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-sm border ${active ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
-                    {active ? <Check className="h-3 w-3" /> : null}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block text-sm font-medium">{tr.name}</span>
-                    <span className="block text-xs text-muted-foreground">{tr.language.toUpperCase()} · {tr.license}</span>
-                  </span>
-                </button>
-              );
-            })}
+          <div className="space-y-4 px-4 pb-6">
+            {[
+              { title: t("reader.versions_offline"), list: (trs ?? []).filter((x) => !x.online) },
+              { title: t("reader.versions_online"), list: (trs ?? []).filter((x) => x.online) },
+            ].map(({ title, list }) =>
+              list.length ? (
+                <div key={title}>
+                  <p className="mb-1 px-2 text-xs font-semibold uppercase tracking-wider text-gold">{title}</p>
+                  {list.map((tr) => {
+                    const active = open ? get(open) === tr.id : false;
+                    return (
+                      <button
+                        key={tr.id}
+                        onClick={() => {
+                          if (open) set(open, tr.id);
+                          setOpen(null);
+                        }}
+                        className="flex w-full items-start gap-3 rounded-lg px-2 py-2 text-left hover:bg-muted"
+                      >
+                        <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-sm border ${active ? "border-primary bg-primary text-primary-foreground" : "border-border"}`}>
+                          {active ? <Check className="h-3 w-3" /> : null}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-sm font-medium">{tr.name}</span>
+                          <span className="block text-xs text-muted-foreground">{tr.language.toUpperCase()} · {tr.license}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null,
+            )}
           </div>
         </SheetContent>
       </Sheet>

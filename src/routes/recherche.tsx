@@ -130,7 +130,7 @@ function SearchPage() {
       <label className="flex items-center gap-2 text-xs text-muted-foreground">
         {t("search.in")}
         <select value={tr} onChange={(e) => navigate({ search: { q: s.q, t: e.target.value } })} className="rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground">
-          {translations?.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          {translations?.filter((x) => !x.online).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
       </label>
 
