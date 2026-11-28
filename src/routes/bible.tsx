@@ -117,21 +117,28 @@ function BiblePage() {
 
   // Scroll to target verse.
   const listRef = useRef<HTMLDivElement>(null);
+  const [flashVerse, setFlashVerse] = useState<number | null>(null);
   useEffect(() => {
     if (!verses) return;
     if (!search.v) {
+      setFlashVerse(null);
       window.scrollTo({ top: 0 });
       return;
     }
+    setFlashVerse(search.v);
     let raf2 = 0;
     const raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
         listRef.current?.querySelector(`[data-v="${search.v}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" });
       });
     });
+    const timer = window.setTimeout(() => {
+      setFlashVerse((cur) => (cur === search.v ? null : cur));
+    }, 2500);
     return () => {
       cancelAnimationFrame(raf1);
       cancelAnimationFrame(raf2);
+      window.clearTimeout(timer);
     };
   }, [verses, search.v]);
 
@@ -459,7 +466,7 @@ function BiblePage() {
               tabIndex={0}
               onClick={() => selectVerse(v)}
               onKeyDown={(e) => e.key === "Enter" && selectVerse(v)}
-              className={`flex cursor-pointer gap-3 whitespace-pre-wrap border-b border-border/60 px-1 py-3 transition-colors last:border-b-0 hover:bg-accent/40 ${search.v === v.verse ? "border-l-2 border-l-gold bg-accent/60 pl-2.5 font-semibold" : ""}`}
+              className={`flex cursor-pointer gap-3 whitespace-pre-wrap border-b border-l-2 border-b-border/60 px-2 py-3 transition-colors duration-700 last:border-b-0 hover:bg-accent/40 ${flashVerse === v.verse ? "border-l-gold bg-accent/60" : "border-l-transparent"}`}
               style={hl ? { background: `var(--hl-${hl})` } : undefined}
             >
               <div className="min-w-0 flex-1">
