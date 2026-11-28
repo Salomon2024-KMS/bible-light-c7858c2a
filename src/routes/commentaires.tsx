@@ -71,7 +71,14 @@ function CommentaryPage() {
   const go = (nb: number, nc: number, nsrc: CommentarySourceId = id) =>
     navigate({ to: "/commentaires", search: { b: nb, c: nc, src: nsrc } });
 
-  const { data, isLoading, isTranslating, error } = useCommentary({ id, book: b, chapter: c, locale });
+  const [langMode, setLangMode] = useState<"original" | "fr">("original");
+  const { data, isLoading, isTranslating, error } = useCommentary({
+    id,
+    book: b,
+    chapter: c,
+    locale: "fr",
+    translate: langMode === "fr",
+  });
 
   const [picker, setPicker] = useState(false);
   const [pickBook, setPickBook] = useState<number | null>(null);
@@ -120,7 +127,7 @@ function CommentaryPage() {
   const audio = useBibleAudio({
     id: `comm:${id}.${b}.${c}`,
     texts: audioTexts,
-    lang: data?.translated ? locale : (meta?.language ?? "en"),
+    lang: data?.translated ? "fr" : (meta?.language ?? "en"),
     title: `${bookName} ${c} — ${meta?.name ?? id}`,
     onChapterEnd: () => next(),
   });
@@ -209,7 +216,10 @@ function CommentaryPage() {
           )
         ) : null}
 
-        {isTranslating ? <p className="mb-3 font-sans text-xs text-gold">{t("common.loading")}</p> : null}
+        {isTranslating ? <p className="mb-3 font-sans text-xs text-gold">{t("comm.lang.translating")}</p> : null}
+        {langMode === "fr" && !isTranslating && !isLoading && data && !data.translated && typeof navigator !== "undefined" && !navigator.onLine ? (
+          <p className="mb-3 font-sans text-xs text-muted-foreground">{t("comm.lang.offline_hint")}</p>
+        ) : null}
 
         {data?.introduction ? (
           <p className="mb-4 border-l-2 border-gold/40 pl-3 text-muted-foreground italic">{data.introduction}</p>
@@ -318,6 +328,25 @@ function CommentaryPage() {
             <SheetTitle className="font-display text-2xl">{t("reader.settings")}</SheetTitle>
           </SheetHeader>
           <div className="mx-auto max-w-lg space-y-6 p-4">
+            <div>
+              <p className="mb-2 text-sm">{t("comm.lang.title")}</p>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setLangMode("original")}
+                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${langMode === "original" ? "border-gold bg-accent text-foreground" : "border-border text-muted-foreground"}`}
+                >
+                  {t("comm.lang.original")}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLangMode("fr")}
+                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${langMode === "fr" ? "border-gold bg-accent text-foreground" : "border-border text-muted-foreground"}`}
+                >
+                  {t("comm.lang.fr")}
+                </button>
+              </div>
+            </div>
             <div>
               <p className="mb-3 text-sm">{t("reader.size")} · {settings.size}px</p>
               <Slider min={14} max={30} step={1} value={[settings.size]} onValueChange={([v]) => setSettings({ size: v ?? 19 })} />

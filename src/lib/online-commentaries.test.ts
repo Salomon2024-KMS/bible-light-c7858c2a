@@ -6,6 +6,7 @@ import {
   isOnlineCommentary,
   isValidCommentaryId,
   parseHelloAoCommentary,
+  translatedCommentaryCacheKey,
 } from "@/lib/online-commentaries";
 
 describe("online-commentaries", () => {
@@ -37,5 +38,10 @@ describe("online-commentaries", () => {
     expect(parsed.items).toEqual([{ verse: 1, text: "Let not your heart be troubled." }]);
     expect(parsed.translated).toBe(false);
     expect(parsed.source).toContain("Albert Barnes");
+  });
+
+  it("builds distinct cache keys for translated commentary chapters", () => {
+    expect(translatedCommentaryCacheKey("barnes", 43, 1, "fr")).toBe("comm.barnes.43.1.fr");
+    expect(translatedCommentaryCacheKey("matthew-henry", 1, 1, "fr")).toBe("comm.matthew-henry.1.1.fr");
   });
 });

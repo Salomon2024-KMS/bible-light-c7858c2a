@@ -1,14 +1,15 @@
 /** Bundled commentaries (public/data/commentaries/<id>/<book>.json.gz on Web and APK). */
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useAuth } from "@/hooks/useAuth";
 import { getCommentary, type CommentaryLocale } from "./commentary.functions";
 import {
   COMMENTARY_SOURCES,
   fetchHelloAoCommentary,
   getCachedOnlineCommentary,
+  getCachedTranslatedCommentary,
   getCommentaryMeta,
   isOnlineCommentary,
+  saveCachedTranslatedCommentary,
   type CommentarySourceId,
 } from "./online-commentaries";
 
@@ -66,16 +67,16 @@ export async function loadCommentary(
   return server();
 }
 
-/** Instant local display with non-blocking AI translation in the background when signed in. */
+/** Instant local display with on-demand AI translation and IndexedDB caching. */
 export function useCommentary(args: {
   id: CommentarySourceId;
   book: number;
   chapter: number;
   locale: CommentaryLocale;
   verse?: number;
+  translate?: boolean;
 }) {
-  const { id, book, chapter, locale, verse } = args;
-  const { user } = useAuth();
+  const { id, book, chapter, locale, verse, translate = true } = args;
   const fetchIt = useServerFn(getCommentary);
 
   const baseQuery = useQuery({
@@ -106,27 +107,38 @@ export function useCommentary(args: {
 
   const sourceLang = getCommentaryMeta(id)?.language ?? "en";
   const canTranslate =
-    !!user &&
+    translate &&
     locale !== sourceLang &&
-    !!baseQuery.data?.items.length &&
-    (typeof navigator === "undefined" || navigator.onLine);
+    !!baseQuery.data?.items.length;
 
   const translatedQuery = useQuery({
     queryKey: ["commentary-translated", id, book, chapter, locale, verse ?? "all"],
     enabled: canTranslate,
     staleTime: Infinity,
     retry: false,
-    queryFn: () =>
-      fetchIt({
+    queryFn: async () => {
+      if (verse === undefined) {
+        const cached = await getCachedTranslatedCommentary(id, book, chapter, locale);
+        if (cached && cached.translated && cached.items.length) return cached;
+      }
+      if (typeof navigator !== "undefined" && !navigator.onLine) {
+        return null;
+      }
+      const res = await fetchIt({
         data:
           verse !== undefined
             ? { id, book, chapter, locale, verse, translate: true }
             : { id, book, chapter, locale, translate: true },
-      }),
+      });
+      if (verse === undefined && res?.translated && res.items.length) {
+        void saveCachedTranslatedCommentary(id, book, chapter, locale, res).catch(() => undefined);
+      }
+      return res;
+    },
   });
 
   const data =
-    translatedQuery.data?.translated && translatedQuery.data.items.length
+    translate && translatedQuery.data?.translated && translatedQuery.data.items.length
       ? translatedQuery.data
       : baseQuery.data;
 

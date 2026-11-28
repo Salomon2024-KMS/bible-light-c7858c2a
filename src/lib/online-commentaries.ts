@@ -141,6 +141,12 @@ export function onOnlineCommentaryCacheChange(listener: (ids: string[]) => void)
 }
 
 const cacheKey = (id: string, book: number, chapter: number) => `comm.${id}.${book}.${chapter}`;
+export const translatedCommentaryCacheKey = (
+  id: string,
+  book: number,
+  chapter: number,
+  locale: string,
+) => `comm.${id}.${book}.${chapter}.${locale}`;
 
 export async function getCachedOnlineCommentary(
   id: CommentarySourceId,
@@ -148,6 +154,25 @@ export async function getCachedOnlineCommentary(
   chapter: number,
 ): Promise<ParsedCommentary | null> {
   return kvGet<ParsedCommentary>(cacheKey(id, book, chapter));
+}
+
+export async function getCachedTranslatedCommentary(
+  id: CommentarySourceId,
+  book: number,
+  chapter: number,
+  locale: string,
+): Promise<ParsedCommentary | null> {
+  return kvGet<ParsedCommentary>(translatedCommentaryCacheKey(id, book, chapter, locale));
+}
+
+export async function saveCachedTranslatedCommentary(
+  id: CommentarySourceId,
+  book: number,
+  chapter: number,
+  locale: string,
+  data: ParsedCommentary,
+): Promise<void> {
+  await kvSet(translatedCommentaryCacheKey(id, book, chapter, locale), data);
 }
 
 export async function fetchHelloAoCommentary(

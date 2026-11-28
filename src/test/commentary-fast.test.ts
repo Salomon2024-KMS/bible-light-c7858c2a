@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { COMMENTARY_TRANSLATION_MODEL, parseTranslatedChunk } from "@/lib/commentary.functions";
+import { COMMENTARY_TRANSLATION_MODEL, parseTranslatedChunk, splitLongText } from "@/lib/commentary.functions";
 
 describe("commentary fast loading & translation", () => {
   it("uses fast Gemini Flash via chat completions without slow reasoning", () => {
@@ -41,5 +41,16 @@ describe("commentary fast loading & translation", () => {
     expect(result?.items).toEqual([{ verse: 1, text: "In the beginning." }]);
     expect(serverMock).not.toHaveBeenCalled();
     fetchMock.mockRestore();
+  });
+
+  it("splits oversized commentary paragraphs into bounded chunks on sentence boundaries", () => {
+    const sentence = "In the beginning was the Word, and the Word was with God. ";
+    const longText = sentence.repeat(120);
+    const parts = splitLongText(longText, 1000);
+    expect(parts.length).toBeGreaterThan(5);
+    for (const p of parts) {
+      expect(p.length).toBeLessThanOrEqual(1000);
+    }
+    expect(parts.join(" ").replace(/\s+/g, " ").trim()).toBe(longText.replace(/\s+/g, " ").trim());
   });
 });
