@@ -28,6 +28,7 @@ import { Route as EtudeRouteImport } from './routes/etude'
 import { Route as GenerauxRouteImport } from './routes/generaux'
 import { Route as HorsLigneRouteImport } from './routes/hors-ligne'
 import { Route as IaRouteImport } from './routes/ia'
+import { Route as InterlineaireRouteImport } from './routes/interlineaire'
 import { Route as JournalRouteImport } from './routes/journal'
 import { Route as LieuxRouteImport } from './routes/lieux'
 import { Route as ManuelRouteImport } from './routes/manuel'
@@ -44,6 +45,7 @@ import { Route as SignificationsRouteImport } from './routes/significations'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatistiquesRouteImport } from './routes/statistiques'
 import { Route as SuppressionCompteRouteImport } from './routes/suppression-compte'
+import { Route as ThemesRouteImport } from './routes/themes'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as EtudeGuideRouteImport } from './routes/etude_.guide'
 import { Route as EtudeModelesRouteImport } from './routes/etude_.modeles'
@@ -156,6 +158,11 @@ const IaRoute = IaRouteImport.update({
   path: '/ia',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InterlineaireRoute = InterlineaireRouteImport.update({
+  id: '/interlineaire',
+  path: '/interlineaire',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JournalRoute = JournalRouteImport.update({
   id: '/journal',
   path: '/journal',
@@ -234,6 +241,11 @@ const StatistiquesRoute = StatistiquesRouteImport.update({
 const SuppressionCompteRoute = SuppressionCompteRouteImport.update({
   id: '/suppression-compte',
   path: '/suppression-compte',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThemesRoute = ThemesRouteImport.update({
+  id: '/themes',
+  path: '/themes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
@@ -337,6 +349,7 @@ export interface FileRoutesByFullPath {
   '/generaux': typeof GenerauxRoute
   '/hors-ligne': typeof HorsLigneRoute
   '/ia': typeof IaRoute
+  '/interlineaire': typeof InterlineaireRoute
   '/journal': typeof JournalRoute
   '/lieux': typeof LieuxRoute
   '/manuel': typeof ManuelRoute
@@ -353,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistiques': typeof StatistiquesRoute
   '/suppression-compte': typeof SuppressionCompteRoute
+  '/themes': typeof ThemesRoute
   '/api/chat': typeof ApiChatRoute
   '/etude/guide': typeof EtudeGuideRoute
   '/etude/modeles': typeof EtudeModelesRoute
@@ -390,6 +404,7 @@ export interface FileRoutesByTo {
   '/generaux': typeof GenerauxRoute
   '/hors-ligne': typeof HorsLigneRoute
   '/ia': typeof IaRoute
+  '/interlineaire': typeof InterlineaireRoute
   '/journal': typeof JournalRoute
   '/lieux': typeof LieuxRoute
   '/manuel': typeof ManuelRoute
@@ -406,6 +421,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistiques': typeof StatistiquesRoute
   '/suppression-compte': typeof SuppressionCompteRoute
+  '/themes': typeof ThemesRoute
   '/api/chat': typeof ApiChatRoute
   '/etude/guide': typeof EtudeGuideRoute
   '/etude/modeles': typeof EtudeModelesRoute
@@ -444,6 +460,7 @@ export interface FileRoutesById {
   '/generaux': typeof GenerauxRoute
   '/hors-ligne': typeof HorsLigneRoute
   '/ia': typeof IaRoute
+  '/interlineaire': typeof InterlineaireRoute
   '/journal': typeof JournalRoute
   '/lieux': typeof LieuxRoute
   '/manuel': typeof ManuelRoute
@@ -460,6 +477,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistiques': typeof StatistiquesRoute
   '/suppression-compte': typeof SuppressionCompteRoute
+  '/themes': typeof ThemesRoute
   '/api/chat': typeof ApiChatRoute
   '/etude_/guide': typeof EtudeGuideRoute
   '/etude_/modeles': typeof EtudeModelesRoute
@@ -499,6 +517,7 @@ export interface FileRouteTypes {
     | '/generaux'
     | '/hors-ligne'
     | '/ia'
+    | '/interlineaire'
     | '/journal'
     | '/lieux'
     | '/manuel'
@@ -515,6 +534,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/statistiques'
     | '/suppression-compte'
+    | '/themes'
     | '/api/chat'
     | '/etude/guide'
     | '/etude/modeles'
@@ -552,6 +572,7 @@ export interface FileRouteTypes {
     | '/generaux'
     | '/hors-ligne'
     | '/ia'
+    | '/interlineaire'
     | '/journal'
     | '/lieux'
     | '/manuel'
@@ -568,6 +589,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/statistiques'
     | '/suppression-compte'
+    | '/themes'
     | '/api/chat'
     | '/etude/guide'
     | '/etude/modeles'
@@ -605,6 +627,7 @@ export interface FileRouteTypes {
     | '/generaux'
     | '/hors-ligne'
     | '/ia'
+    | '/interlineaire'
     | '/journal'
     | '/lieux'
     | '/manuel'
@@ -621,6 +644,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/statistiques'
     | '/suppression-compte'
+    | '/themes'
     | '/api/chat'
     | '/etude_/guide'
     | '/etude_/modeles'
@@ -659,6 +683,7 @@ export interface RootRouteChildren {
   GenerauxRoute: typeof GenerauxRoute
   HorsLigneRoute: typeof HorsLigneRoute
   IaRoute: typeof IaRoute
+  InterlineaireRoute: typeof InterlineaireRoute
   JournalRoute: typeof JournalRoute
   LieuxRoute: typeof LieuxRoute
   ManuelRoute: typeof ManuelRoute
@@ -675,6 +700,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatistiquesRoute: typeof StatistiquesRoute
   SuppressionCompteRoute: typeof SuppressionCompteRoute
+  ThemesRoute: typeof ThemesRoute
   ApiChatRoute: typeof ApiChatRoute
   EtudeGuideRoute: typeof EtudeGuideRoute
   EtudeModelesRoute: typeof EtudeModelesRoute
@@ -828,6 +854,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/interlineaire': {
+      id: '/interlineaire'
+      path: '/interlineaire'
+      fullPath: '/interlineaire'
+      preLoaderRoute: typeof InterlineaireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/journal': {
       id: '/journal'
       path: '/journal'
@@ -938,6 +971,13 @@ declare module '@tanstack/react-router' {
       path: '/suppression-compte'
       fullPath: '/suppression-compte'
       preLoaderRoute: typeof SuppressionCompteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/themes': {
+      id: '/themes'
+      path: '/themes'
+      fullPath: '/themes'
+      preLoaderRoute: typeof ThemesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/chat': {
@@ -1075,6 +1115,7 @@ const rootRouteChildren: RootRouteChildren = {
   GenerauxRoute: GenerauxRoute,
   HorsLigneRoute: HorsLigneRoute,
   IaRoute: IaRoute,
+  InterlineaireRoute: InterlineaireRoute,
   JournalRoute: JournalRoute,
   LieuxRoute: LieuxRoute,
   ManuelRoute: ManuelRoute,
@@ -1091,6 +1132,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatistiquesRoute: StatistiquesRoute,
   SuppressionCompteRoute: SuppressionCompteRoute,
+  ThemesRoute: ThemesRoute,
   ApiChatRoute: ApiChatRoute,
   EtudeGuideRoute: EtudeGuideRoute,
   EtudeModelesRoute: EtudeModelesRoute,
