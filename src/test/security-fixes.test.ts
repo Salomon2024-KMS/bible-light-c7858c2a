@@ -15,6 +15,20 @@ describe("security hardening invariants", () => {
     expect(src).not.toContain("PremiumOfferCard");
   });
 
+  it("profile and account settings stay free and uncluttered with modern avatar", () => {
+    const profil = readFileSync("src/routes/profil.tsx", "utf8");
+    const params = readFileSync("src/routes/parametres.tsx", "utf8");
+    const shell = readFileSync("src/components/layout/DashboardShell.tsx", "utf8");
+    for (const src of [profil, params]) {
+      expect(src).not.toContain("PremiumOfferCard");
+      expect(src).not.toContain("AppInstallCard");
+      expect(src).not.toContain("ReplayGuideButton");
+    }
+    expect(profil).not.toContain('role="tablist"');
+    expect(shell).not.toContain("userLabel.slice(0, 1)");
+    expect(shell).toContain("UserAvatar");
+  });
+
   it("translateStrong restricts shared strongs table updates to content staff", () => {
     const src = readFileSync("src/lib/translate.functions.ts", "utf8");
     expect(src).toContain('.in("role", ["super_admin", "admin", "content_manager"])');

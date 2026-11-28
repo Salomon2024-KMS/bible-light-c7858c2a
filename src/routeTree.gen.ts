@@ -32,6 +32,7 @@ import { Route as JournalRouteImport } from './routes/journal'
 import { Route as LieuxRouteImport } from './routes/lieux'
 import { Route as ManuelRouteImport } from './routes/manuel'
 import { Route as MemoriserRouteImport } from './routes/memoriser'
+import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as PartagerRouteImport } from './routes/partager'
 import { Route as PassageRouteImport } from './routes/passage'
 import { Route as PersonnagesRouteImport } from './routes/personnages'
@@ -173,6 +174,11 @@ const ManuelRoute = ManuelRouteImport.update({
 const MemoriserRoute = MemoriserRouteImport.update({
   id: '/memoriser',
   path: '/memoriser',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ParametresRoute = ParametresRouteImport.update({
+  id: '/parametres',
+  path: '/parametres',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PartagerRoute = PartagerRouteImport.update({
@@ -335,6 +341,7 @@ export interface FileRoutesByFullPath {
   '/lieux': typeof LieuxRoute
   '/manuel': typeof ManuelRoute
   '/memoriser': typeof MemoriserRoute
+  '/parametres': typeof ParametresRoute
   '/partager': typeof PartagerRoute
   '/passage': typeof PassageRoute
   '/personnages': typeof PersonnagesRoute
@@ -387,6 +394,7 @@ export interface FileRoutesByTo {
   '/lieux': typeof LieuxRoute
   '/manuel': typeof ManuelRoute
   '/memoriser': typeof MemoriserRoute
+  '/parametres': typeof ParametresRoute
   '/partager': typeof PartagerRoute
   '/passage': typeof PassageRoute
   '/personnages': typeof PersonnagesRoute
@@ -440,6 +448,7 @@ export interface FileRoutesById {
   '/lieux': typeof LieuxRoute
   '/manuel': typeof ManuelRoute
   '/memoriser': typeof MemoriserRoute
+  '/parametres': typeof ParametresRoute
   '/partager': typeof PartagerRoute
   '/passage': typeof PassageRoute
   '/personnages': typeof PersonnagesRoute
@@ -494,6 +503,7 @@ export interface FileRouteTypes {
     | '/lieux'
     | '/manuel'
     | '/memoriser'
+    | '/parametres'
     | '/partager'
     | '/passage'
     | '/personnages'
@@ -546,6 +556,7 @@ export interface FileRouteTypes {
     | '/lieux'
     | '/manuel'
     | '/memoriser'
+    | '/parametres'
     | '/partager'
     | '/passage'
     | '/personnages'
@@ -598,6 +609,7 @@ export interface FileRouteTypes {
     | '/lieux'
     | '/manuel'
     | '/memoriser'
+    | '/parametres'
     | '/partager'
     | '/passage'
     | '/personnages'
@@ -651,6 +663,7 @@ export interface RootRouteChildren {
   LieuxRoute: typeof LieuxRoute
   ManuelRoute: typeof ManuelRoute
   MemoriserRoute: typeof MemoriserRoute
+  ParametresRoute: typeof ParametresRoute
   PartagerRoute: typeof PartagerRoute
   PassageRoute: typeof PassageRoute
   PersonnagesRoute: typeof PersonnagesRoute
@@ -841,6 +854,13 @@ declare module '@tanstack/react-router' {
       path: '/memoriser'
       fullPath: '/memoriser'
       preLoaderRoute: typeof MemoriserRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/parametres': {
+      id: '/parametres'
+      path: '/parametres'
+      fullPath: '/parametres'
+      preLoaderRoute: typeof ParametresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/partager': {
@@ -1059,6 +1079,7 @@ const rootRouteChildren: RootRouteChildren = {
   LieuxRoute: LieuxRoute,
   ManuelRoute: ManuelRoute,
   MemoriserRoute: MemoriserRoute,
+  ParametresRoute: ParametresRoute,
   PartagerRoute: PartagerRoute,
   PassageRoute: PassageRoute,
   PersonnagesRoute: PersonnagesRoute,

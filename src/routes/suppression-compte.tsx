@@ -51,7 +51,7 @@ function DeleteAccountPage() {
         <h2 className="font-semibold text-foreground">{t("deleteAccount.inApp.title")}</h2>
         <p className="text-sm text-muted-foreground">{t("deleteAccount.inApp.body")}</p>
         <Button asChild variant="outline" size="sm">
-          <Link to="/profil" search={{ tab: "settings" }}>
+          <Link to="/parametres">
             {t("deleteAccount.inApp.cta")}
           </Link>
         </Button>

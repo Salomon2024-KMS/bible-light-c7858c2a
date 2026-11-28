@@ -7,6 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import { UserAvatar } from "@/components/profile/UserAvatar";
 import logo from "@/assets/bible-light-logo.png.asset.json";
 import { useI18n } from "@/i18n/I18nProvider";
 
@@ -38,6 +39,7 @@ export function DashboardShell({
   const { user } = useAuth();
   const staff = useStaffRole();
   if (staff.roleLabel) roleLabel = staff.roleLabel;
+  const avatarSrc = (user?.user_metadata?.["avatar_url"] || user?.user_metadata?.["picture"]) as string | undefined;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const signOut = async () => {
@@ -118,20 +120,16 @@ export function DashboardShell({
             </DropdownMenu>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button type="button" className="flex min-w-0 items-center gap-2 rounded-xl text-left">
-                  {(user?.user_metadata?.["avatar_url"] || user?.user_metadata?.["picture"]) ? (
-                    <img src={String(user?.user_metadata?.["avatar_url"] || user?.user_metadata?.["picture"])} alt="" referrerPolicy="no-referrer" className="h-9 w-9 shrink-0 rounded-xl object-cover" />
-                  ) : (
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary font-display text-lg text-primary-foreground">{userLabel.slice(0, 1).toUpperCase()}</span>
-                  )}
+                <button type="button" className="flex min-w-0 items-center gap-2.5 rounded-full text-left transition-opacity hover:opacity-90">
+                  <UserAvatar src={avatarSrc} size="sm" />
                   <span className="hidden min-w-0 sm:block"><span className="block max-w-48 truncate text-sm font-semibold">{userLabel}</span><span className="block text-xs text-muted-foreground">{roleLabel}</span></span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-60">
                 <DropdownMenuLabel className="truncate">{user?.email ?? roleLabel}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => navigate({ to: "/profil", search: { tab: "overview" } })}><LayoutDashboard className="mr-2 h-4 w-4" />{t("dash.overview")}</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => navigate({ to: "/profil", search: { tab: "settings" } })}><Settings className="mr-2 h-4 w-4" />{t("profile.subtitle")}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate({ to: "/profil" })}><LayoutDashboard className="mr-2 h-4 w-4" />{t("dash.overview")}</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate({ to: "/parametres" })}><Settings className="mr-2 h-4 w-4" />{t("profile.subtitle")}</DropdownMenuItem>
                 {staff.isStaff ? (
                   <DropdownMenuItem onSelect={() => navigate({ to: "/admin" })}><Shield className="mr-2 h-4 w-4" />{t("dash.management")}</DropdownMenuItem>
                 ) : null}
