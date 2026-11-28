@@ -8,6 +8,12 @@ import {
   isOnlineTranslation,
 } from "@/lib/online-bibles";
 import { bookLabel } from "@/lib/book-names-ln";
+import { saveOfflineChapter } from "@/lib/offline";
+import {
+  YOUVERSION_TRANSLATIONS,
+  isYouVersionTranslation,
+} from "@/lib/youversion";
+import { fetchYouVersionChapter } from "@/lib/youversion.functions";
 
 /**
  * Bible data access. All texts live in Lovable Cloud tables and come ONLY from
@@ -31,23 +37,38 @@ export const DEFAULT_TR = "ls1910";
 
 export const translationsQuery = queryOptions({
   // v3: renommage kikongo/tshiluba (« indisponible » au lieu de « traduction IA »)
-  queryKey: ["translations-v4"],
+  queryKey: ["translations-v5"],
   staleTime: 1000 * 60 * 60,
+  networkMode: "always",
   queryFn: async () => {
     const { data, error } = await supabase.from("translations").select("*").eq("published", true).order("sort");
     if (error) {
       const c = cacheJson<Translation[]>("translations-v3");
-      if (c) return [...c, ...ONLINE_TRANSLATIONS];
+      if (c) return [...c, ...YOUVERSION_TRANSLATIONS, ...ONLINE_TRANSLATIONS];
       throw error;
     }
     const offline = cacheJson("translations-v3", data as Translation[])!;
-    return [...offline, ...ONLINE_TRANSLATIONS];
+    return [...offline, ...YOUVERSION_TRANSLATIONS, ...ONLINE_TRANSLATIONS];
   },
 });
+
+async function loadYouVersionChapter(tr: string, book: number, chapter: number): Promise<Verse[]> {
+  const cached = typeof indexedDB !== "undefined" ? await getOfflineChapter(tr, book, chapter) : null;
+  if (cached && cached.length > 0) return cached;
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    throw new Error("ONLINE_REQUIRED");
+  }
+  const verses = await fetchYouVersionChapter({ data: { translationId: tr, book, chapter } });
+  if (verses.length > 0) {
+    void saveOfflineChapter(tr, book, chapter, verses).catch(() => undefined);
+  }
+  return verses;
+}
 
 export const booksQuery = queryOptions({
   queryKey: ["books"],
   staleTime: Infinity,
+  networkMode: "always",
   queryFn: async () => {
     const { data, error } = await supabase.from("books").select("*").order("num");
     if (error) {
@@ -63,7 +84,11 @@ export const chapterQuery = (tr: string, book: number, chapter: number) =>
   queryOptions({
     queryKey: ["chapter", tr, book, chapter],
     staleTime: Infinity,
+    networkMode: "always",
     queryFn: async () => {
+      if (isYouVersionTranslation(tr)) {
+        return loadYouVersionChapter(tr, book, chapter);
+      }
       if (isOnlineTranslation(tr)) {
         const cached = typeof indexedDB !== "undefined" ? await getOfflineChapter(tr, book, chapter) : null;
         if (cached) {
@@ -101,7 +126,12 @@ export const verseQuery = (tr: string, book: number, chapter: number, verse: num
   queryOptions({
     queryKey: ["verse", tr, book, chapter, verse],
     staleTime: Infinity,
+    networkMode: "always",
     queryFn: async () => {
+      if (isYouVersionTranslation(tr)) {
+        const list = await loadYouVersionChapter(tr, book, chapter);
+        return list.find((v) => v.verse === verse) ?? null;
+      }
       if (isOnlineTranslation(tr)) {
         const cached = typeof indexedDB !== "undefined" ? await getOfflineChapter(tr, book, chapter) : null;
         const list = cached ?? (await fetchHelloAoChapter(tr, book, chapter));

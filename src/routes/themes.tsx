@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 import { booksQuery, DEFAULT_TR, fetchVerses, refLabel, stripTags } from "@/lib/bible";
 import { isOnlineTranslation } from "@/lib/online-bibles";
+import { isYouVersionTranslation } from "@/lib/youversion";
 import { usePreferredTranslation } from "@/lib/preferred-translation";
 import {
   localizedCategory,
@@ -39,7 +40,7 @@ function ThemesPage() {
   const navigate = useNavigate();
   const { t, locale } = useI18n();
   const preferredTr = usePreferredTranslation();
-  const tr = isOnlineTranslation(preferredTr) ? DEFAULT_TR : preferredTr;
+  const tr = isOnlineTranslation(preferredTr) || isYouVersionTranslation(preferredTr) ? DEFAULT_TR : preferredTr;
   const [tab, setTab] = useState<"life" | "seasons">("life");
   const [q, setQ] = useState("");
 

@@ -13,6 +13,7 @@ import { usePreferredTranslation } from "@/lib/preferred-translation";
 import { useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_TR, booksQuery, parseReference, refLabel, stripTags, translationsQuery, type Strong } from "@/lib/bible";
+import { isYouVersionTranslation } from "@/lib/youversion";
 
 const schema = z.object({ q: z.string().optional(), t: z.string().optional() });
 
@@ -130,7 +131,9 @@ function SearchPage() {
       <label className="flex items-center gap-2 text-xs text-muted-foreground">
         {t("search.in")}
         <select value={tr} onChange={(e) => navigate({ search: { q: s.q, t: e.target.value } })} className="rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground">
-          {translations?.filter((x) => !x.online).map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+          {translations
+            ?.filter((x) => !x.online && !isYouVersionTranslation(x.id))
+            .map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
         </select>
       </label>
 
