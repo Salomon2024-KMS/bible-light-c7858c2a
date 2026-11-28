@@ -1,34 +1,21 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { ALL_COMMENTARY_IDS, getCommentaryMeta } from "./online-commentaries";
+import {
+  ALL_COMMENTARY_IDS,
+  buildTranslationBatches,
+  getCommentaryMeta,
+  reassembleTranslatedSegments,
+  splitLongText,
+} from "./online-commentaries";
+
+export { splitLongText };
 
 const LOCALES = ["fr", "en", "es", "pt", "ln", "sw", "kg", "lu"] as const;
 export type CommentaryLocale = (typeof LOCALES)[number];
 export const COMMENTARY_TRANSLATION_MODEL = "google/gemini-3.8-flash";
-const MAX_CHUNK_CHARS = 4500;
+const MAX_CHUNK_CHARS = 3500;
 const MAX_CONCURRENT_CHUNKS = 12;
-
-/** Splits oversized commentary entries at sentence/newline boundaries so every AI chunk stays small and fast. */
-export function splitLongText(text: string, maxChars = MAX_CHUNK_CHARS): string[] {
-  if (text.length <= maxChars) return [text];
-  const out: string[] = [];
-  let rest = text.trim();
-  while (rest.length > maxChars) {
-    const slice = rest.slice(0, maxChars);
-    const cut = Math.max(
-      slice.lastIndexOf("\n"),
-      slice.lastIndexOf(". "),
-      slice.lastIndexOf("; "),
-      slice.lastIndexOf("? "),
-      slice.lastIndexOf("! "),
-    );
-    const splitAt = cut > maxChars * 0.4 ? cut + 1 : Math.max(slice.lastIndexOf(" "), maxChars);
-    out.push(rest.slice(0, splitAt).trim());
-    rest = rest.slice(splitAt).trim();
-  }
-  if (rest) out.push(rest);
-  return out;
-}
+const CHUNK_TIMEOUT_MS = 45000;
 
 const LANGUAGE_NAMES: Record<(typeof LOCALES)[number], string> = {
   fr: "français",
@@ -66,7 +53,7 @@ async function translateChunk(apiKey: string, items: CommentaryItem[], locale: C
   try {
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
-      signal: AbortSignal.timeout(25000),
+      signal: AbortSignal.timeout(CHUNK_TIMEOUT_MS),
       headers: {
         "Content-Type": "application/json",
         "Lovable-API-Key": apiKey,
@@ -96,6 +83,25 @@ async function translateChunk(apiKey: string, items: CommentaryItem[], locale: C
     return null;
   }
 }
+
+/** Translates a single small batch of commentary segments quickly for progressive client-side translation. */
+export const translateCommentaryBatch = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z.object({
+      items: z
+        .array(z.object({ verse: z.number().int(), text: z.string().min(1).max(6000) }))
+        .min(1)
+        .max(25),
+      locale: z.enum(LOCALES).default("fr"),
+    }).parse(d),
+  )
+  .handler(async ({ data }) => {
+    const apiKey = process.env["LOVABLE_API_KEY"];
+    if (!apiKey) return { items: data.items, translated: false };
+    const translated = await translateChunk(apiKey, data.items, data.locale);
+    if (!translated) return { items: data.items, translated: false };
+    return { items: translated, translated: true };
+  });
 
 export const getCommentary = createServerFn({ method: "GET" })
   .inputValidator((d) =>
@@ -127,26 +133,7 @@ export const getCommentary = createServerFn({ method: "GET" })
         data.verse === undefined && commentary.introduction
           ? [{ verse: 0, text: commentary.introduction }, ...targetItems]
           : targetItems;
-      // Expand oversized entries into indexed segments so no single request exceeds MAX_CHUNK_CHARS.
-      const segments: { ownerIdx: number; text: string }[] = [];
-      toTranslate.forEach((item, ownerIdx) => {
-        for (const piece of splitLongText(item.text, MAX_CHUNK_CHARS)) {
-          segments.push({ ownerIdx, text: piece });
-        }
-      });
-      const chunks: CommentaryItem[][] = [];
-      let current: CommentaryItem[] = [];
-      let size = 0;
-      segments.forEach((seg, segIdx) => {
-        if (current.length && size + seg.text.length > MAX_CHUNK_CHARS) {
-          chunks.push(current);
-          current = [];
-          size = 0;
-        }
-        current.push({ verse: segIdx, text: seg.text });
-        size += seg.text.length;
-      });
-      if (current.length) chunks.push(current);
+      const { segments, batches: chunks } = buildTranslationBatches(toTranslate, MAX_CHUNK_CHARS);
       let translatedAny = false;
       const translatedSegments = segments.map((s) => s.text);
       for (let i = 0; i < chunks.length; i += MAX_CONCURRENT_CHUNKS) {
@@ -169,14 +156,7 @@ export const getCommentary = createServerFn({ method: "GET" })
           }
         }
       }
-      const groupedParts = toTranslate.map(() => [] as string[]);
-      segments.forEach((seg, segIdx) => {
-        groupedParts[seg.ownerIdx]?.push(translatedSegments[segIdx] ?? seg.text);
-      });
-      const reassembled: CommentaryItem[] = toTranslate.map((item, idx) => ({
-        verse: item.verse,
-        text: (groupedParts[idx] ?? [item.text]).join(" "),
-      }));
+      const reassembled = reassembleTranslatedSegments(toTranslate, segments, translatedSegments);
       const introItem = data.verse === undefined && commentary.introduction ? reassembled.find((x) => x.verse === 0) : null;
       const translatedItems = introItem ? reassembled.filter((x) => x.verse !== 0) : reassembled;
       return {

@@ -2,6 +2,12 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { COMMENTARY_TRANSLATION_MODEL, parseTranslatedChunk, splitLongText } from "@/lib/commentary.functions";
+import {
+  buildTranslationBatches,
+  readCommentaryLangMode,
+  reassembleTranslatedSegments,
+  saveCommentaryLangMode,
+} from "@/lib/online-commentaries";
 
 describe("commentary fast loading & translation", () => {
   it("uses fast Gemini Flash via chat completions without slow reasoning", () => {
@@ -52,5 +58,34 @@ describe("commentary fast loading & translation", () => {
       expect(p.length).toBeLessThanOrEqual(1000);
     }
     expect(parts.join(" ").replace(/\s+/g, " ").trim()).toBe(longText.replace(/\s+/g, " ").trim());
+  });
+
+  it("batches and reassembles progressive translation segments without losing order", () => {
+    const items = [
+      { verse: 0, text: "Introduction text. ".repeat(30) },
+      { verse: 1, text: "First verse commentary. ".repeat(40) },
+      { verse: 2, text: "Short verse." },
+    ];
+    const { segments, batches } = buildTranslationBatches(items, 500);
+    expect(batches.length).toBeGreaterThan(2);
+    const translatedSegments = segments.map((s) => `FR:${s.text}`);
+    const reassembled = reassembleTranslatedSegments(items, segments, translatedSegments);
+    expect(reassembled).toHaveLength(3);
+    expect(reassembled[0]?.verse).toBe(0);
+    expect(reassembled[1]?.verse).toBe(1);
+    expect(reassembled[2]?.text).toBe("FR:Short verse.");
+  });
+
+  it("defaults commentary language to original and persists french selection", () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => { store.set(k, v); },
+    };
+    expect(readCommentaryLangMode(storage)).toBe("original");
+    saveCommentaryLangMode("fr", storage);
+    expect(readCommentaryLangMode(storage)).toBe("fr");
+    saveCommentaryLangMode("original", storage);
+    expect(readCommentaryLangMode(storage)).toBe("original");
   });
 });

@@ -1,14 +1,17 @@
 /** Bundled commentaries (public/data/commentaries/<id>/<book>.json.gz on Web and APK). */
+import { useCallback, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getCommentary, type CommentaryLocale } from "./commentary.functions";
+import { getCommentary, translateCommentaryBatch, type CommentaryLocale } from "./commentary.functions";
 import {
+  buildTranslationBatches,
   COMMENTARY_SOURCES,
   fetchHelloAoCommentary,
   getCachedOnlineCommentary,
   getCachedTranslatedCommentary,
   getCommentaryMeta,
   isOnlineCommentary,
+  reassembleTranslatedSegments,
   saveCachedTranslatedCommentary,
   type CommentarySourceId,
 } from "./online-commentaries";
@@ -68,6 +71,16 @@ export async function loadCommentary(
 }
 
 /** Instant local display with on-demand AI translation and IndexedDB caching. */
+const PROGRESSIVE_CONCURRENCY = 3;
+
+type ProgressiveState = {
+  key: string;
+  result: CommentaryResult;
+  status: "idle" | "translating" | "done" | "error";
+  doneBatches: number;
+  totalBatches: number;
+};
+
 export function useCommentary(args: {
   id: CommentarySourceId;
   book: number;
@@ -78,6 +91,15 @@ export function useCommentary(args: {
 }) {
   const { id, book, chapter, locale, verse, translate = true } = args;
   const fetchIt = useServerFn(getCommentary);
+  const translateBatch = useServerFn(translateCommentaryBatch);
+  const [retryNonce, setRetryNonce] = useState(0);
+  const [prog, setProg] = useState<ProgressiveState>({
+    key: "",
+    result: null,
+    status: "idle",
+    doneBatches: 0,
+    totalBatches: 0,
+  });
 
   const baseQuery = useQuery({
     queryKey: ["commentary-base", id, book, chapter],
@@ -106,46 +128,132 @@ export function useCommentary(args: {
   });
 
   const sourceLang = getCommentaryMeta(id)?.language ?? "en";
+  const baseData = baseQuery.data ?? null;
   const canTranslate =
     translate &&
     locale !== sourceLang &&
-    !!baseQuery.data?.items.length;
+    !!baseData?.items.length;
+  const trKey = `${id}:${book}:${chapter}:${locale}:${verse ?? "all"}`;
 
-  const translatedQuery = useQuery({
-    queryKey: ["commentary-translated", id, book, chapter, locale, verse ?? "all"],
-    enabled: canTranslate,
-    staleTime: Infinity,
-    retry: false,
-    queryFn: async () => {
+  useEffect(() => {
+    if (!canTranslate || !baseData) return;
+    let cancelled = false;
+
+    const run = async () => {
       if (verse === undefined) {
         const cached = await getCachedTranslatedCommentary(id, book, chapter, locale);
-        if (cached && cached.translated && cached.items.length) return cached;
+        if (cancelled) return;
+        if (cached && cached.translated && cached.items.length) {
+          setProg({ key: trKey, result: cached, status: "done", doneBatches: 1, totalBatches: 1 });
+          return;
+        }
       }
       if (typeof navigator !== "undefined" && !navigator.onLine) {
-        return null;
+        setProg({ key: trKey, result: null, status: "idle", doneBatches: 0, totalBatches: 0 });
+        return;
       }
-      const res = await fetchIt({
-        data:
-          verse !== undefined
-            ? { id, book, chapter, locale, verse, translate: true }
-            : { id, book, chapter, locale, translate: true },
-      });
-      if (verse === undefined && res?.translated && res.items.length) {
-        void saveCachedTranslatedCommentary(id, book, chapter, locale, res).catch(() => undefined);
-      }
-      return res;
-    },
-  });
 
+      const targetItems =
+        verse !== undefined
+          ? baseData.items.filter((i) => i.verse <= verse).slice(-1)
+          : baseData.items;
+      if (!targetItems.length) return;
+
+      const hasIntro = verse === undefined && !!baseData.introduction;
+      const toTranslate: Item[] = hasIntro && baseData.introduction
+        ? [{ verse: 0, text: baseData.introduction }, ...targetItems]
+        : targetItems;
+
+      const { segments, batches } = buildTranslationBatches(toTranslate, 3500);
+      const translatedSegments = segments.map((s) => s.text);
+      let translatedAny = false;
+      let doneCount = 0;
+      let nextIdx = 0;
+
+      const buildResult = (isTranslated: boolean): CommentaryResult => {
+        const reassembled = reassembleTranslatedSegments(toTranslate, segments, translatedSegments);
+        const introItem = hasIntro ? reassembled.find((x) => x.verse === 0) : null;
+        const items = introItem ? reassembled.filter((x) => x.verse !== 0) : reassembled;
+        return {
+          source: baseData.source,
+          introduction: introItem ? introItem.text : baseData.introduction,
+          items,
+          translated: isTranslated,
+        };
+      };
+
+      setProg({ key: trKey, result: null, status: "translating", doneBatches: 0, totalBatches: batches.length });
+
+      const worker = async () => {
+        while (!cancelled) {
+          const idx = nextIdx++;
+          const batch = batches[idx];
+          if (!batch) return;
+          try {
+            const res = await translateBatch({ data: { items: batch, locale } });
+            if (cancelled) return;
+            if (res.translated && res.items.length) {
+              translatedAny = true;
+              for (const seg of res.items) {
+                if (seg.verse >= 0 && seg.verse < translatedSegments.length) {
+                  translatedSegments[seg.verse] = seg.text;
+                }
+              }
+            }
+          } catch {
+            // Keep original text for failed batch so the rest of the chapter still translates
+          }
+          if (cancelled) return;
+          doneCount += 1;
+          setProg({
+            key: trKey,
+            result: translatedAny ? buildResult(true) : null,
+            status: "translating",
+            doneBatches: doneCount,
+            totalBatches: batches.length,
+          });
+        }
+      };
+
+      const workerCount = Math.min(PROGRESSIVE_CONCURRENCY, batches.length);
+      await Promise.all(Array.from({ length: workerCount }, () => worker()));
+      if (cancelled) return;
+
+      if (translatedAny) {
+        const finalResult = buildResult(true);
+        setProg({ key: trKey, result: finalResult, status: "done", doneBatches: batches.length, totalBatches: batches.length });
+        if (verse === undefined && finalResult) {
+          void saveCachedTranslatedCommentary(id, book, chapter, locale, finalResult).catch(() => undefined);
+        }
+      } else {
+        setProg({ key: trKey, result: null, status: "error", doneBatches: 0, totalBatches: batches.length });
+      }
+    };
+
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [canTranslate, trKey, baseData, id, book, chapter, locale, verse, retryNonce, translateBatch]);
+
+  const activeProg = prog.key === trKey ? prog : null;
   const data =
-    translate && translatedQuery.data?.translated && translatedQuery.data.items.length
-      ? translatedQuery.data
-      : baseQuery.data;
+    canTranslate && activeProg?.result?.translated && activeProg.result.items.length
+      ? activeProg.result
+      : baseData;
+
+  const retryTranslation = useCallback(() => setRetryNonce((n) => n + 1), []);
 
   return {
     data,
     isLoading: baseQuery.isLoading,
     error: baseQuery.error,
-    isTranslating: canTranslate && translatedQuery.isFetching && !translatedQuery.data?.translated,
+    isTranslating: canTranslate && (!activeProg || activeProg.status === "translating"),
+    translationProgress:
+      canTranslate && activeProg?.status === "translating" && activeProg.totalBatches > 1
+        ? { done: activeProg.doneBatches, total: activeProg.totalBatches }
+        : null,
+    translationError: canTranslate && activeProg?.status === "error",
+    retryTranslation,
   };
 }

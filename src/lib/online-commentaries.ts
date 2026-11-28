@@ -196,3 +196,89 @@ export async function fetchHelloAoCommentary(
   }
   return parsed;
 }
+
+export type CommentaryLangMode = "original" | "fr";
+export const COMMENTARY_LANG_STORAGE_KEY = "bl.commentary.lang";
+
+export function readCommentaryLangMode(storage?: Pick<Storage, "getItem"> | null): CommentaryLangMode {
+  try {
+    const raw = storage?.getItem(COMMENTARY_LANG_STORAGE_KEY);
+    return raw === "fr" ? "fr" : "original";
+  } catch {
+    return "original";
+  }
+}
+
+export function saveCommentaryLangMode(mode: CommentaryLangMode, storage?: Pick<Storage, "setItem"> | null) {
+  try {
+    storage?.setItem(COMMENTARY_LANG_STORAGE_KEY, mode);
+  } catch {
+    // ignore quota / private mode
+  }
+}
+
+/** Splits oversized commentary entries at sentence/newline boundaries so every AI chunk stays small and fast. */
+export function splitLongText(text: string, maxChars = 3500): string[] {
+  if (text.length <= maxChars) return [text];
+  const out: string[] = [];
+  let rest = text.trim();
+  while (rest.length > maxChars) {
+    const slice = rest.slice(0, maxChars);
+    const cut = Math.max(
+      slice.lastIndexOf("\n"),
+      slice.lastIndexOf(". "),
+      slice.lastIndexOf("; "),
+      slice.lastIndexOf("? "),
+      slice.lastIndexOf("! "),
+    );
+    const splitAt = cut > maxChars * 0.4 ? cut + 1 : Math.max(slice.lastIndexOf(" "), maxChars);
+    out.push(rest.slice(0, splitAt).trim());
+    rest = rest.slice(splitAt).trim();
+  }
+  if (rest) out.push(rest);
+  return out;
+}
+
+export type TranslationSegment = { ownerIdx: number; text: string };
+export type TranslationBatchItem = { verse: number; text: string };
+
+export function buildTranslationBatches(
+  toTranslate: { verse: number; text: string }[],
+  maxChars = 3500,
+): { segments: TranslationSegment[]; batches: TranslationBatchItem[][] } {
+  const segments: TranslationSegment[] = [];
+  toTranslate.forEach((item, ownerIdx) => {
+    for (const piece of splitLongText(item.text, maxChars)) {
+      segments.push({ ownerIdx, text: piece });
+    }
+  });
+  const batches: TranslationBatchItem[][] = [];
+  let current: TranslationBatchItem[] = [];
+  let size = 0;
+  segments.forEach((seg, segIdx) => {
+    if (current.length && size + seg.text.length > maxChars) {
+      batches.push(current);
+      current = [];
+      size = 0;
+    }
+    current.push({ verse: segIdx, text: seg.text });
+    size += seg.text.length;
+  });
+  if (current.length) batches.push(current);
+  return { segments, batches };
+}
+
+export function reassembleTranslatedSegments(
+  toTranslate: { verse: number; text: string }[],
+  segments: TranslationSegment[],
+  translatedSegments: string[],
+): { verse: number; text: string }[] {
+  const grouped = toTranslate.map(() => [] as string[]);
+  segments.forEach((seg, segIdx) => {
+    grouped[seg.ownerIdx]?.push(translatedSegments[segIdx] ?? seg.text);
+  });
+  return toTranslate.map((item, idx) => ({
+    verse: item.verse,
+    text: (grouped[idx] ?? [item.text]).join(" "),
+  }));
+}

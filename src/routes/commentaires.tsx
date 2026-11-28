@@ -10,6 +10,7 @@ import {
   Download,
   Globe,
   GraduationCap,
+  Loader2,
   Moon,
   Pause,
   Play,
@@ -17,6 +18,7 @@ import {
   Settings2,
   Sun,
   Volume2,
+  X,
 } from "lucide-react";
 import { MeditationButton } from "@/components/bible/MeditationPlayer";
 import { CommentaryPicker } from "@/components/bible/CommentaryPicker";
@@ -31,7 +33,13 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { booksQuery, DEFAULT_TR, parseReference } from "@/lib/bible";
 import { bookLabel } from "@/lib/book-names-ln";
 import { useCommentary, type CommentarySourceId } from "@/lib/commentary-local";
-import { getCommentaryMeta, isValidCommentaryId } from "@/lib/online-commentaries";
+import {
+  getCommentaryMeta,
+  isValidCommentaryId,
+  readCommentaryLangMode,
+  saveCommentaryLangMode,
+  type CommentaryLangMode,
+} from "@/lib/online-commentaries";
 
 export const Route = createFileRoute("/commentaires")({
   staticData: { sitemap: true },
@@ -71,8 +79,17 @@ function CommentaryPage() {
   const go = (nb: number, nc: number, nsrc: CommentarySourceId = id) =>
     navigate({ to: "/commentaires", search: { b: nb, c: nc, src: nsrc } });
 
-  const [langMode, setLangMode] = useState<"original" | "fr">("original");
-  const { data, isLoading, isTranslating, error } = useCommentary({
+  const [langMode, setLangMode] = useState<CommentaryLangMode>("original");
+  useEffect(() => {
+    setLangMode(readCommentaryLangMode(window.localStorage));
+  }, []);
+
+  const changeLangMode = (nextMode: CommentaryLangMode) => {
+    setLangMode(nextMode);
+    saveCommentaryLangMode(nextMode, window.localStorage);
+  };
+
+  const { data, isLoading, isTranslating, translationProgress, translationError, retryTranslation, error } = useCommentary({
     id,
     book: b,
     chapter: c,
@@ -86,19 +103,7 @@ function CommentaryPage() {
   const [panel, setPanel] = useState(false);
   const [audioOpen, setAudioOpen] = useState(false);
   const [goto, setGoto] = useState("");
-  const [hideSearch, setHideSearch] = useState(false);
-  const lastY = useRef(0);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY;
-      if (y > 80 && y > lastY.current + 6) setHideSearch(true);
-      else if (y < 40 || y < lastY.current - 12) setHideSearch(false);
-      lastY.current = y;
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const gotoInputRef = useRef<HTMLInputElement>(null);
 
   const prev = () => {
     if (c > 1) go(b, c - 1);
@@ -189,12 +194,31 @@ function CommentaryPage() {
           </button>
         </div>
 
-        {!hideSearch ? (
-          <form onSubmit={submitGoto} className="mx-4 my-2 flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1">
-            <Search className="h-4 w-4 text-muted-foreground" />
-            <input value={goto} onChange={(e) => setGoto(e.target.value)} placeholder={t("reader.goto")} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+        <div className="px-4 py-2">
+          <form onSubmit={submitGoto} className="flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1">
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <input
+              ref={gotoInputRef}
+              value={goto}
+              onChange={(e) => setGoto(e.target.value)}
+              placeholder={t("reader.goto")}
+              className="min-w-0 flex-1 bg-transparent text-sm outline-none"
+            />
+            {goto ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setGoto("");
+                  gotoInputRef.current?.focus();
+                }}
+                aria-label={t("common.clear")}
+                className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            ) : null}
           </form>
-        ) : null}
+        </div>
       </div>
 
       <p className="mb-4 text-xs text-muted-foreground">{t("study.commentary.notice")}</p>
@@ -216,7 +240,23 @@ function CommentaryPage() {
           )
         ) : null}
 
-        {isTranslating ? <p className="mb-3 font-sans text-xs text-gold">{t("comm.lang.translating")}</p> : null}
+        {isTranslating ? (
+          <p className="mb-3 flex items-center gap-2 font-sans text-xs text-gold">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            <span>
+              {t("comm.lang.translating")}
+              {translationProgress ? ` (${translationProgress.done}/${translationProgress.total})` : ""}
+            </span>
+          </p>
+        ) : null}
+        {translationError && !isTranslating ? (
+          <div className="mb-3 flex flex-wrap items-center gap-2 font-sans text-xs text-destructive">
+            <span>{t("comm.lang.failed")}</span>
+            <button type="button" onClick={retryTranslation} className="rounded-full border border-border px-2.5 py-0.5 text-foreground hover:border-gold">
+              {t("comm.lang.retry")}
+            </button>
+          </div>
+        ) : null}
         {langMode === "fr" && !isTranslating && !isLoading && data && !data.translated && typeof navigator !== "undefined" && !navigator.onLine ? (
           <p className="mb-3 font-sans text-xs text-muted-foreground">{t("comm.lang.offline_hint")}</p>
         ) : null}
@@ -333,19 +373,36 @@ function CommentaryPage() {
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => setLangMode("original")}
+                  onClick={() => changeLangMode("original")}
                   className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${langMode === "original" ? "border-gold bg-accent text-foreground" : "border-border text-muted-foreground"}`}
                 >
                   {t("comm.lang.original")}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setLangMode("fr")}
+                  onClick={() => changeLangMode("fr")}
                   className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${langMode === "fr" ? "border-gold bg-accent text-foreground" : "border-border text-muted-foreground"}`}
                 >
                   {t("comm.lang.fr")}
                 </button>
               </div>
+              {langMode === "fr" && isTranslating ? (
+                <p className="mt-2 flex items-center gap-2 text-xs text-gold">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>
+                    {t("comm.lang.translating")}
+                    {translationProgress ? ` (${translationProgress.done}/${translationProgress.total})` : ""}
+                  </span>
+                </p>
+              ) : null}
+              {langMode === "fr" && translationError && !isTranslating ? (
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs text-destructive">
+                  <span>{t("comm.lang.failed")}</span>
+                  <button type="button" onClick={retryTranslation} className="rounded-full border border-border px-2.5 py-0.5 text-foreground hover:border-gold">
+                    {t("comm.lang.retry")}
+                  </button>
+                </div>
+              ) : null}
             </div>
             <div>
               <p className="mb-3 text-sm">{t("reader.size")} · {settings.size}px</p>
