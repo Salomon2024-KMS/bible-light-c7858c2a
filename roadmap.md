@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Sécurité du site : consignes anti-robots IA et protections HTTP ajoutées ; 16 tests passent et les réponses locales sont vérifiées ; activation publique après publication.
+
 - [x] Quatre alertes de sécurité sélectionnées : statistiques publiques limitées aux agrégats anonymes et historique Light AI vérifié côté serveur ; 49 tests réussis, statistiques réelles et conversation avec tentative de falsification vérifiées dans le navigateur.
 
 - [x] Brochures du Message (source Shekinah) : 1 156 sermons extraits et embarqués hors ligne (`public/brochures/`), catalogue filtrable dans `/manuel/section/brochure`, lecteur par paragraphes numérotés dans `/manuel/brochure/$code`.
