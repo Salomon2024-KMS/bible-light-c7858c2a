@@ -27,6 +27,8 @@ type Tool = { icon: (p: { size?: number }) => React.ReactNode; key: TranslationK
 const sections: { title: TranslationKey; items: Tool[] }[] = [
   { title: "study.sec.explore", items: [
     { icon: RI.magnifier, key: "verse_study.title", hint: "verse_study.hint", to: "/etude/verset" },
+    { icon: RI.dictionary, key: "interlinear.title", hint: "interlinear.hint", to: "/interlineaire" },
+    { icon: RI.bible, key: "themes.title", hint: "themes.hint", to: "/themes" },
     { icon: RI.names, key: "mean.title", hint: "mean.hint", to: "/significations" },
     { icon: RI.passage, key: "study.passage", hint: "study.passage.hint", to: "/passage" },
     { icon: RI.people, key: "study.people", hint: "study.people.hint", to: "/personnages" },

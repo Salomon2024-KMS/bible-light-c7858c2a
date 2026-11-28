@@ -126,13 +126,21 @@ function Index() {
               <blockquote className="scripture relative mt-4 text-[1.2rem] leading-relaxed">{stripTags(verse.text)}</blockquote>
               <div className="relative mt-5 flex items-center justify-between gap-3">
                 <p className="font-display text-lg text-gold">{refLabel(books, b, c, v, locale)}</p>
-                <Link
-                  to="/bible"
-                  search={{ t: verseTr, b, c, v }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 px-4 py-2 text-xs font-semibold transition hover:bg-gold hover:text-gold-foreground"
-                >
-                  {t("home.verse.read")} <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <Link
+                    to="/themes"
+                    className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-2 text-xs font-medium transition hover:border-gold hover:text-gold"
+                  >
+                    {t("themes.cta")}
+                  </Link>
+                  <Link
+                    to="/bible"
+                    search={{ t: verseTr, b, c, v }}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 px-4 py-2 text-xs font-semibold transition hover:bg-gold hover:text-gold-foreground"
+                  >
+                    {t("home.verse.read")} <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
             </>
           ) : (

@@ -383,6 +383,9 @@ function BiblePage() {
           <Link to="/passage" search={{ b, c }} aria-label={t("study.study_btn")} className={`${iconBtn} hidden sm:grid`}>
             <GraduationCap className="h-[18px] w-[18px]" />
           </Link>
+          <Link to="/interlineaire" search={{ b, c }} aria-label={t("interlinear.open")} title={t("interlinear.title")} className={`${iconBtn} hidden sm:grid`}>
+            <Languages className="h-[18px] w-[18px]" />
+          </Link>
           <Link to="/comparer" search={{ b, c }} aria-label={t("reader.compare")} className={`${iconBtn} hidden sm:grid`}>
             <Columns3 className="h-[18px] w-[18px]" />
           </Link>
@@ -635,6 +638,17 @@ function BiblePage() {
               {t("reader.dark")}
               <Switch checked={theme === "dark"} onCheckedChange={(v) => setTheme(v ? "dark" : "light")} />
             </label>
+            <Link
+              to="/interlineaire"
+              search={{ b, c }}
+              onClick={() => setPanel(false)}
+              className="flex items-center justify-between rounded-xl border border-border px-4 py-3 text-sm font-medium transition hover:border-gold"
+            >
+              <span className="inline-flex items-center gap-2">
+                <Languages className="h-4 w-4 text-gold" /> {t("interlinear.title")}
+              </span>
+              <span className="text-xs text-muted-foreground">{bookName} {c}</span>
+            </Link>
           </div>
         </SheetContent>
       </Sheet>

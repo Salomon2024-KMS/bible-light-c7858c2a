@@ -7,6 +7,7 @@ import { translateStrong } from "@/lib/translate.functions";
 import { StrongText } from "./StrongText";
 import { frenchPhonetic } from "@/lib/phonetics";
 import { useAuth } from "@/hooks/useAuth";
+import { stepLexiconQuery } from "@/lib/helloao-datasets";
 
 /** Word study card for one Strong number: shown when a word is tapped. */
 export function WordPanel({ id, onOpen, onNavigate }: { id: string; onOpen: (id: string) => void; onNavigate?: () => void }) {
@@ -14,6 +15,7 @@ export function WordPanel({ id, onOpen, onNavigate }: { id: string; onOpen: (id:
   const { data: s, isLoading, error } = useQuery(strongQuery(id));
   const { data: occ } = useQuery(strongOccurrencesQuery(id, 12));
   const { data: books } = useQuery(booksQuery);
+  const { data: stepLex } = useQuery(stepLexiconQuery(id));
   useAuth();
   const { data: tr, isFetching: trLoading } = useQuery({
     queryKey: ["strong-tr2", id, locale],
@@ -72,6 +74,46 @@ export function WordPanel({ id, onOpen, onNavigate }: { id: string; onOpen: (id:
         <Row label={t("word.kjv")}>{kjvDef ?? (requiresTranslation && !translationReady ? pendingLabel : "—")}</Row>
         <Row label={t("word.occurrences")}>{s.occurrences}</Row>
       </dl>
+      {stepLex?.senses.length ? (
+        <section className="card-premium space-y-3 p-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold">{t("step.title")}</p>
+            <p className="text-[11px] text-muted-foreground">{t("step.subtitle")}</p>
+          </div>
+          <div className="space-y-3">
+            {stepLex.senses.map((sense, idx) => (
+              <div key={`${sense.id}-${idx}`} className="border-t border-border pt-3 first:border-0 first:pt-0">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    {stepLex.senses.length > 1 ? (
+                      <span className="rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-semibold text-gold">
+                        {t("step.sense")} {idx + 1}
+                      </span>
+                    ) : null}
+                    {sense.gloss ? <span className="font-display text-base font-semibold">{sense.gloss}</span> : null}
+                    {sense.lemma ? (
+                      <span className="text-sm text-muted-foreground" dir={isGreek ? "ltr" : "rtl"}>
+                        {sense.lemma}
+                      </span>
+                    ) : null}
+                  </div>
+                  {sense.partOfSpeech ? (
+                    <span className="rounded border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
+                      {sense.partOfSpeech}
+                    </span>
+                  ) : null}
+                </div>
+                {sense.definition ? (
+                  <p className="mt-1.5 whitespace-pre-line text-xs leading-relaxed text-muted-foreground">
+                    {sense.definition}
+                  </p>
+                ) : null}
+              </div>
+            ))}
+          </div>
+          <p className="text-[11px] text-muted-foreground">{t("step.source")}</p>
+        </section>
+      ) : null}
       {occ?.length ? (
         <div>
           <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{t("word.passages")}</p>
