@@ -46,6 +46,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatistiquesRouteImport } from './routes/statistiques'
 import { Route as SuppressionCompteRouteImport } from './routes/suppression-compte'
 import { Route as ThemesRouteImport } from './routes/themes'
+import { Route as TrouverBibleRouteImport } from './routes/trouver-bible'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as EtudeGuideRouteImport } from './routes/etude_.guide'
 import { Route as EtudeModelesRouteImport } from './routes/etude_.modeles'
@@ -248,6 +249,11 @@ const ThemesRoute = ThemesRouteImport.update({
   path: '/themes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TrouverBibleRoute = TrouverBibleRouteImport.update({
+  id: '/trouver-bible',
+  path: '/trouver-bible',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -367,6 +373,7 @@ export interface FileRoutesByFullPath {
   '/statistiques': typeof StatistiquesRoute
   '/suppression-compte': typeof SuppressionCompteRoute
   '/themes': typeof ThemesRoute
+  '/trouver-bible': typeof TrouverBibleRoute
   '/api/chat': typeof ApiChatRoute
   '/etude/guide': typeof EtudeGuideRoute
   '/etude/modeles': typeof EtudeModelesRoute
@@ -422,6 +429,7 @@ export interface FileRoutesByTo {
   '/statistiques': typeof StatistiquesRoute
   '/suppression-compte': typeof SuppressionCompteRoute
   '/themes': typeof ThemesRoute
+  '/trouver-bible': typeof TrouverBibleRoute
   '/api/chat': typeof ApiChatRoute
   '/etude/guide': typeof EtudeGuideRoute
   '/etude/modeles': typeof EtudeModelesRoute
@@ -478,6 +486,7 @@ export interface FileRoutesById {
   '/statistiques': typeof StatistiquesRoute
   '/suppression-compte': typeof SuppressionCompteRoute
   '/themes': typeof ThemesRoute
+  '/trouver-bible': typeof TrouverBibleRoute
   '/api/chat': typeof ApiChatRoute
   '/etude_/guide': typeof EtudeGuideRoute
   '/etude_/modeles': typeof EtudeModelesRoute
@@ -535,6 +544,7 @@ export interface FileRouteTypes {
     | '/statistiques'
     | '/suppression-compte'
     | '/themes'
+    | '/trouver-bible'
     | '/api/chat'
     | '/etude/guide'
     | '/etude/modeles'
@@ -590,6 +600,7 @@ export interface FileRouteTypes {
     | '/statistiques'
     | '/suppression-compte'
     | '/themes'
+    | '/trouver-bible'
     | '/api/chat'
     | '/etude/guide'
     | '/etude/modeles'
@@ -645,6 +656,7 @@ export interface FileRouteTypes {
     | '/statistiques'
     | '/suppression-compte'
     | '/themes'
+    | '/trouver-bible'
     | '/api/chat'
     | '/etude_/guide'
     | '/etude_/modeles'
@@ -701,6 +713,7 @@ export interface RootRouteChildren {
   StatistiquesRoute: typeof StatistiquesRoute
   SuppressionCompteRoute: typeof SuppressionCompteRoute
   ThemesRoute: typeof ThemesRoute
+  TrouverBibleRoute: typeof TrouverBibleRoute
   ApiChatRoute: typeof ApiChatRoute
   EtudeGuideRoute: typeof EtudeGuideRoute
   EtudeModelesRoute: typeof EtudeModelesRoute
@@ -980,6 +993,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ThemesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/trouver-bible': {
+      id: '/trouver-bible'
+      path: '/trouver-bible'
+      fullPath: '/trouver-bible'
+      preLoaderRoute: typeof TrouverBibleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -1133,6 +1153,7 @@ const rootRouteChildren: RootRouteChildren = {
   StatistiquesRoute: StatistiquesRoute,
   SuppressionCompteRoute: SuppressionCompteRoute,
   ThemesRoute: ThemesRoute,
+  TrouverBibleRoute: TrouverBibleRoute,
   ApiChatRoute: ApiChatRoute,
   EtudeGuideRoute: EtudeGuideRoute,
   EtudeModelesRoute: EtudeModelesRoute,

@@ -14,6 +14,10 @@ import {
   isYouVersionTranslation,
 } from "@/lib/youversion";
 import { fetchYouVersionChapter } from "@/lib/youversion.functions";
+import {
+  getInstalledCatalogBible,
+  listInstalledCatalogBibles,
+} from "@/lib/bible-catalog";
 
 /**
  * Bible data access. All texts live in Lovable Cloud tables and come ONLY from
@@ -35,6 +39,17 @@ export type Strong = { id: string; lang: string; lemma: string | null; translit:
 
 export const DEFAULT_TR = "ls1910";
 
+function mergeTranslations(base: Translation[]): Translation[] {
+  const installed = listInstalledCatalogBibles();
+  const combined = [...base, ...YOUVERSION_TRANSLATIONS, ...installed, ...ONLINE_TRANSLATIONS];
+  const seen = new Set<string>();
+  return combined.filter((t) => {
+    if (seen.has(t.id)) return false;
+    seen.add(t.id);
+    return true;
+  });
+}
+
 export const translationsQuery = queryOptions({
   // v3: renommage kikongo/tshiluba (« indisponible » au lieu de « traduction IA »)
   queryKey: ["translations-v5"],
@@ -44,21 +59,23 @@ export const translationsQuery = queryOptions({
     const { data, error } = await supabase.from("translations").select("*").eq("published", true).order("sort");
     if (error) {
       const c = cacheJson<Translation[]>("translations-v3");
-      if (c) return [...c, ...YOUVERSION_TRANSLATIONS, ...ONLINE_TRANSLATIONS];
+      if (c) return mergeTranslations(c);
       throw error;
     }
     const offline = cacheJson("translations-v3", data as Translation[])!;
-    return [...offline, ...YOUVERSION_TRANSLATIONS, ...ONLINE_TRANSLATIONS];
+    return mergeTranslations(offline);
   },
 });
 
-async function loadYouVersionChapter(tr: string, book: number, chapter: number): Promise<Verse[]> {
+async function loadYouVersionChapter(tr: string, book: number, chapter: number, youversionId?: number): Promise<Verse[]> {
   const cached = typeof indexedDB !== "undefined" ? await getOfflineChapter(tr, book, chapter) : null;
   if (cached && cached.length > 0) return cached;
   if (typeof navigator !== "undefined" && !navigator.onLine) {
     throw new Error("ONLINE_REQUIRED");
   }
-  const verses = await fetchYouVersionChapter({ data: { translationId: tr, book, chapter } });
+  const verses = await fetchYouVersionChapter({
+    data: { translationId: tr, ...(youversionId ? { youversionId } : {}), book, chapter },
+  });
   if (verses.length > 0) {
     void saveOfflineChapter(tr, book, chapter, verses).catch(() => undefined);
   }
@@ -86,20 +103,24 @@ export const chapterQuery = (tr: string, book: number, chapter: number) =>
     staleTime: Infinity,
     networkMode: "always",
     queryFn: async () => {
+      const installed = getInstalledCatalogBible(tr);
+      if (installed?.source === "youversion" && installed.youversionId) {
+        return loadYouVersionChapter(tr, book, chapter, installed.youversionId);
+      }
       if (isYouVersionTranslation(tr)) {
         return loadYouVersionChapter(tr, book, chapter);
       }
-      if (isOnlineTranslation(tr)) {
+      if (isOnlineTranslation(tr) || installed?.source === "helloao") {
         const cached = typeof indexedDB !== "undefined" ? await getOfflineChapter(tr, book, chapter) : null;
         if (cached) {
-          void downloadOnlineBibleInBackground(tr);
+          if (isOnlineTranslation(tr)) void downloadOnlineBibleInBackground(tr);
           return cached;
         }
         if (typeof navigator !== "undefined" && !navigator.onLine) {
           throw new Error("ONLINE_REQUIRED");
         }
         const verses = await fetchHelloAoChapter(tr, book, chapter);
-        void downloadOnlineBibleInBackground(tr);
+        if (isOnlineTranslation(tr)) void downloadOnlineBibleInBackground(tr);
         return verses;
       }
       if (typeof navigator !== "undefined" && !navigator.onLine) {
@@ -128,14 +149,19 @@ export const verseQuery = (tr: string, book: number, chapter: number, verse: num
     staleTime: Infinity,
     networkMode: "always",
     queryFn: async () => {
+      const installed = getInstalledCatalogBible(tr);
+      if (installed?.source === "youversion" && installed.youversionId) {
+        const list = await loadYouVersionChapter(tr, book, chapter, installed.youversionId);
+        return list.find((v) => v.verse === verse) ?? null;
+      }
       if (isYouVersionTranslation(tr)) {
         const list = await loadYouVersionChapter(tr, book, chapter);
         return list.find((v) => v.verse === verse) ?? null;
       }
-      if (isOnlineTranslation(tr)) {
+      if (isOnlineTranslation(tr) || installed?.source === "helloao") {
         const cached = typeof indexedDB !== "undefined" ? await getOfflineChapter(tr, book, chapter) : null;
         const list = cached ?? (await fetchHelloAoChapter(tr, book, chapter));
-        void downloadOnlineBibleInBackground(tr);
+        if (isOnlineTranslation(tr)) void downloadOnlineBibleInBackground(tr);
         return list.find((v) => v.verse === verse) ?? null;
       }
       const { data, error } = await supabase

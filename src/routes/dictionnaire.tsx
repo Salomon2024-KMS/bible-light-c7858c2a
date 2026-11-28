@@ -1,5 +1,5 @@
 import { isMobileApp } from "@/lib/mobile-app";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BookA, Search } from "lucide-react";
@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { frenchPhonetic } from "@/lib/phonetics";
 import type { Strong } from "@/lib/bible";
+import { logStudyActivity } from "@/lib/study-activity";
 
 export const Route = createFileRoute("/dictionnaire")({
   staticData: { sitemap: true },
@@ -54,6 +55,12 @@ function DictionaryPage() {
       return data as StrongRow[];
     },
   });
+
+  useEffect(() => {
+    if (term && data && data.length > 0) {
+      void logStudyActivity("dictionary", `${lang}:${term.toLowerCase()}`);
+    }
+  }, [term, lang, data]);
 
   return (
     <AppScreen title={t("dict.title")} subtitle={t("dict.subtitle")}>

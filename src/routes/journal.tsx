@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { meta } from "@/components/layout/SignInGate";
+import { PrayersContent } from "@/components/prayer/PrayersContent";
 import { localStudyRows, pDelete, pInsert, pList, signedIn } from "@/lib/local-db";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { TranslationKey } from "@/i18n/locales";
@@ -12,18 +13,18 @@ import { booksQuery, refLabel } from "@/lib/bible";
 
 export const Route = createFileRoute("/journal")({
   staticData: { sitemap: false },
-  head: () => meta("Mon journal", "Mes notes, méditations, études, prières, favoris et versets mémorisés."),
+  head: () => meta("Journal & Prières", "Vos notes, méditations, études, demandes de prière, rappels et exaucements réunis au même endroit."),
   component: JournalPage,
 });
 
-const TABS = ["reflection", "notes", "meditation", "study", "prayers", "favorites", "memory"] as const;
+const TABS = ["reflection", "prayers", "notes", "meditation", "study", "favorites", "memory"] as const;
 type Tab = (typeof TABS)[number];
 
 function JournalPage() {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("reflection");
   return (
-    <AppScreen title={t("journal.title")} subtitle={t("journal.subtitle")}>
+    <AppScreen title={`${t("journal.title")} & ${t("prayer.title")}`} subtitle={t("journal.subtitle")}>
       <>
         <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1">
           {TABS.map((x) => (
@@ -36,9 +37,7 @@ function JournalPage() {
         {tab === "favorites" ? <VerseList table="bookmarks" /> : null}
         {tab === "memory" ? <VerseList table="memory_verses" /> : null}
         {tab === "meditation" || tab === "study" || tab === "reflection" ? <Entries kind={tab} /> : null}
-        {tab === "prayers" ? (
-          <Link to="/prieres" className="card-premium block p-4 text-sm font-semibold hover:border-gold">{t("journal.open_prayers")} →</Link>
-        ) : null}
+        {tab === "prayers" ? <PrayersContent /> : null}
       </>
     </AppScreen>
   );

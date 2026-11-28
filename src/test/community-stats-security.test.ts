@@ -7,10 +7,20 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: () => ({
 import { communitySummarySchema } from "@/lib/community-stats.functions";
 
 const summary = {
-  reading: { chapters: 3, minutes: 10, readers: 2 },
+  reading: { chapters: 3, verses: 78, books: 2, otChapters: 1, ntChapters: 2, minutes: 10, readers: 2 },
   meditation: { minutes: 20, listeners: 1, topTracks: [{ id: "track", minutes: 20 }] },
+  highlightsTotal: 5,
+  commentariesTotal: 4,
+  dictionaryTotal: 2,
   quiz: [{ name: "#ABC123", score: 6, levels: 1 }],
   top: [{ name: "#ABC123", points: 10 }],
+  topReaders: [{ name: "#ABC123", chapters: 3, books: 2, verses: 78, minutes: 10 }],
+  topOldTestament: [{ name: "#ABC123", chapters: 1 }],
+  topNewTestament: [{ name: "#ABC123", chapters: 2 }],
+  topMeditation: [{ name: "#ABC123", minutes: 20 }],
+  topHighlighters: [{ name: "#ABC123", count: 5 }],
+  topCommentaries: [{ name: "#ABC123", count: 4 }],
+  topDictionary: [{ name: "#ABC123", count: 2 }],
 };
 
 describe("public statistics expose only aggregates", () => {

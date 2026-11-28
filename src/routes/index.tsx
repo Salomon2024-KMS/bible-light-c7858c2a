@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ArrowRight, Moon, Sun } from "lucide-react";
+import { ArrowRight, Moon, Search, Sun } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import logo from "@/assets/bible-light-logo.png.asset.json";
@@ -70,15 +70,25 @@ function Index() {
     <div className="mx-auto w-full max-w-lg pb-28 md:max-w-3xl">
       {/* Sanctuary hero */}
       <section className="sanctuary-hero relative overflow-hidden rounded-b-[2.5rem] px-6 pb-10 pt-12">
-        <button
-          type="button"
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          aria-label={t("profile.theme")}
-          title={t("profile.theme")}
-          className="absolute right-5 top-5 z-10 grid h-11 w-11 place-items-center rounded-full border border-gold/30 bg-card/30 transition hover:border-gold hover:text-gold"
-        >
-          {theme === "dark" ? <Sun className="h-[18px] w-[18px]" strokeWidth={1.8} /> : <Moon className="h-[18px] w-[18px]" strokeWidth={1.8} />}
-        </button>
+        <div className="absolute right-5 top-5 z-10 flex items-center gap-2">
+          <Link
+            to="/recherche"
+            aria-label={t("nav.search")}
+            title={t("nav.search")}
+            className="grid h-11 w-11 place-items-center rounded-full border border-gold/30 bg-card/30 transition hover:border-gold hover:text-gold"
+          >
+            <Search className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+            aria-label={t("profile.theme")}
+            title={t("profile.theme")}
+            className="grid h-11 w-11 place-items-center rounded-full border border-gold/30 bg-card/30 transition hover:border-gold hover:text-gold"
+          >
+            {theme === "dark" ? <Sun className="h-[18px] w-[18px]" strokeWidth={1.8} /> : <Moon className="h-[18px] w-[18px]" strokeWidth={1.8} />}
+          </button>
+        </div>
 
         <div className="relative rise-in">
           <span className="gold-ring inline-grid place-items-center rounded-[1.4rem] p-[3px]">
@@ -154,15 +164,15 @@ function Index() {
         <div className="mt-4 flex flex-col gap-2 sm:gap-2.5">
           <div className="grid grid-cols-[3fr_2fr] gap-2 sm:gap-2.5">
             <Feature to="/etude/plan" icon={RI.plan} title={t("home.plan")} hint={t("home.plan.hint")} tone="dawn" />
-            <Feature to="/recherche" icon={RI.magnifier} title={t("nav.search")} hint={t("home.search.hint")} tone="night" />
+            <Feature to="/communaute" icon={RI.stats} title="Statistiques" hint="Top 30 lecteurs, méditation et étude" tone="night" />
           </div>
           <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
             <Feature to="/commentaires" icon={RI.commentary} title={t("home.comm")} hint={t("home.comm.hint")} tone="gold" compact />
             <Feature to="/dictionnaire" icon={RI.dictionary} title={t("home.dict")} hint={t("home.dict.hint")} tone="card" compact />
-            <Feature to="/journal" icon={RI.journal} title={t("home.journal")} hint={t("home.journal.hint")} tone="gold" compact />
+            <Feature to="/journal" icon={RI.journal} title="Journal & Prières" hint="Notes, méditations et prières" tone="gold" compact />
           </div>
           <div className="grid grid-cols-[2fr_3fr] gap-2 sm:gap-2.5">
-            <Feature to="/prieres" icon={RI.prayer} title={t("home.prayers")} hint={t("home.prayers.hint")} tone="dawn" />
+            <Feature to="/trouver-bible" icon={RI.bible} title="Trouver une Bible" hint="Rechercher et télécharger hors ligne" tone="dawn" />
             <Feature to="/generaux" icon={RI.people} title={t("home.generals")} hint={t("home.generals.hint")} tone="night" />
           </div>
         </div>
@@ -179,7 +189,7 @@ function Feature({
   tone,
   compact,
 }: {
-  to: "/etude/plan" | "/recherche" | "/commentaires" | "/dictionnaire" | "/journal" | "/prieres" | "/generaux";
+  to: "/etude/plan" | "/communaute" | "/commentaires" | "/dictionnaire" | "/journal" | "/trouver-bible" | "/generaux";
   icon: (p: { size?: number }) => React.ReactElement;
   title: string;
   hint: string;

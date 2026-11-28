@@ -33,6 +33,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { booksQuery, DEFAULT_TR, parseReference } from "@/lib/bible";
 import { bookLabel } from "@/lib/book-names-ln";
 import { useCommentary, type CommentarySourceId } from "@/lib/commentary-local";
+import { logStudyActivity } from "@/lib/study-activity";
 import {
   getCommentaryMeta,
   isValidCommentaryId,
@@ -96,6 +97,12 @@ function CommentaryPage() {
     locale: "fr",
     translate: langMode === "fr",
   });
+
+  useEffect(() => {
+    if (data && !isLoading) {
+      void logStudyActivity("commentary", `${id}:${b}:${c}`);
+    }
+  }, [data, isLoading, id, b, c]);
 
   const [picker, setPicker] = useState(false);
   const [pickBook, setPickBook] = useState<number | null>(null);
