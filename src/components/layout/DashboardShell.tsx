@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, BookOpen, Brain, CalendarCheck, ChevronLeft, ChevronRight, LayoutDashboard, LogIn, LogOut, Menu, Settings, Shield, X, type LucideIcon } from "lucide-react";
 import { useStaffRole } from "@/hooks/useStaffRole";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -10,6 +10,10 @@ import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/profile/UserAvatar";
 import logo from "@/assets/bible-light-logo.png.asset.json";
 import { useI18n } from "@/i18n/I18nProvider";
+import { listPlans } from "@/lib/reading-plans";
+import { pList } from "@/lib/local-db";
+import type { MemoryVerse } from "@/lib/personal";
+import { summarizeDashboardNotifications } from "@/lib/dashboard-notifications";
 
 export type DashboardNavItem = {
   key: string;
@@ -36,12 +40,19 @@ export function DashboardShell({
   children: ReactNode;
 }) {
   const { t } = useI18n();
-  const { user } = useAuth();
+  const { user, ready } = useAuth();
   const staff = useStaffRole();
   if (staff.roleLabel) roleLabel = staff.roleLabel;
   const avatarSrc = (user?.user_metadata?.["avatar_url"] || user?.user_metadata?.["picture"]) as string | undefined;
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { data: plans } = useQuery({ queryKey: ["reading-plans", user?.id], queryFn: listPlans, enabled: ready });
+  const { data: memoryVerses } = useQuery({
+    queryKey: ["memory"],
+    queryFn: () => pList<MemoryVerse>("memory_verses", { order: "due_at", asc: true }),
+    enabled: ready,
+  });
+  const notif = summarizeDashboardNotifications(plans, memoryVerses);
   const signOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -108,14 +119,31 @@ export function DashboardShell({
           <div className="flex items-center gap-3">
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label={t("dash.notifications")} className="relative"><Bell /><span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-gold" /></Button>
+                <Button variant="ghost" size="icon" aria-label={t("dash.notifications")} className="relative">
+                  <Bell />
+                  {notif.pendingCount > 0 ? <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-gold" /> : null}
+                </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuContent align="end" className="w-72">
                 <DropdownMenuLabel>{t("dash.notifications")}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onSelect={() => navigate({ to: "/" })}><BookOpen className="mr-2 h-4 w-4" />Verset du jour</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => navigate({ to: "/etude/plan" })}><CalendarCheck className="mr-2 h-4 w-4" />Plan de lecture du jour</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => navigate({ to: "/memoriser" })}><Brain className="mr-2 h-4 w-4" />Versets à réviser</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate({ to: "/" })}><BookOpen className="mr-2 h-4 w-4 shrink-0" /><span className="truncate">{t("dash.notif.votd")}</span></DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => notif.plan.status === "pending" ? navigate({ to: "/etude/plans/$id", params: { id: notif.plan.planId } }) : navigate({ to: "/etude/plan" })}>
+                  <CalendarCheck className="mr-2 h-4 w-4 shrink-0" />
+                  <span className="truncate">
+                    {notif.plan.status === "pending"
+                      ? `${t("dash.notif.plan_prefix")} ${notif.plan.passages} ${t("dash.notif.plan_suffix")}`
+                      : notif.plan.status === "done" ? t("dash.notif.plan_done") : t("dash.notif.plan_choose")}
+                  </span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => navigate({ to: "/memoriser" })}>
+                  <Brain className="mr-2 h-4 w-4 shrink-0" />
+                  <span className="truncate">
+                    {notif.memory.status === "due"
+                      ? notif.memory.count === 1 ? t("dash.notif.mem_one") : `${notif.memory.count} ${t("dash.notif.mem_many")}`
+                      : notif.memory.status === "done" ? t("dash.notif.mem_done") : t("dash.notif.mem_start")}
+                  </span>
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
             <DropdownMenu>
