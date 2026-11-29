@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Catalogue : recherche libre, défilement continu, distinction téléchargement intégral / chapitres en cache et couverture réelle.
+- [ ] Statistiques : Top 100 actif, six périodes, notes relatives en pourcentage et synchronisation hors ligne sans doublons.
+- [ ] Vérifier les parcours réels, tests et reconstruire les fichiers Android de ces améliorations (AAB signé et téléphone : propriétaire).
+
 - [x] Sécurité du site : consignes anti-robots IA et protections HTTP ajoutées ; 16 tests passent et les réponses locales sont vérifiées ; activation publique après publication.
 
 - [x] Quatre alertes de sécurité sélectionnées : statistiques publiques limitées aux agrégats anonymes et historique Light AI vérifié côté serveur ; 49 tests réussis, statistiques réelles et conversation avec tentative de falsification vérifiées dans le navigateur.

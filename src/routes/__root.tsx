@@ -190,6 +190,9 @@ function RootComponent() {
     });
     sync();
     window.addEventListener("online", sync);
+    const retry = window.setInterval(sync, 60_000);
+    const onVisible = () => { if (document.visibilityState === "visible") sync(); };
+    document.addEventListener("visibilitychange", onVisible);
     const handleNativeOAuth = (url: string) => {
       void completeOAuthCallback(url).then((res) => {
         if (res.ok) void router.navigate({ to: "/bible", replace: true });
@@ -205,6 +208,8 @@ function RootComponent() {
     return () => {
       subscription.unsubscribe();
       window.removeEventListener("online", sync);
+      window.clearInterval(retry);
+      document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener(OAUTH_CALLBACK_EVENT, onNativeOAuth);
     };
   }, [queryClient, router]);

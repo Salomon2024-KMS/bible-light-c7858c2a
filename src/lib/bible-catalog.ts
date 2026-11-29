@@ -24,6 +24,7 @@ export type CatalogBible = {
   source: CatalogSource;
   sourceUrl: string;
   booksCount: number;
+  chaptersCount?: number;
   youversionId?: number;
 };
 
@@ -92,17 +93,13 @@ export function filterCatalogBibles(
   language: string,
   installedIds: Set<string>,
 ): CatalogBible[] {
-  const q = query.trim().toLowerCase();
+  const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const terms = normalize(query).trim().split(/\s+/).filter(Boolean);
   return list.filter((b) => {
     if (!matchesCategory(b, category, installedIds)) return false;
     if (language !== "all" && b.language.toLowerCase() !== language) return false;
-    if (!q) return true;
-    return (
-      b.name.toLowerCase().includes(q) ||
-      b.abbreviation.toLowerCase().includes(q) ||
-      b.language.toLowerCase().includes(q) ||
-      b.languageName.toLowerCase().includes(q)
-    );
+    const text = normalize(`${b.name} ${b.abbreviation} ${b.language} ${b.languageName}`);
+    return terms.every((term) => text.includes(term));
   });
 }
 
@@ -150,13 +147,22 @@ export function onInstalledCatalogChange(fn: (list: InstalledCatalogBible[]) => 
   return () => { listeners.delete(fn); };
 }
 
-export type DownloadStatus = { state: "idle" | "downloading" | "done" | "error"; progress?: number };
+export type DownloadStatus = { state: "idle" | "downloading" | "done" | "partial" | "error"; progress?: number };
 const dlState = new Map<string, DownloadStatus>();
 const dlListeners = new Set<() => void>();
 
+const VERIFIED_KEY = "bible-light.catalog-downloads-v2";
+function verifiedDownloads(): Record<string, DownloadStatus> {
+  try { return JSON.parse(localStorage.getItem(VERIFIED_KEY) ?? "{}"); } catch { return {}; }
+}
 export const getCatalogDownloadStatus = (id: string): DownloadStatus => {
-  if (isOnlineBibleCached(id)) return { state: "done", progress: 100 };
-  return dlState.get(id) ?? { state: "idle" };
+  const live = dlState.get(id);
+  if (live) return live;
+  const saved = verifiedDownloads()[id];
+  if (saved) return saved;
+  // Older flags did not verify all chapters; never label these as complete.
+  if (isOnlineBibleCached(id)) return { state: "partial" };
+  return { state: "idle" };
 };
 
 export function onCatalogDownloadChange(fn: () => void): () => void {
@@ -166,6 +172,9 @@ export function onCatalogDownloadChange(fn: () => void): () => void {
 
 function setDl(id: string, status: DownloadStatus) {
   dlState.set(id, status);
+  if (status.state === "done" || status.state === "partial") {
+    localStorage.setItem(VERIFIED_KEY, JSON.stringify({ ...verifiedDownloads(), [id]: status }));
+  }
   dlListeners.forEach((fn) => fn());
 }
 
@@ -182,7 +191,8 @@ type CompletePayload = {
 export async function installAndDownloadCatalogBible(bible: CatalogBible): Promise<void> {
   saveInstalledCatalogBible(bible);
   if (typeof window === "undefined" || typeof indexedDB === "undefined" || !navigator.onLine) return;
-  if (isOnlineBibleCached(bible.id) || dlState.get(bible.id)?.state === "downloading") return;
+  const existing = getCatalogDownloadStatus(bible.id);
+  if (existing.state === "done" || existing.state === "downloading") return;
 
   setDl(bible.id, { state: "downloading", progress: 5 });
   try {
@@ -190,11 +200,9 @@ export async function installAndDownloadCatalogBible(bible: CatalogBible): Promi
       const starter = await fetchYouVersionChapter({
         data: { translationId: bible.id, youversionId: bible.youversionId, book: 43, chapter: 1 },
       });
-      if (starter.length > 0) {
-        await saveOfflineChapter(bible.id, 43, 1, starter);
-      }
-      markOnlineBibleCached(bible.id);
-      setDl(bible.id, { state: "done", progress: 100 });
+      if (!starter.length) throw new Error("Chapter unavailable");
+      await saveOfflineChapter(bible.id, 43, 1, starter);
+      setDl(bible.id, { state: "partial", progress: 100 });
       return;
     }
 
@@ -203,27 +211,35 @@ export async function installAndDownloadCatalogBible(bible: CatalogBible): Promi
     const payload = (await res.json()) as CompletePayload;
     const books = payload.books ?? [];
     let stored = 0;
+    let chapterCount = 0;
+    let complete = books.length > 0;
     for (let i = 0; i < books.length; i++) {
-      const bk = books[i]!;
+      const bk = books[i];
+      if (!bk) { complete = false; continue; }
       const bookNum = bk.id ? HELLOAO_TO_BOOK_NUM[bk.id] : undefined;
-      if (!bookNum || !Array.isArray(bk.chapters)) continue;
+      if (!bookNum || !Array.isArray(bk.chapters) || !bk.chapters.length) { complete = false; continue; }
       const map = new Map<number, Verse[]>();
       for (const chWrap of bk.chapters) {
         const chNum = chWrap.chapter?.number;
-        if (typeof chNum !== "number") continue;
+        if (typeof chNum !== "number") { complete = false; continue; }
         const verses = parseHelloAoChapter(chWrap.chapter?.content, bookNum, chNum);
         if (verses.length) map.set(chNum, verses);
+        else complete = false;
       }
       if (map.size > 0) {
         await saveOfflineBookChapters(bible.id, bookNum, map);
         stored++;
+        chapterCount += map.size;
         setDl(bible.id, { state: "downloading", progress: Math.min(98, Math.round(((i + 1) / Math.max(1, books.length)) * 100)) });
         await new Promise((r) => setTimeout(r, 0));
       }
     }
     if (stored > 0) {
-      markOnlineBibleCached(bible.id);
-      setDl(bible.id, { state: "done", progress: 100 });
+      const verified = complete && stored === books.length &&
+        (bible.booksCount === 0 || stored === bible.booksCount) &&
+        (bible.chaptersCount === undefined || chapterCount === bible.chaptersCount);
+      if (verified) markOnlineBibleCached(bible.id);
+      setDl(bible.id, { state: verified ? "done" : "partial", progress: 100 });
     } else {
       setDl(bible.id, { state: "error" });
     }
@@ -243,6 +259,7 @@ type HelloAoAvailable = {
     languageEnglishName?: string;
     licenseUrl?: string;
     numberOfBooks?: number;
+    totalNumberOfChapters?: number;
   }>;
 };
 
@@ -270,7 +287,7 @@ export async function fetchBibleCatalog(): Promise<CatalogBible[]> {
         license: row.license,
         source: "youversion",
         sourceUrl: `https://www.bible.com/versions/${row.youversionId}`,
-        booksCount: 66,
+        booksCount: row.booksCount,
         youversionId: row.youversionId,
       });
     }
@@ -290,10 +307,12 @@ export async function fetchBibleCatalog(): Promise<CatalogBible[]> {
         license: tr.licenseUrl ? `Licence ouverte — ${tr.licenseUrl}` : "Domaine public / Licence ouverte (HelloAO)",
         source: "helloao",
         sourceUrl: "https://bible.helloao.org",
-        booksCount: tr.numberOfBooks ?? 66,
+        booksCount: tr.numberOfBooks ?? 0,
+        ...(tr.totalNumberOfChapters ? { chaptersCount: tr.totalNumberOfChapters } : {}),
       });
     }
   }
 
-  return items;
+  if (!items.length) throw new Error("Catalog unavailable");
+  return items.sort((a, b) => a.name.localeCompare(b.name, "fr"));
 }

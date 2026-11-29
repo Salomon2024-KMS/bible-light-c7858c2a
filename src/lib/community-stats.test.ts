@@ -6,9 +6,9 @@ describe("community-stats schema & periods", () => {
     expect(COMMUNITY_PERIODS).toEqual(["day", "week", "month", "quarter", "semester", "year"]);
   });
 
-  it("accepts a valid Top 30 summary payload and rejects > 30 entries", () => {
-    const make30 = () =>
-      Array.from({ length: 30 }, (_, i) => ({
+  it("accepts a valid Top 100 summary payload and rejects > 100 entries", () => {
+    const make100 = () =>
+      Array.from({ length: 100 }, (_, i) => ({
         name: `#${i.toString(16).toUpperCase().padStart(6, "0")}`,
         points: 100 - i,
       }));
@@ -20,7 +20,7 @@ describe("community-stats schema & periods", () => {
       commentariesTotal: 22,
       dictionaryTotal: 14,
       quiz: [],
-      top: make30(),
+      top: make100(),
       topReaders: [{ name: "#ABCDEF", chapters: 15, books: 4, verses: 390, minutes: 40 }],
       topOldTestament: [{ name: "#ABCDEF", chapters: 8 }],
       topNewTestament: [{ name: "#ABCDEF", chapters: 7 }],
@@ -31,7 +31,7 @@ describe("community-stats schema & periods", () => {
     };
     expect(communitySummarySchema.safeParse(valid).success).toBe(true);
 
-    const tooMany = { ...valid, top: [...make30(), { name: "#FFFFFF", points: 1 }] };
+    const tooMany = { ...valid, top: [...make100(), { name: "#FFFFFF", points: 1 }] };
     expect(communitySummarySchema.safeParse(tooMany).success).toBe(false);
   });
 });

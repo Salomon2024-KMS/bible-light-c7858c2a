@@ -352,16 +352,8 @@ export function useMeditation() {
   );
 }
 
-/** Adds one minute of listening to the signed-in user's daily log (feeds community statistics). */
+/** Listening events survive offline use and retry without double counting. */
 async function logListen(trackId: string) {
-  try {
-    const { supabase } = await import("@/integrations/supabase/client");
-    const { data: s } = await supabase.auth.getSession();
-    if (!s.session) return;
-    const day = new Date().toISOString().slice(0, 10);
-    const db = supabase as unknown as { from: (t: string) => any };
-    const { data } = await db.from("meditation_log").select("id,seconds").match({ day, track_id: trackId }).maybeSingle();
-    if (data) await db.from("meditation_log").update({ seconds: data.seconds + 60 }).eq("id", data.id);
-    else await db.from("meditation_log").insert({ day, track_id: trackId, seconds: 60 });
-  } catch { /* offline: skip */ }
+  const { enqueueActivity } = await import("./activity-outbox");
+  await enqueueActivity({ kind: "meditation", trackId, seconds: 60 });
 }

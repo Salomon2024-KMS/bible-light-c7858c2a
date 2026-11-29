@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_sync_receipts: {
+        Row: {
+          created_at: string
+          day: string
+          event_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          day: string
+          event_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          event_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_audit_log: {
         Row: {
           action: string
@@ -1158,6 +1179,7 @@ export type Database = {
           word: string
         }[]
       }
+      sync_activity_event: { Args: { event: Json }; Returns: boolean }
     }
     Enums: {
       app_role:

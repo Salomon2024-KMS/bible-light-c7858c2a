@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import { recordReading } from "./reading-log.functions";
+import { enqueueActivity, flushActivityOutbox } from "./activity-outbox";
 
 /* ---------- Reading log (stats) ---------- */
 type PendingRead = { day: string; book: number; chapter: number; seconds: number };
@@ -14,40 +14,35 @@ export function mergePending(list: PendingRead[], r: PendingRead): PendingRead[]
   const i = list.findIndex((x) => x.day === r.day && x.book === r.book && x.chapter === r.chapter);
   if (i < 0) return [...list, r];
   const copy = list.slice();
-  const cur = copy[i]!;
+  const cur = copy[i];
+  if (!cur) return [...list, r];
   copy[i] = { ...cur, seconds: cur.seconds + r.seconds };
   return copy;
 }
 
-async function sendReading(r: PendingRead) {
-  const seconds = Math.min(Math.max(1, Math.round(r.seconds)), 600);
-  await recordReading({ data: { book: r.book, chapter: r.chapter, seconds } });
-}
-
-/** Records reading time; kept on the device while offline or signed out, sent when connection returns. */
+/** Reading events retain the original day and stable IDs, including offline use. */
 export async function logReading(book: number, chapter: number, seconds: number) {
-  const day = new Date().toISOString().slice(0, 10);
-  localStorage.setItem(PENDING_KEY, JSON.stringify(mergePending(readPending(), { day, book, chapter, seconds })));
-  await flushPendingReads();
+  let remaining = Math.max(0, Math.round(seconds));
+  while (remaining > 0) {
+    const chunk = Math.min(600, remaining);
+    await enqueueActivity({ kind: "reading", book, chapter, seconds: chunk });
+    remaining -= chunk;
+  }
 }
 
-let flushing = false;
-/** Sends readings stored on the device to the account (online + signed in only). */
+/** Migrate old pending readings without truncating durations, then flush the shared outbox. */
 export async function flushPendingReads() {
-  if (flushing || typeof navigator === "undefined" || !navigator.onLine) return;
-  const { data: s } = await supabase.auth.getSession();
-  if (!s.session) return;
-  flushing = true;
-  try {
-    let next = readPending()[0];
-    while (next) {
-      const sent: PendingRead = next;
-      await sendReading(sent);
-      const rest = readPending().filter((x) => !(x.day === sent.day && x.book === sent.book && x.chapter === sent.chapter && x.seconds === sent.seconds));
-      localStorage.setItem(PENDING_KEY, JSON.stringify(rest));
-      next = rest[0];
+  if (typeof localStorage === "undefined") return;
+  for (const read of readPending()) {
+    let remaining = Math.max(0, Math.round(read.seconds));
+    while (remaining > 0) {
+      const seconds = Math.min(600, remaining);
+      await enqueueActivity({ kind: "reading", day: read.day, book: read.book, chapter: read.chapter, seconds });
+      remaining -= seconds;
     }
-  } catch { /* kept for next retry */ } finally { flushing = false; }
+  }
+  localStorage.removeItem(PENDING_KEY);
+  await flushActivityOutbox();
 }
 
 export function streak(days: string[]) {

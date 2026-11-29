@@ -57,13 +57,14 @@ export type YouVersionCatalogRow = {
   name: string;
   language: string;
   license: string;
+  booksCount: number;
 };
 
 const catalogLangSchema = z.object({
   languages: z.array(z.string().min(2).max(10)).min(1).max(20).optional(),
 });
 
-const DEFAULT_YV_LANGS = ["fr", "ln", "sw", "yo", "ig", "ha", "ak", "sn", "am", "lg", "mg", "en", "es", "pt"];
+let catalogCache: { expires: number; rows: YouVersionCatalogRow[] } | undefined;
 
 /** Fetches available YouVersion Bibles across key languages using the server API key. */
 export const fetchYouVersionCatalog = createServerFn({ method: "GET" })
@@ -71,45 +72,43 @@ export const fetchYouVersionCatalog = createServerFn({ method: "GET" })
   .handler(async ({ data }): Promise<YouVersionCatalogRow[]> => {
     const token = process.env["YOUVERSION_DEVELOPER_TOKEN"];
     if (!token) return [];
-    const langs = data.languages ?? DEFAULT_YV_LANGS;
-    const params = langs.map((l) => `language_ranges[]=${encodeURIComponent(l)}`).join("&");
-    const url = `${YOUVERSION_API_BASE}/bibles?${params}`;
-    try {
-      const res = await fetch(url, {
-        method: "GET",
-        redirect: "manual",
+    if (catalogCache && catalogCache.expires > Date.now()) {
+      return data.languages ? catalogCache.rows.filter((row) => data.languages?.includes(row.language)) : catalogCache.rows;
+    }
+    const rows: YouVersionCatalogRow[] = [];
+    const seen = new Set<number>();
+    let pageToken = "";
+    const visited = new Set<string>();
+    do {
+      const params = new URLSearchParams({ "language_ranges[]": "*", page_size: "99" });
+      if (pageToken) params.set("page_token", pageToken);
+      const res = await fetch(`${YOUVERSION_API_BASE}/bibles?${params}`, {
+        method: "GET", redirect: "manual",
         headers: { "X-YVP-App-Key": token, Accept: "application/json" },
       });
-      if (!res.ok) return [];
-      const json = (await res.json()) as {
-        data?: Array<{
-          id?: number;
-          abbreviation?: string;
-          localized_abbreviation?: string;
-          title?: string;
-          localized_title?: string;
-          language_tag?: string;
-          copyright?: string;
-        }>;
+      if (!res.ok) throw new Error("YOUVERSION_CATALOG_UNAVAILABLE");
+      const json = await res.json() as {
+        next_page_token?: string;
+        data?: Array<{ id?: number; abbreviation?: string; localized_abbreviation?: string;
+          title?: string; localized_title?: string; language_tag?: string; copyright?: string; books?: unknown[] }>;
       };
-      const rows: YouVersionCatalogRow[] = [];
-      const seen = new Set<number>();
       for (const item of json.data ?? []) {
         if (typeof item.id !== "number" || seen.has(item.id)) continue;
         seen.add(item.id);
         const abbr = (item.localized_abbreviation || item.abbreviation || `YV${item.id}`).trim();
         const title = (item.localized_title || item.title || abbr).trim();
-        const lang = (item.language_tag || "en").split("-")[0]!.toLowerCase();
         rows.push({
-          youversionId: item.id,
-          abbreviation: abbr,
+          youversionId: item.id, abbreviation: abbr,
           name: title.includes(abbr) ? title : `${title} (${abbr})`,
-          language: lang,
+          language: (item.language_tag || "en").split("-")[0]?.toLowerCase() ?? "en",
           license: (item.copyright || "Copyright © YouVersion / Éditeur officiel. Tous droits réservés.").trim(),
+          booksCount: Array.isArray(item.books) ? item.books.length : 0,
         });
       }
-      return rows;
-    } catch {
-      return [];
-    }
+      pageToken = json.next_page_token ?? "";
+      if (pageToken && visited.has(pageToken)) throw new Error("YOUVERSION_CATALOG_PAGINATION");
+      visited.add(pageToken);
+    } while (pageToken);
+    catalogCache = { expires: Date.now() + 30 * 60_000, rows };
+    return data.languages ? rows.filter((row) => data.languages?.includes(row.language)) : rows;
   });

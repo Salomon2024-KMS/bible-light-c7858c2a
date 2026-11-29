@@ -69,3 +69,6 @@ use the editor.
 - The Manual entry route is a four-category hub; category lists live at `/manuel/section/$category` so opening the hub never displays a saved category's contents.
 - HTTP response hardening is applied by the global request middleware; deny framing only on the published origin to preserve editor previews and native access.
 - Online HelloAO Bible translations (`src/lib/online-bibles.ts`) appear below offline versions, load the active chapter immediately, and silently cache the full Bible (`complete.simple.json`) in IndexedDB for offline reading.
+
+- Activity sync uses an owner-scoped durable outbox and authenticated atomic receipt RPC; stable event IDs and original UTC dates prevent duplicate or cross-account attribution.
+- Catalog completion is verified against supplied books and chapters; YouVersion chapter caching is never advertised as a full Bible download.
