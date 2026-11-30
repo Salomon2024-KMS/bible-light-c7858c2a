@@ -50,10 +50,15 @@ describe("security hardening invariants", () => {
   it("quiz and reading_log writes go through validated server functions", () => {
     const acad = readFileSync("src/routes/academie.tsx", "utf8");
     const pers = readFileSync("src/lib/personal.ts", "utf8");
+    const outbox = readFileSync("src/lib/activity-outbox.ts", "utf8");
+    const syncFn = readFileSync("src/lib/activity-sync.functions.ts", "utf8");
     expect(acad).not.toContain('from("quiz_progress").upsert');
     expect(acad).toContain("submitQuizAttempt");
     expect(pers).not.toContain('from("reading_log").insert');
     expect(pers).not.toContain('from("reading_log").update');
-    expect(pers).toContain("recordReading");
+    expect(pers).toContain("enqueueActivity");
+    expect(outbox).toContain("syncActivityEvent");
+    expect(syncFn).toContain("requireSupabaseAuth");
+    expect(syncFn).toContain('rpc("sync_activity_event"');
   });
 });

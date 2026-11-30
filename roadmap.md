@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] Catalogue : recherche libre, défilement continu, distinction téléchargement intégral / chapitres en cache et couverture réelle.
-- [ ] Statistiques : Top 100 actif, six périodes, notes relatives en pourcentage et synchronisation hors ligne sans doublons.
-- [ ] Vérifier les parcours réels, tests et reconstruire les fichiers Android de ces améliorations (AAB signé et téléphone : propriétaire).
+- [x] Catalogue : recherche libre, défilement continu, distinction téléchargement intégral / chapitres en cache et couverture réelle.
+- [x] Statistiques : Top 100 actif, six périodes, notes relatives en pourcentage et synchronisation hors ligne sans doublons.
+- [ ] Reconstruire l'AAB signé dans Android Studio et tester sur téléphone réel (action du propriétaire).
 
 - [x] Sécurité du site : consignes anti-robots IA et protections HTTP ajoutées ; 16 tests passent et les réponses locales sont vérifiées ; activation publique après publication.
 

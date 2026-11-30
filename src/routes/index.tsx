@@ -164,7 +164,7 @@ function Index() {
         <div className="mt-4 flex flex-col gap-2 sm:gap-2.5">
           <div className="grid grid-cols-[3fr_2fr] gap-2 sm:gap-2.5">
             <Feature to="/etude/plan" icon={RI.plan} title={t("home.plan")} hint={t("home.plan.hint")} tone="dawn" />
-            <Feature to="/communaute" icon={RI.stats} title="Statistiques" hint="Top 30 lecteurs, méditation et étude" tone="night" />
+            <Feature to="/communaute" icon={RI.stats} title={t("stats.title")} hint={t("world.ranking")} tone="night" />
           </div>
           <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
             <Feature to="/commentaires" icon={RI.commentary} title={t("home.comm")} hint={t("home.comm.hint")} tone="gold" compact />

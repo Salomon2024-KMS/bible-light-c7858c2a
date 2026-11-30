@@ -1,0 +1,1 @@
+import{n as e}from"./activity-outbox-B5RWyQFw.js";var t=new Map;async function n(n,r){let i=`${n}:${r??`default`}`,a=Date.now();if(!(a-(t.get(i)??0)<6e4))try{t.set(i,a),await e({kind:n,delta:1})}catch{}}export{n as t};

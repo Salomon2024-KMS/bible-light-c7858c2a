@@ -1,0 +1,1 @@
+import{t as e}from"./client-C8LyOfBw.js";var t=[`ai.s1`,`ai.s2`,`ai.s3`,`ai.s4`,`ai.s5`,`ai.s6`,`ai.s7`,`ai.s8`,`ai.s9`];async function n(){let{data:t,error:n}=await e.from(`ai_threads`).insert({}).select(`id`).single();if(n)throw n;return t.id}export{n,t};
