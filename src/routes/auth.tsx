@@ -2,6 +2,7 @@ import { isMobileApp } from "@/lib/mobile-app";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, Loader2, MailCheck } from "lucide-react";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,9 @@ import {
   openOAuthInSystemBrowser,
   parseOAuthCallbackUrl,
 } from "@/lib/google-auth";
+import { executeRecaptcha, loadRecaptchaScript } from "@/lib/recaptcha-client";
+import type { RecaptchaAction } from "@/lib/recaptcha-policy";
+import { getRecaptchaSiteKey, verifyRecaptchaToken } from "@/lib/recaptcha.functions";
 import logo from "@/assets/bible-light-logo.png.asset.json";
 
 const isMobile = isMobileApp;
@@ -67,6 +71,38 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [resendIn, setResendIn] = useState(30);
+  const [recaptchaSiteKey, setRecaptchaSiteKey] = useState<string | null>(null);
+  const getSiteKeyFn = useServerFn(getRecaptchaSiteKey);
+  const verifyRecaptchaFn = useServerFn(verifyRecaptchaToken);
+
+  useEffect(() => {
+    if (isMobile) return;
+    let cancelled = false;
+    void getSiteKeyFn()
+      .then(({ siteKey }) => {
+        if (cancelled || !siteKey) return;
+        setRecaptchaSiteKey(siteKey);
+        void loadRecaptchaScript(siteKey).catch(() => {});
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [getSiteKeyFn]);
+
+  const checkRecaptcha = async (action: RecaptchaAction): Promise<boolean> => {
+    if (isMobile || !recaptchaSiteKey) return true;
+    try {
+      const token = await withTimeout(executeRecaptcha(recaptchaSiteKey, action));
+      const check = await withTimeout(verifyRecaptchaFn({ data: { token, action } }));
+      if (!check.ok && check.reason !== "not_configured") {
+        setMsg(t("auth.err_captcha"));
+        return false;
+      }
+      return true;
+    } catch {
+      setMsg(t("auth.err_captcha"));
+      return false;
+    }
+  };
 
   useEffect(() => {
     if (step === "form" || resendIn <= 0) return;
@@ -98,6 +134,8 @@ function AuthPage() {
     }
     setBusy(true);
     try {
+      const humanOk = await checkRecaptcha(mode === "in" ? "login" : "signup");
+      if (!humanOk) return;
       if (mode === "in") {
         const { error } = await withTimeout(supabase.auth.signInWithPassword({ email, password }));
         if (error) setMsg(friendly(error.message));
@@ -160,6 +198,8 @@ function AuthPage() {
     if (typeof navigator !== "undefined" && navigator.onLine === false) { setMsg(t("auth.offline")); return; }
     setBusy(true);
     try {
+      const humanOk = await checkRecaptcha("reset_password");
+      if (!humanOk) return;
       const { error } = await withTimeout(supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}/auth` }));
       if (error) setMsg(friendly(error.message));
       else { setOtp(""); setNewPassword(""); setStep("reset"); setResendIn(30); }
@@ -403,6 +443,11 @@ function AuthPage() {
             <p className="mt-[clamp(0.4rem,1.5vh,1.25rem)] text-center text-xs leading-4 text-muted-foreground">
               {t("auth.terms_prefix")} <Link to="/confidentialite" className="text-gold hover:underline">{t("auth.terms_link")}</Link>.
             </p>
+            {recaptchaSiteKey ? (
+              <p className="mt-1 text-center text-[11px] leading-4 text-muted-foreground/80">
+                {t("auth.recaptcha_notice")}
+              </p>
+            ) : null}
           </div>
         </div>
       </section>
