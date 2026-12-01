@@ -6,7 +6,7 @@ import { z } from "zod";
 import { MeditationButton } from "@/components/bible/MeditationPlayer";
 import { Check, ChevronLeft, ChevronsLeft, ChevronsRight, ChevronDown, Globe, Languages, Moon, Sun, Pause, Play, Search, Settings2, Volume2, Columns3, GraduationCap, Download } from "lucide-react";
 import { useBibleAudio } from "@/hooks/useBibleAudio";
-import { buildReadingPosition, canResumeChapter, nextReadingChapter } from "@/lib/bible-reading";
+import { buildReadingPosition, canResumeChapter, nextReadingChapter, pickBottomVisibleVerse } from "@/lib/bible-reading";
 import { PageLoader } from "@/components/layout/PageLoader";
 import { logReading } from "@/lib/personal";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -102,30 +102,69 @@ function BiblePage() {
   const translation = translations?.find((x) => x.id === tr);
   const { data: verses, isLoading, error } = useQuery({ ...chapterQuery(tr, b, c), enabled: !!search.b });
   const study = useChapterStudy(user?.id, b, c);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const [visibleVerse, setVisibleVerse] = useState<number | null>(null);
+  const visibleVerseRef = useRef<number | null>(null);
+  const programmaticScrollUntilRef = useRef(0);
+  const remoteSaveTimerRef = useRef<number | null>(null);
+  const lastSavedVerseRef = useRef<number | null>(null);
 
-  // Save progress.
-  useEffect(() => {
+  const saveReadingProgress = (verseNum: number | undefined, flushRemote = false) => {
     if (!search.b) return;
-    const pos: Position = buildReadingPosition(tr, b, c, search.v);
+    const pos: Position = buildReadingPosition(tr, b, c, verseNum);
     localStorage.setItem(LAST_READ_KEY, JSON.stringify(pos));
-    if (user)
+    if (!user) return;
+    const persistRemote = () => {
       supabase
         .from("reading_progress")
-        .upsert({ user_id: user.id, translation_id: tr, book: b, chapter: c, verse: search.v ?? 1, updated_at: new Date().toISOString() })
+        .upsert({ user_id: user.id, translation_id: tr, book: b, chapter: c, verse: pos.v ?? 1, updated_at: new Date().toISOString() })
         .then(() => undefined);
+    };
+    if (remoteSaveTimerRef.current !== null) {
+      window.clearTimeout(remoteSaveTimerRef.current);
+      remoteSaveTimerRef.current = null;
+    }
+    if (flushRemote) persistRemote();
+    else remoteSaveTimerRef.current = window.setTimeout(persistRemote, 1200);
+  };
+
+  const measureBottomVisibleVerse = () => {
+    const container = listRef.current;
+    if (!container) return null;
+    const viewportTop = Math.max(0, headerRef.current?.getBoundingClientRect().bottom ?? 0);
+    const bottomNav = document.querySelector("nav.fixed.bottom-0");
+    const navTop = bottomNav ? bottomNav.getBoundingClientRect().top : window.innerHeight;
+    const viewportBottom = navTop > viewportTop ? Math.min(window.innerHeight, navTop) : window.innerHeight;
+    const nodes = container.querySelectorAll<HTMLElement>("[data-v]");
+    const rects = Array.from(nodes, (el) => {
+      const r = el.getBoundingClientRect();
+      return { verse: Number(el.dataset["v"]), top: r.top, bottom: r.bottom };
+    }).filter((item) => Number.isInteger(item.verse) && item.verse >= 1);
+    return pickBottomVisibleVerse(rects, viewportTop, viewportBottom);
+  };
+
+  // Save initial chapter/verse progress before scroll measurement takes over.
+  useEffect(() => {
+    if (!search.b) return;
+    visibleVerseRef.current = null;
+    lastSavedVerseRef.current = search.v ?? null;
+    setVisibleVerse(null);
+    saveReadingProgress(search.v, true);
   }, [tr, b, c, search.v, search.b, user]);
 
   // Scroll to target verse.
-  const listRef = useRef<HTMLDivElement>(null);
   const [flashVerse, setFlashVerse] = useState<number | null>(null);
   useEffect(() => {
     if (!verses) return;
     if (!search.v) {
       setFlashVerse(null);
+      programmaticScrollUntilRef.current = 0;
       window.scrollTo({ top: 0 });
       return;
     }
     setFlashVerse(search.v);
+    programmaticScrollUntilRef.current = performance.now() + 650;
     let raf2 = 0;
     const raf1 = requestAnimationFrame(() => {
       raf2 = requestAnimationFrame(() => {
@@ -141,6 +180,75 @@ function BiblePage() {
       window.clearTimeout(timer);
     };
   }, [verses, search.v]);
+
+  // Track the bottom-most visible verse on screen so "Continue reading" resumes where the eye stopped.
+  useEffect(() => {
+    if (!search.b || !verses?.length) return;
+    let rafId = 0;
+    const syncVisible = (flushRemote = false, force = false) => {
+      if (!force && performance.now() < programmaticScrollUntilRef.current) return;
+      const bottomVerse = measureBottomVisibleVerse();
+      if (bottomVerse === null) return;
+      if (visibleVerseRef.current !== bottomVerse) {
+        visibleVerseRef.current = bottomVerse;
+        setVisibleVerse(bottomVerse);
+      }
+      if (flushRemote || lastSavedVerseRef.current !== bottomVerse) {
+        lastSavedVerseRef.current = bottomVerse;
+        saveReadingProgress(bottomVerse, flushRemote);
+      }
+    };
+    const scheduleSync = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        syncVisible(false);
+      });
+    };
+    const clearProgrammaticGuard = () => {
+      programmaticScrollUntilRef.current = 0;
+    };
+    const onScrollEnd = () => {
+      programmaticScrollUntilRef.current = 0;
+      syncVisible(false, true);
+    };
+    const onPageLeave = () => {
+      if (document.visibilityState === "hidden") syncVisible(true);
+    };
+    const onPageHide = () => syncVisible(true);
+    const settleDelay = search.v ? 700 : 120;
+    const settleTimer = window.setTimeout(() => {
+      programmaticScrollUntilRef.current = 0;
+      syncVisible(false, true);
+    }, settleDelay);
+
+    window.addEventListener("scroll", scheduleSync, { passive: true });
+    window.addEventListener("resize", scheduleSync, { passive: true });
+    window.addEventListener("scrollend", onScrollEnd, { passive: true });
+    window.addEventListener("wheel", clearProgrammaticGuard, { passive: true });
+    window.addEventListener("touchstart", clearProgrammaticGuard, { passive: true });
+    window.addEventListener("pointerdown", clearProgrammaticGuard, { passive: true });
+    document.addEventListener("visibilitychange", onPageLeave);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      window.clearTimeout(settleTimer);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleSync);
+      window.removeEventListener("resize", scheduleSync);
+      window.removeEventListener("scrollend", onScrollEnd);
+      window.removeEventListener("wheel", clearProgrammaticGuard);
+      window.removeEventListener("touchstart", clearProgrammaticGuard);
+      window.removeEventListener("pointerdown", clearProgrammaticGuard);
+      document.removeEventListener("visibilitychange", onPageLeave);
+      window.removeEventListener("pagehide", onPageHide);
+      if (performance.now() >= programmaticScrollUntilRef.current) {
+        syncVisible(true, true);
+      } else if (remoteSaveTimerRef.current !== null) {
+        window.clearTimeout(remoteSaveTimerRef.current);
+        remoteSaveTimerRef.current = null;
+      }
+    };
+  }, [tr, b, c, search.b, search.v, verses, user]);
 
   const [picker, setPicker] = useState(false);
   const [pickBook, setPickBook] = useState<number | null>(null);
@@ -197,11 +305,6 @@ function BiblePage() {
   const selectVerse = (v: Verse, strongId: string | null = null) => {
     setWord(strongId);
     setSelected(v);
-    const pos = buildReadingPosition(tr, b, c, v.verse);
-    localStorage.setItem(LAST_READ_KEY, JSON.stringify(pos));
-    if (search.v !== v.verse) {
-      navigate({ search: { t: tr, b, c, v: v.verse }, replace: true });
-    }
   };
   const prev = () => {
     if (c > 1) goChapter(b, c - 1);
@@ -286,7 +389,7 @@ function BiblePage() {
   return (
     <div className="mx-auto w-full max-w-2xl px-4 pb-32 pt-0">
       {/* Top bar + chapter navigation */}
-      <div className="sticky top-0 z-20 -mx-4 mb-2 bg-background/95 backdrop-blur">
+      <div ref={headerRef} className="sticky top-0 z-20 -mx-4 mb-2 bg-background/95 backdrop-blur">
         <div className="flex items-center gap-1 border-b border-border px-4 py-2">
           <h1 className="min-w-0 flex-1 truncate font-display text-lg font-semibold">
             <span className="sr-only">Bible — {bookName} {c} · </span>
@@ -416,7 +519,7 @@ function BiblePage() {
                 <>
                   <span aria-hidden>·</span>
                   <button type="button" onClick={() => setVersePicker(true)} className="rounded px-1.5 hover:text-foreground">
-                    {t("audio.verse")} {search.v ?? 1}
+                    {t("audio.verse")} {visibleVerse ?? search.v ?? 1}
                   </button>
                 </>
               ) : null}
