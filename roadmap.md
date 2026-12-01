@@ -14,9 +14,9 @@
 - [x] Barre de recherche du catalogue des brochures : une seule croix qui efface le texte sans quitter le champ ; cinq tests et parcours navigateur (635×537) vérifiés.
 
 - [x] Lecteur Bible : recherche masquée au défilement et pendant l’audio ; enchaînement chapitre/livre fiabilisé ; six tests et parcours navigateur Jean 1→2 / Matthieu 28→Marc 1 validés avec voix simulée.
-- [ ] Livraison Android de ces corrections : régénérer les fichiers embarqués et créer un nouvel AAB signé dans Android Studio ; test sur téléphone réel restant.
+- [ ] Livraison Android de ces corrections : fichiers embarqués régénérés (1.4.1 / code 26) ; reste l'AAB signé dans Android Studio et le test sur téléphone réel.
 
-- [ ] Version Android 23 (1.3.1) : logo natif officiel, notification musicale, boucle du même morceau, tampon réseau et cache audio plafonné ; reconstruire les fichiers embarqués et tester.
+- [ ] Version Android 1.4.1 (code 26) : logo natif officiel, notification musicale, boucle du même morceau, tampon réseau et cache audio plafonné ; fichiers embarqués reconstruits, reste le test sur téléphone réel.
 
 - [ ] Révision complète de la Bible lingala : préparer un dossier comparatif Louis Segond ; publication des corrections bloquée par la validation du relecteur lingalaphone.
 
