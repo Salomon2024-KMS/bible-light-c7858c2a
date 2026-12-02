@@ -30,7 +30,7 @@ export function useHumanBibleAudio(opts: {
   book: number;
   chapter: number;
   title: string;
-  onChapterEnd: () => void;
+  onChapterEnd: () => { b: number; c: number } | null;
 }) {
   const url = getHumanAudioUrl(opts.lang, opts.book, opts.chapter);
   const [playing, setPlaying] = useState(false);
@@ -42,6 +42,7 @@ export function useHumanBibleAudio(opts: {
   const [volume, setVolumeState] = useState(DEFAULT_VOICE_VOLUME);
   const [continuous, setContinuousState] = useState(true);
   const [sleepAt, setSleepAt] = useState<number | null>(null);
+  const [sleepMinutes, setSleepMinutes] = useState<number | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const optsRef = useRef(opts);
@@ -49,7 +50,8 @@ export function useHumanBibleAudio(opts: {
   const continuousRef = useRef(continuous);
   continuousRef.current = continuous;
   const sleepRef = useRef<number | null>(null);
-  const shouldAutoplayNext = useRef(false);
+  const continuationTarget = useRef<string | null>(null);
+  const sleepTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loadedUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -80,14 +82,14 @@ export function useHumanBibleAudio(opts: {
     a.addEventListener("ended", () => {
       setPlaying(false);
       if (continuousRef.current) {
-        shouldAutoplayNext.current = true;
-        optsRef.current.onChapterEnd();
+        const following = optsRef.current.onChapterEnd();
+        continuationTarget.current = following ? getHumanAudioUrl(optsRef.current.lang, following.b, following.c) : null;
       }
     });
     a.addEventListener("error", () => {
       setPlaying(false);
       setLoading(false);
-      shouldAutoplayNext.current = false;
+      continuationTarget.current = null;
       setError(typeof navigator !== "undefined" && navigator.onLine === false ? "offline" : "failed");
     });
     audioRef.current = a;
@@ -124,12 +126,12 @@ export function useHumanBibleAudio(opts: {
   }, [url, getAudio, rate, volume]);
 
   const pause = useCallback(() => {
-    shouldAutoplayNext.current = false;
+    continuationTarget.current = null;
     audioRef.current?.pause();
   }, []);
 
   const stop = useCallback(() => {
-    shouldAutoplayNext.current = false;
+    continuationTarget.current = null;
     const a = audioRef.current;
     if (a) {
       a.pause();
@@ -154,6 +156,7 @@ export function useHumanBibleAudio(opts: {
   }, []);
 
   const setRate = useCallback((r: number) => {
+    if (!Number.isFinite(r) || r < 0.5 || r > 2) return;
     setRateState(r);
     savePrefs({ rate: r });
     if (audioRef.current) audioRef.current.playbackRate = r;
@@ -167,24 +170,36 @@ export function useHumanBibleAudio(opts: {
   }, []);
 
   const setContinuous = useCallback((c: boolean) => {
+    continuousRef.current = c;
+    if (!c) continuationTarget.current = null;
     setContinuousState(c);
     savePrefs({ continuous: c });
   }, []);
 
   const setSleep = useCallback((minutes: number | null) => {
+    if (sleepTimer.current) clearTimeout(sleepTimer.current);
     const at = minutes ? Date.now() + minutes * 60_000 : null;
     sleepRef.current = at;
     setSleepAt(at);
+    setSleepMinutes(minutes);
+    sleepTimer.current = minutes ? setTimeout(() => {
+      continuationTarget.current = null;
+      audioRef.current?.pause();
+      sleepRef.current = null;
+      setSleepAt(null);
+      setSleepMinutes(null);
+    }, minutes * 60_000) : null;
   }, []);
 
   // When the user navigates to another chapter, stop or seamlessly continue if auto-advancing.
   useEffect(() => {
     const a = audioRef.current;
-    if (shouldAutoplayNext.current && url) {
-      shouldAutoplayNext.current = false;
+    if (continuationTarget.current === url && url) {
+      continuationTarget.current = null;
       play();
       return;
     }
+    if (url !== loadedUrlRef.current) continuationTarget.current = null;
     if (a && loadedUrlRef.current !== url) {
       a.pause();
       loadedUrlRef.current = null;
@@ -198,6 +213,7 @@ export function useHumanBibleAudio(opts: {
   }, [url]);
 
   useEffect(() => () => {
+    if (sleepTimer.current) clearTimeout(sleepTimer.current);
     audioRef.current?.pause();
     audioRef.current = null;
   }, []);
@@ -213,6 +229,7 @@ export function useHumanBibleAudio(opts: {
     volume,
     continuous,
     sleepAt,
+    sleepMinutes,
     play,
     pause,
     stop,

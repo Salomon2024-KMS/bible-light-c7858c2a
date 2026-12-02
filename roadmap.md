@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Finaliser le lecteur voix humaine + musique indépendante, vérifier les tests et synchroniser les fichiers Android.
+- [ ] Brancher Bible Brain : en attente de la clé approuvée par le fournisseur.
+
 - [x] Catalogue : recherche libre, défilement continu, distinction téléchargement intégral / chapitres en cache et couverture réelle.
 - [x] Statistiques : Top 100 actif, six périodes, notes relatives en pourcentage et synchronisation hors ligne sans doublons.
 - [ ] Reconstruire l'AAB signé dans Android Studio et tester sur téléphone réel (action du propriétaire).

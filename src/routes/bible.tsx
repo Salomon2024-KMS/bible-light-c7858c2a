@@ -6,6 +6,9 @@ import { z } from "zod";
 import { MeditationButton } from "@/components/bible/MeditationPlayer";
 import { Check, ChevronLeft, ChevronsLeft, ChevronsRight, ChevronDown, Globe, Languages, Moon, Sun, Pause, Play, Search, Settings2, Volume2, Columns3, GraduationCap, Download } from "lucide-react";
 import { useBibleAudio } from "@/hooks/useBibleAudio";
+import { useHumanBibleAudio } from "@/hooks/useHumanBibleAudio";
+import { HumanAudioControls } from "@/components/bible/HumanAudioControls";
+import { Button } from "@/components/ui/button";
 import { buildReadingPosition, canResumeChapter, nextReadingChapter, pickBottomVisibleVerse } from "@/lib/bible-reading";
 import { PageLoader } from "@/components/layout/PageLoader";
 import { logReading } from "@/lib/personal";
@@ -272,6 +275,7 @@ function BiblePage() {
   const [word, setWord] = useState<string | null>(null);
   const [goto, setGoto] = useState("");
   const [audioOpen, setAudioOpen] = useState(false);
+  const [voiceMode, setVoiceMode] = useState<"device" | "human">("device");
   const [versePicker, setVersePicker] = useState(false);
   const [bookQuery, setBookQuery] = useState("");
   const [searchCollapsed, setSearchCollapsed] = useState(false);
@@ -366,7 +370,23 @@ function BiblePage() {
   }, [chapterId, verses, audio.continuous, error]);
 
   const stopReading = () => { autoplay.current = null; audio.stop(); };
-  const hideSearch = searchCollapsed || audio.playing || autoplay.current !== null;
+  const humanAudio = useHumanBibleAudio({
+    lang: translation?.language ?? "fr",
+    book: b,
+    chapter: c,
+    title: `${book ? bookLabel(book, locale) : ""} ${c}`,
+    onChapterEnd: () => {
+      const following = book ? nextReadingChapter(b, c, book.chapters) : null;
+      if (following) void goChapter(following.b, following.c).catch(() => humanAudio.stop());
+      return following;
+    },
+  });
+  const selectVoice = (mode: "device" | "human") => {
+    stopReading();
+    humanAudio.stop();
+    setVoiceMode(mode);
+  };
+  const hideSearch = searchCollapsed || audio.playing || humanAudio.playing || autoplay.current !== null;
 
   // Reading time log (stats).
   useEffect(() => {
@@ -765,11 +785,16 @@ function BiblePage() {
 
       {/* Audio player */}
       <Sheet open={audioOpen} onOpenChange={setAudioOpen}>
-        <SheetContent side="bottom">
+        <SheetContent side="bottom" className="max-h-[85dvh] overflow-y-auto">
           <SheetHeader>
             <SheetTitle className="font-display text-2xl">{t("audio.title")} — {bookName} {c}</SheetTitle>
           </SheetHeader>
           <div className="mx-auto max-w-lg space-y-5 p-4">
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("audio.voice_type")}>
+              <Button variant={voiceMode === "device" ? "default" : "outline"} aria-pressed={voiceMode === "device"} onClick={() => selectVoice("device")} className="h-auto whitespace-normal">{t("audio.device")}</Button>
+              <Button variant={voiceMode === "human" ? "default" : "outline"} aria-pressed={voiceMode === "human"} onClick={() => selectVoice("human")} className="h-auto whitespace-normal">{t("audio.human")}</Button>
+            </div>
+            {voiceMode === "human" ? <HumanAudioControls audio={humanAudio} onPlay={() => { stopReading(); humanAudio.play(); }} /> : <>
             <div className="flex items-center gap-3">
               <button type="button" onClick={() => (audio.playing || autoplay.current ? stopReading() : audio.play())} aria-label={audio.playing ? t("reader.audio.stop") : t("reader.audio")} className="grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground">
                 {audio.playing ? <Pause className="h-6 w-6" /> : <Play className="h-6 w-6" />}
@@ -800,6 +825,7 @@ function BiblePage() {
               </div>
             </div>
             <p className="text-xs text-muted-foreground">{t("audio.note")}</p>
+            </>}
             <Link to="/hors-ligne" className="inline-flex items-center gap-2 text-xs underline"><Download className="h-3.5 w-3.5" />{t("offline.title")}</Link>
           </div>
         </SheetContent>
