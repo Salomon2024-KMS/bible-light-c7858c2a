@@ -1,4 +1,5 @@
 import collection from "@/lib/bg-collection.json";
+import bibleshowCollection from "@/lib/bibleshow-bg.json";
 import light from "@/assets/bg/light.jpg";
 import mystery from "@/assets/bg/mystery.jpg";
 import mountains from "@/assets/bg/mountains.jpg";
@@ -40,7 +41,7 @@ export type Background = {
   id: string;
   thumb: string;
   full: string;
-  source: "bible-light" | "pexels" | "unsplash";
+  source: "bible-light" | "bibleshow" | "pexels" | "unsplash";
   author?: string;
   authorUrl?: string;
   downloadLocation?: string;
@@ -58,5 +59,24 @@ export const exclusiveBackgrounds = (cat?: BgCategory): Background[] =>
 
 /** Curated BIBLE LIGHT photo collection (cleaned, deduplicated, HD-compressed). */
 const COLLECTION = collection as { id: string; cat: BgCategory; full: string; thumb: string }[];
+const BIBLESHOW = bibleshowCollection as { id: string; cat: BgCategory; full: string; thumb: string }[];
+
+/** Official BibleShow theme background collection (174 text-free HD backgrounds). */
+export const bibleshowBackgrounds = (cat?: BgCategory): Background[] =>
+  BIBLESHOW.filter((b) => !cat || b.cat === cat).map((b) => ({
+    id: b.id,
+    thumb: b.thumb,
+    full: b.full,
+    source: "bibleshow",
+  }));
+
 export const collectionBackgrounds = (cat?: BgCategory): Background[] =>
-  COLLECTION.filter((b) => !cat || b.cat === cat).map((b) => ({ id: b.id, thumb: b.thumb, full: b.full, source: "bible-light" }));
+  [
+    ...COLLECTION.filter((b) => !cat || b.cat === cat).map((b) => ({
+      id: b.id,
+      thumb: b.thumb,
+      full: b.full,
+      source: "bible-light" as const,
+    })),
+    ...bibleshowBackgrounds(cat),
+  ];
