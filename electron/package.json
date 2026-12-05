@@ -1,0 +1,35 @@
+{
+  "name": "bible-light-desktop",
+  "productName": "Bible Light",
+  "version": "1.0.0",
+  "description": "Bible Light pour Windows",
+  "author": "Bible Light",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test policy.test.cjs",
+    "dist:windows": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "app.biblelight.desktop",
+    "productName": "Bible Light",
+    "files": ["main.cjs", "policy.cjs", "package.json", "icon.ico"],
+    "directories": { "output": "release" },
+    "win": { "icon": "icon.ico", "target": ["nsis"] },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Bible Light",
+      "artifactName": "Bible-Light-Setup-${version}-${arch}.${ext}",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

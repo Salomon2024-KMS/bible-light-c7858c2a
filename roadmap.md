@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Préparer la version Windows connectée : fenêtre isolée, liens externes dans le navigateur, paquet portable EXE et procédure manuelle de génération d'un installeur.
+- [ ] Générer et tester l'installeur Windows sur Windows : exécution native et signature de confiance nécessitent un PC Windows et, pour signer, le certificat du propriétaire ; cette version nécessite Internet.
+
 - [x] Corriger la modification n° 1 : 12 raccourcis Accueil, trois par ligne sur Accueil et Étude, titres sous les carrés et défilement compact ; vérifiés à 320, 390, 635 et 1280 px, dernière ligne visible et quatre liens ajoutés testés ; sept tests de navigation réussis.
 
 - [x] Modification n° 1 : boutons Accueil et Étude harmonisés en pavés carrés, icônes en pastille et titres courts sans sous-titres ; affichage vérifié à 320, 390, 635 et 1280 px, navigation réelle et sept tests validés.
