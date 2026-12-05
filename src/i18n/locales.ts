@@ -19,6 +19,10 @@ export type LocaleCode = (typeof locales)[number]["code"];
 export const defaultLocale: LocaleCode = "fr";
 
 const fr = {
+  "tile.dictionary": "Dictionnaire",
+  "tile.journal": "Journal & Prières",
+  "tile.generals": "Généraux de Dieu",
+  "tile.projection": "Projection",
   "catalog.title": "Trouver une Bible",
   "catalog.subtitle": "Catalogue des traductions bibliques",
   "catalog.search": "Rechercher une Bible ou une langue",
@@ -1214,6 +1218,10 @@ export type TranslationKey = keyof typeof fr;
 type Dict = Partial<Record<TranslationKey, string>>;
 
 const en: Dict = {
+  "tile.dictionary": "Dictionary",
+  "tile.journal": "Journal & Prayers",
+  "tile.generals": "God’s Generals",
+  "tile.projection": "Projection",
   "privacy.delete.link": "Go to the dedicated account deletion page",
   "deleteAccount.title": "Account Deletion",
   "deleteAccount.subtitle": "Bible Light (KMS Prod 7) — Request deletion of your account and associated data",

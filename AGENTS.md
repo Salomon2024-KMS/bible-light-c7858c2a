@@ -31,6 +31,7 @@ use the editor.
 
 
 ## BIBLE LIGHT architecture rules
+- Home and study tool links use the shared `NavigationTile` component so square dimensions, medallions, focus states and title-only presentation stay consistent.
 - Human chapter audio uses a separate channel from meditation with independent pause/volume; device speech and human voice are mutually exclusive, and continuation targets an explicit next chapter to avoid stale restarts.
 - UI text only via `useI18n().t(key)` (`src/i18n`); colors only via tokens in `src/styles.css`; theme toggles `.dark` in ThemeProvider.
 - Each space is a route in `src/routes/` inside the `__root.tsx` shell + BottomNav; every route sets `staticData.sitemap` (router-derived sitemap).

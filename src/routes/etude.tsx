@@ -7,6 +7,7 @@ import { booksQuery, chapterQuery, refLabel, stripTags } from "@/lib/bible";
 import { usePreferredTranslation } from "@/lib/preferred-translation";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { TranslationKey } from "@/i18n/locales";
+import { NavigationTile, type NavigationTileProps } from "@/components/ui/NavigationTile";
 
 export const Route = createFileRoute("/etude")({
   staticData: { sitemap: true },
@@ -23,30 +24,30 @@ export const Route = createFileRoute("/etude")({
   component: StudyPage,
 });
 
-type Tool = { icon: (p: { size?: number }) => React.ReactNode; key: TranslationKey; hint: TranslationKey; to: string };
+type Tool = { icon: NavigationTileProps["icon"]; key: TranslationKey; to: NavigationTileProps["to"] };
 const sections: { title: TranslationKey; items: Tool[] }[] = [
   { title: "study.sec.explore", items: [
-    { icon: RI.magnifier, key: "verse_study.title", hint: "verse_study.hint", to: "/etude/verset" },
-    { icon: RI.dictionary, key: "interlinear.title", hint: "interlinear.hint", to: "/interlineaire" },
-    { icon: RI.bible, key: "themes.title", hint: "themes.hint", to: "/themes" },
-    { icon: RI.names, key: "mean.title", hint: "mean.hint", to: "/significations" },
-    { icon: RI.passage, key: "study.passage", hint: "study.passage.hint", to: "/passage" },
-    { icon: RI.people, key: "study.people", hint: "study.people.hint", to: "/personnages" },
-    { icon: RI.map, key: "study.places", hint: "study.places.hint", to: "/lieux" },
-    { icon: RI.hourglass, key: "study.timeline", hint: "study.timeline.hint", to: "/chronologie" },
+    { icon: RI.magnifier, key: "verse_study.title", to: "/etude/verset" },
+    { icon: RI.dictionary, key: "interlinear.title", to: "/interlineaire" },
+    { icon: RI.bible, key: "themes.title", to: "/themes" },
+    { icon: RI.names, key: "mean.title", to: "/significations" },
+    { icon: RI.passage, key: "study.passage", to: "/passage" },
+    { icon: RI.people, key: "study.people", to: "/personnages" },
+    { icon: RI.map, key: "study.places", to: "/lieux" },
+    { icon: RI.hourglass, key: "study.timeline", to: "/chronologie" },
   ] },
   { title: "study.sec.spirit", items: [
-    { icon: RI.plan, key: "plan.title", hint: "plan.hint", to: "/etude/plan" },
-    { icon: RI.prayer, key: "prayer.title", hint: "prayer.subtitle", to: "/prieres" },
-    { icon: RI.journal, key: "journal.title", hint: "journal.subtitle", to: "/journal" },
-    { icon: RI.brain, key: "mem.title", hint: "mem.subtitle", to: "/memoriser" },
+    { icon: RI.plan, key: "home.plan", to: "/etude/plan" },
+    { icon: RI.prayer, key: "prayer.title", to: "/prieres" },
+    { icon: RI.journal, key: "journal.title", to: "/journal" },
+    { icon: RI.brain, key: "mem.title", to: "/memoriser" },
   ] },
   { title: "study.sec.progress", items: [
-    { icon: RI.templates, key: "tpl.page", hint: "tpl.page.hint", to: "/etude/modeles" },
-    { icon: RI.guide, key: "guide.title", hint: "guide.hint", to: "/etude/guide" },
-    { icon: RI.trophy, key: "quiz.title", hint: "quiz.subtitle", to: "/quiz" },
-    { icon: RI.stats, key: "stats.title", hint: "stats.subtitle", to: "/statistiques" },
-    { icon: RI.offline, key: "offline.title", hint: "offline.subtitle", to: "/hors-ligne" },
+    { icon: RI.templates, key: "tpl.page", to: "/etude/modeles" },
+    { icon: RI.guide, key: "guide.title", to: "/etude/guide" },
+    { icon: RI.trophy, key: "quiz.title", to: "/quiz" },
+    { icon: RI.stats, key: "stats.title", to: "/statistiques" },
+    { icon: RI.offline, key: "offline.title", to: "/hors-ligne" },
   ] },
 ];
 
@@ -57,19 +58,10 @@ function StudyPage() {
       {sections.map((s) => (
         <section key={s.title} className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-widest text-gold">{t(s.title)}</h2>
-          <div className="grid grid-cols-6 gap-3">
-            {s.items.map(({ icon: Icon, key, hint, to }, i) => {
-              const odd = s.items.length % 2 === 1 && i === s.items.length - 1;
-              return (
-                <Link key={key} to={to} className={`${odd ? "col-span-6 flex-row items-center" : "col-span-3 flex-col"} card-premium surface-dawn flex min-w-0 gap-2 p-4 transition hover:border-gold`}>
-                  <span className="shrink-0"><Icon size={48} /></span>
-                  <span className="min-w-0">
-                    <span className="block break-words font-display text-base font-semibold leading-tight sm:text-lg">{t(key)}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{t(hint)}</span>
-                  </span>
-                </Link>
-              );
-            })}
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            {s.items.map(({ icon, key, to }) => (
+              <NavigationTile key={key} to={to} icon={icon} title={t(key)} />
+            ))}
           </div>
         </section>
       ))}

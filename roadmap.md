@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Modification n° 1 : boutons Accueil et Étude harmonisés en pavés carrés, icônes en pastille et titres courts sans sous-titres ; affichage vérifié à 320, 390, 635 et 1280 px, navigation réelle et sept tests validés.
+- [ ] Livraison Android de la modification n° 1 : régénérer le contenu embarqué puis produire l'AAB signé dans Android Studio (certificat de signature du propriétaire requis).
+
 - [ ] Finaliser le lecteur voix humaine + musique indépendante, vérifier les tests et synchroniser les fichiers Android.
 - [ ] Brancher Bible Brain : en attente de la clé approuvée par le fournisseur.
 

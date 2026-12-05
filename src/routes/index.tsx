@@ -10,6 +10,7 @@ import { IconVerse } from "@/components/ui/SacredIcons";
 import { RI } from "@/components/ui/RealIcons";
 import { DAILY_REFS, dayOfYearIndex } from "@/lib/daily-verses";
 import { usePreferredTranslation } from "@/lib/preferred-translation";
+import { NavigationTile } from "@/components/ui/NavigationTile";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
@@ -192,27 +193,18 @@ function Index() {
 
         <h2 className="mt-10 font-display text-2xl">{t("home.explore")}</h2>
 
-        {/* Asymmetric bento */}
-        <div className="mt-4 flex flex-col gap-2 sm:gap-2.5">
-          <div className="grid grid-cols-[3fr_2fr] gap-2 sm:gap-2.5">
-            <Feature to="/etude/plan" icon={RI.plan} title={t("home.plan")} hint={t("home.plan.hint")} tone="dawn" />
-            <Feature to="/communaute" icon={RI.stats} title={t("stats.title")} hint={t("world.ranking")} tone="night" />
-          </div>
-          <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-            <Feature to="/commentaires" icon={RI.commentary} title={t("home.comm")} hint={t("home.comm.hint")} tone="gold" compact />
-            <Feature to="/dictionnaire" icon={RI.dictionary} title={t("home.dict")} hint={t("home.dict.hint")} tone="card" compact />
-            <Feature to="/journal" icon={RI.journal} title="Journal & Prières" hint="Notes, méditations et prières" tone="gold" compact />
-          </div>
-          <div className="grid grid-cols-[2fr_3fr] gap-2 sm:gap-2.5">
-            <Feature to="/trouver-bible" icon={RI.bible} title="Trouver une Bible" hint="Rechercher et télécharger hors ligne" tone="dawn" />
-            <Feature to="/generaux" icon={RI.people} title={t("home.generals")} hint={t("home.generals.hint")} tone="night" />
-          </div>
-          <Feature
+        <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <NavigationTile to="/etude/plan" icon={RI.plan} title={t("home.plan")} />
+          <NavigationTile to="/communaute" icon={RI.stats} title={t("stats.title")} />
+          <NavigationTile to="/commentaires" icon={RI.commentary} title={t("study.tab.commentary")} />
+          <NavigationTile to="/dictionnaire" icon={RI.dictionary} title={t("tile.dictionary")} />
+          <NavigationTile to="/journal" icon={RI.journal} title={t("tile.journal")} />
+          <NavigationTile to="/trouver-bible" icon={RI.bible} title={t("catalog.title")} />
+          <NavigationTile to="/generaux" icon={RI.people} title={t("tile.generals")} />
+          <NavigationTile
             to="/projection"
-            icon={({ size = 40 }) => <MonitorPlay style={{ width: size * 0.78, height: size * 0.78 }} className="text-gold" strokeWidth={1.7} />}
-            title={t("home.projection")}
-            hint={t("home.projection.hint")}
-            tone="night"
+            icon={({ size = 42 }) => <MonitorPlay size={size} className="text-primary" strokeWidth={1.7} />}
+            title={t("tile.projection")}
           />
         </div>
       </div>
@@ -220,34 +212,3 @@ function Index() {
   );
 }
 
-function Feature({
-  to,
-  icon: Icon,
-  title,
-  hint,
-  tone,
-  compact,
-}: {
-  to: "/etude/plan" | "/communaute" | "/commentaires" | "/dictionnaire" | "/journal" | "/trouver-bible" | "/generaux" | "/projection";
-  icon: (p: { size?: number }) => React.ReactElement;
-  title: string;
-  hint: string;
-  tone: "dawn" | "night" | "gold" | "card";
-  compact?: boolean;
-}) {
-  return (
-    <Link
-      to={to}
-      className={`feature-card feature-${tone} group relative flex min-w-0 min-h-[7.25rem] flex-col justify-between gap-2 overflow-hidden ${compact ? "p-2.5 sm:p-4" : "p-3.5 sm:p-4"}`}
-    >
-      <span className={`relative grid place-items-center ${compact ? "h-8 w-8 sm:h-10 sm:w-10" : "h-10 w-10"}`}>
-        <Icon size={compact ? 34 : 40} />
-      </span>
-      <span className="relative min-w-0">
-        <span className={`block font-display leading-snug break-words hyphens-auto ${compact ? "text-[0.8rem] sm:text-lg" : "text-base sm:text-lg"}`}>{title}</span>
-        <span className={`mt-0.5 block leading-snug opacity-70 line-clamp-2 ${compact ? "text-[0.62rem] sm:text-[0.7rem]" : "text-[0.7rem]"}`}>{hint}</span>
-      </span>
-      <ArrowRight className="absolute right-4 top-5 h-4 w-4 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-60" />
-    </Link>
-  );
-}
