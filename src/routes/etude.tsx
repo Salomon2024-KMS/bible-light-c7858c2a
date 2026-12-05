@@ -58,7 +58,7 @@ function StudyPage() {
       {sections.map((s) => (
         <section key={s.title} className="space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-widest text-gold">{t(s.title)}</h2>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          <div className="grid grid-cols-3 gap-x-3 gap-y-3">
             {s.items.map(({ icon, key, to }) => (
               <NavigationTile key={key} to={to} icon={icon} title={t(key)} />
             ))}

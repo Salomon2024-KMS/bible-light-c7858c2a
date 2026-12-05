@@ -12,12 +12,14 @@ export function NavigationTile({ to, icon: Icon, title }: NavigationTileProps) {
   return (
     <Link
       to={to}
-      className="group flex aspect-square min-w-0 flex-col items-center justify-center gap-2 rounded-lg border border-border bg-card px-2 py-2 text-card-foreground transition-colors hover:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:gap-3 sm:px-3 motion-reduce:transition-none"
+      className="group flex min-w-0 flex-col items-center gap-2 rounded-lg text-foreground transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none"
     >
-      <span aria-hidden="true" className="medallion grid h-14 w-14 shrink-0 place-items-center rounded-full sm:h-16 sm:w-16">
-        <Icon size={38} />
+      <span aria-hidden="true" className="grid aspect-square w-full max-w-[88px] shrink-0 place-items-center rounded-2xl border border-border bg-card transition-colors group-hover:border-gold sm:max-w-24">
+        <span className="grid aspect-square w-3/4 place-items-center rounded-full bg-secondary text-gold">
+          <Icon size={34} />
+        </span>
       </span>
-      <span className="flex min-h-10 w-full items-center justify-center break-words text-center text-sm font-medium leading-5 tracking-normal">
+      <span className="block min-h-10 w-full min-w-0 break-words text-center text-[13px] font-medium leading-5 tracking-normal">
         {title}
       </span>
     </Link>
