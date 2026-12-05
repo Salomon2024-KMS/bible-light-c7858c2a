@@ -2,6 +2,8 @@ import type { Book } from "@/lib/bible";
 
 export type ProjectionFont = "serif" | "sans" | "display";
 export type ProjectionAlign = "center" | "left";
+export type ProjectionLayout = "full" | "lower-third";
+export type ProjectionBackdrop = "background" | "transparent" | "chroma";
 export type SolidBackdropId = "solid-black" | "solid-navy" | "solid-gold" | "solid-sanctuary";
 
 export interface SolidBackdrop {
@@ -27,6 +29,13 @@ export interface ProjectionSettings {
   align: ProjectionAlign;
   showRef: boolean;
   secondTr: string;
+  layout: ProjectionLayout;
+}
+
+/** Keying surfaces must stay clean: no picture, dimming or blur. Blackout remains explicit black. */
+export function projectionPresentation(settings: ProjectionSettings, blackout: boolean) {
+  const backdrop: ProjectionBackdrop = settings.bgId === "transparent" ? "transparent" : settings.bgId === "chroma-green" ? "chroma" : "background";
+  return { backdrop, overlay: blackout ? 1 : backdrop === "background" ? settings.overlay : 0, lowerThird: settings.layout === "lower-third" };
 }
 
 export interface ProjectionQueueItem {
@@ -50,6 +59,7 @@ export const DEFAULT_PROJECTION_SETTINGS: ProjectionSettings = {
   align: "center",
   showRef: true,
   secondTr: "",
+  layout: "full",
 };
 
 export function loadProjectionSettings(): ProjectionSettings {
@@ -61,6 +71,7 @@ export function loadProjectionSettings(): ProjectionSettings {
     return {
       ...DEFAULT_PROJECTION_SETTINGS,
       ...parsed,
+      layout: parsed.layout === "lower-third" ? "lower-third" : "full",
       overlay: typeof parsed.overlay === "number" ? Math.min(0.9, Math.max(0, parsed.overlay)) : DEFAULT_PROJECTION_SETTINGS.overlay,
       blur: typeof parsed.blur === "number" ? Math.min(16, Math.max(0, parsed.blur)) : DEFAULT_PROJECTION_SETTINGS.blur,
       fontSize: typeof parsed.fontSize === "number" ? Math.min(96, Math.max(22, parsed.fontSize)) : DEFAULT_PROJECTION_SETTINGS.fontSize,

@@ -434,6 +434,8 @@ input[type="search"]::-webkit-search-results-decoration {
 .sacred-flame { transform-origin: 23px 10px; animation: flame 2.4s ease-in-out infinite; }
 
 .projection-stage {
+  --projection-key-green: #00ff00;
+  --projection-alpha: transparent;
   background-color: oklch(0.06 0.015 265);
   color: oklch(0.98 0.008 85);
 }
@@ -463,6 +465,16 @@ input[type="search"]::-webkit-search-results-decoration {
 .projection-blackout {
   background-color: oklch(0.02 0 0);
 }
+.projection-transparent { background: var(--projection-alpha); }
+.projection-chroma { background: var(--projection-key-green); }
+.projection-chroma-swatch { color: var(--projection-key-green); }
+html:has(.projection-output-transparent),
+body:has(.projection-output-transparent),
+html.dark:has(.projection-output-transparent),
+html.dark:has(.projection-output-transparent) body { background: transparent; }
+.projection-canvas .projection-text { overflow-wrap: anywhere; }
+.projection-chroma .projection-text,
+.projection-chroma .projection-ref { text-shadow: none; }
 
 @keyframes halo-breathe { 0%,100% { transform: scale(1); opacity: .8 } 50% { transform: scale(1.12); opacity: 1 } }
 @keyframes ray-pulse { 0%,100% { opacity: .55 } 50% { opacity: 1 } }

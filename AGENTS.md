@@ -78,3 +78,4 @@ use the editor.
 - Windows desktop lives in `electron/` and loads only the published HTTPS origin with sandboxing and no Node integration; managed auth and secret-backed features stay on the hosted server, while external links open in the system browser. Windows installer builds are manual-only.
 
 - Projection uses a shared output-only canvas and a session-scoped same-origin channel; the unnested live route excludes all shell overlays, so operator controls never enter audience output.
+- Projection keying surfaces bypass pictures, blur and dimming; lower-third text auto-fits the bottom output area, and transparency includes the live document background. This preserves clean external capture without claiming native NDI or cross-browser sync.

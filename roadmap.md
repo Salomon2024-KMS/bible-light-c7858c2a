@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Fonds transparent/vert et bandeau bas : synchronisation, préparation/envoi, transparence du document, vert pur, texte long ajusté et sortie sans commandes vérifiés ; 21 tests réussis. Guide diffusion ajouté.
+- [ ] Valider l’incrustation vMix/NDI sur Windows : logiciels et matériel absents ici ; utiliser une capture externe de la sortie, pas une URL collée dans un autre navigateur.
+
 - [x] Projection double écran : régie, sortie sans commandes, préparation puis envoi en direct et synchronisation locale ; deux fenêtres, clics/réglages, écran noir, fond seul et plein écran vérifiés ; 20 tests réussis.
 - [ ] Livraison de la projection double écran : publier le site ; reconstruire les paquets Windows/Android avant distribution et tester sur un PC avec vidéoprojecteur en mode Étendre (matériel non disponible ici).
 

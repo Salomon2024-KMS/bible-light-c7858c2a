@@ -6,6 +6,7 @@ import {
   parseQuickRef,
   saveProjectionSettings,
   stepVerse,
+  projectionPresentation,
 } from "@/lib/projection";
 import type { Book } from "@/lib/bible";
 
@@ -53,5 +54,20 @@ describe("BibleShow projection", () => {
     expect(loaded.fontSize).toBe(96);
     expect(loaded.overlay).toBe(0.9);
     expect(loaded.blur).toBe(0);
+  });
+  it("keeps transparent output free of backgrounds and dimming", () => {
+    expect(projectionPresentation({ ...DEFAULT_PROJECTION_SETTINGS, bgId: "transparent" }, false)).toMatchObject({ backdrop: "transparent", overlay: 0 });
+  });
+  it("keeps chroma output undimmed for keying", () => {
+    expect(projectionPresentation({ ...DEFAULT_PROJECTION_SETTINGS, bgId: "chroma-green", overlay: 0.9 }, false)).toMatchObject({ backdrop: "chroma", overlay: 0 });
+  });
+  it("retains explicit blackout even for transparent output", () => {
+    expect(projectionPresentation({ ...DEFAULT_PROJECTION_SETTINGS, bgId: "transparent" }, true).overlay).toBe(1);
+  });
+  it("persists lower-third layout while keeping full screen as the default", () => {
+    expect(loadProjectionSettings().layout).toBe("full");
+    saveProjectionSettings({ ...DEFAULT_PROJECTION_SETTINGS, layout: "lower-third" });
+    expect(loadProjectionSettings().layout).toBe("lower-third");
+    expect(projectionPresentation(loadProjectionSettings(), false).lowerThird).toBe(true);
   });
 });

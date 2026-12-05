@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { Button } from "@/components/ui/button";
+import { Monitor, RectangleHorizontal, Scan, Square } from "lucide-react";
 import { BG_CATEGORIES, bibleshowBackgrounds, exclusiveBackgrounds, type BgCategory } from "@/lib/backgrounds";
 import { refLabel, type Book, type Translation, type Verse } from "@/lib/bible";
 import { filterBooksForTranslation } from "@/lib/embedded-bibles";
@@ -172,6 +174,16 @@ export function ProjectionDrawer({
 
         {tab === "backgrounds" && (
           <>
+            <div className="grid grid-cols-2 gap-2">
+              {(["transparent", "chroma-green"] as const).map((id) => (
+                <Button key={id} variant="outline" aria-pressed={settings.bgId === id}
+                  onClick={() => onChangeSettings({ bgId: id, bgUrl: "" })}
+                  className={settings.bgId === id ? "border-gold ring-2 ring-gold" : ""}>
+                  {id === "transparent" ? <Scan /> : <Square className="projection-chroma-swatch" />}
+                  {t(id === "transparent" ? "projection.transparent" : "projection.chroma")}
+                </Button>
+              ))}
+            </div>
             <div>
               <p className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-70">{t("projection.solids")}</p>
               <div className="grid grid-cols-2 gap-2">
@@ -230,6 +242,19 @@ export function ProjectionDrawer({
 
         {tab === "style" && (
           <div className="space-y-4">
+            <div className="space-y-1.5">
+              <span className="text-xs opacity-80">{t("projection.layout")}</span>
+              <div className="grid grid-cols-2 gap-2">
+                {(["full", "lower-third"] as const).map((layout) => (
+                  <Button key={layout} variant="outline" aria-pressed={settings.layout === layout}
+                    onClick={() => onChangeSettings({ layout })}
+                    className={`h-auto min-h-10 whitespace-normal ${settings.layout === layout ? "border-gold ring-2 ring-gold" : ""}`}>
+                    {layout === "full" ? <Monitor /> : <RectangleHorizontal />}
+                    {t(layout === "full" ? "projection.fullLayout" : "projection.lowerThird")}
+                  </Button>
+                ))}
+              </div>
+            </div>
             <label className="block space-y-1.5">
               <span className="flex justify-between text-xs opacity-80">
                 <span>{t("projection.fontSize")}</span>

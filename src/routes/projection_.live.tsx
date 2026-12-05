@@ -44,5 +44,5 @@ function ProjectionOutput() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
-  return <div onDoubleClick={fullscreen} className="fixed inset-0 cursor-none [&_*]:cursor-none"><ProjectionCanvas frame={frame} /></div>;
+  return <div onDoubleClick={fullscreen} className={`fixed inset-0 cursor-none [&_*]:cursor-none ${frame.settings.bgId === "transparent" ? "projection-output-transparent" : ""}`}><ProjectionCanvas frame={frame} /></div>;
 }

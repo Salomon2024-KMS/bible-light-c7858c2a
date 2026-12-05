@@ -20,6 +20,18 @@ class LocalChannel {
 }
 afterEach(() => { vi.unstubAllGlobals(); LocalChannel.channels = []; });
 describe("Projection double écran", () => {
+  it("synchronise le bandeau bas et les surfaces d’incrustation", () => {
+    vi.stubGlobal("BroadcastChannel", LocalChannel);
+    const received = vi.fn();
+    const operator = openProjectionChannel("regie-keying", vi.fn());
+    const output = openProjectionChannel("regie-keying", received);
+    for (const bgId of ["transparent", "chroma-green"]) {
+      const keyedFrame: ProjectionFrame = { ...frame, settings: { ...frame.settings, layout: "lower-third", bgId } };
+      operator.send({ type: "frame", frame: keyedFrame });
+      expect(received).toHaveBeenLastCalledWith({ type: "frame", frame: keyedFrame });
+    }
+    operator.close(); output.close();
+  });
   it("transmet le texte, le fond et les réglages à l’écran de la même régie", () => {
     vi.stubGlobal("BroadcastChannel", LocalChannel);
     const received = vi.fn();
