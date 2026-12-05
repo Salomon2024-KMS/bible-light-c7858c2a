@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
+  useRouterState,
   Link,
   createRootRouteWithContext,
   useRouter,
@@ -61,6 +62,7 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const isProjectionOutput = useRouterState({ select: (state) => state.location.pathname === "/projection/live" });
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
@@ -194,6 +196,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
+  const isProjectionOutput = useRouterState({ select: (state) => state.location.pathname === "/projection/live" });
   useEffect(() => {
     const sync = () => {
       void Promise.all([syncPersonalData(), flushPendingReads()]).catch(() => { /* Retained locally until the next retry. */ })
@@ -247,9 +250,10 @@ function RootComponent() {
       <ThemeProvider>
         <I18nProvider>
           <div className="min-h-screen bg-background">
-            <SplashScreen />
+            {!isProjectionOutput && <SplashScreen />}
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
+            {!isProjectionOutput && <>
             <BottomNav />
             <Toaster />
             <ForcePasswordChange />
@@ -259,6 +263,7 @@ function RootComponent() {
             <AiLauncher />
             <FirstLaunchGuide />
             <MeditationPlayer />
+            </>}
           </div>
         </I18nProvider>
       </ThemeProvider>

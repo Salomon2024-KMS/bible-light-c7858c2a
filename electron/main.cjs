@@ -27,10 +27,25 @@ function createWindow() {
     });
   }
   contents.setWindowOpenHandler(({ url }) => {
-    if (destination(url) === 'internal') {
+    if (destination(url) === 'internal' && new URL(url).pathname === '/projection/live') {
+      return { action: 'allow', overrideBrowserWindowOptions: {
+        autoHideMenuBar: true,
+        webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true,
+          webSecurity: true, partition: 'persist:bible-light' }
+      } };
+    } else if (destination(url) === 'internal') {
       contents.loadURL(url).catch(() => {});
     } else external(url);
     return { action: 'deny' };
+  });
+  contents.on('did-create-window', (child) => {
+    child.setMenu(null);
+    for (const event of ['will-navigate', 'will-redirect']) {
+      child.webContents.on(event, (e, url) => {
+        if (destination(url) !== 'internal') { e.preventDefault(); external(url); }
+      });
+    }
+    child.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   });
   contents.session.setPermissionRequestHandler((requesting, permission, callback) => {
     callback(destination(requesting.getURL()) === 'internal' && permission === 'fullscreen');

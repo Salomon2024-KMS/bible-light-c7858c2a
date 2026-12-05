@@ -76,3 +76,5 @@ use the editor.
 - Catalog completion is verified against supplied books and chapters; YouVersion chapter caching is never advertised as a full Bible download.
 - Embedded offline Bibles (`src/lib/embedded-bibles.ts`) serve static JSON from `public/data/bibles/<id>.json` (mirrored to `capacitor-shell/data/bibles/`) with zero network calls; NT-only versions mask Old Testament books in pickers and redirect OT positions to Matthew 1.
 - Windows desktop lives in `electron/` and loads only the published HTTPS origin with sandboxing and no Node integration; managed auth and secret-backed features stay on the hosted server, while external links open in the system browser. Windows installer builds are manual-only.
+
+- Projection uses a shared output-only canvas and a session-scoped same-origin channel; the unnested live route excludes all shell overlays, so operator controls never enter audience output.

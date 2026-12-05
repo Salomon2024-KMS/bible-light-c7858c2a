@@ -15,6 +15,9 @@ import {
   Moon,
   Search,
   Sliders,
+  MonitorPlay,
+  Radio,
+  Send,
 } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import {
@@ -34,11 +37,13 @@ import {
   parseQuickRef,
   saveProjectionQueue,
   saveProjectionSettings,
-  SOLID_BACKDROPS,
   stepVerse,
   type ProjectionQueueItem,
   type ProjectionSettings,
 } from "@/lib/projection";
+import { Button } from "@/components/ui/button";
+import { ProjectionCanvas } from "@/components/projection/ProjectionCanvas";
+import { openProjectionChannel, type ProjectionFrame } from "@/lib/projection-sync";
 import { ProjectionDrawer, type DrawerTab } from "@/components/projection/ProjectionDrawer";
 
 const searchSchema = z.object({
@@ -240,10 +245,58 @@ function ProjectionPage() {
   const refText = refLabel(books, book, chapter, verse, locale);
   const trName = translations.find((item) => item.id === tr)?.name ?? tr.toUpperCase();
   const secondTrName = translations.find((item) => item.id === settings.secondTr)?.name ?? settings.secondTr.toUpperCase();
-  const solidBackdrop = SOLID_BACKDROPS.find((s) => s.id === settings.bgId);
-  const fontClass =
-    settings.font === "display" ? "font-display" : settings.font === "sans" ? "font-sans" : "scripture";
-  const showControls = hudVisible || drawerOpen;
+  const [solo, setSolo] = useState(false);
+  const [session, setSession] = useState("");
+  const [connected, setConnected] = useState(false);
+  const [popupBlocked, setPopupBlocked] = useState(false);
+  const channelRef = useRef<ReturnType<typeof openProjectionChannel> | null>(null);
+  const liveRef = useRef<ProjectionFrame | null>(null);
+  const outputRef = useRef<Window | null>(null);
+  const lastSeen = useRef(0);
+  const frame: ProjectionFrame = {
+    text: activeVerse ? stripTags(activeVerse.text) : "",
+    secondText: activeSecondVerse ? stripTags(activeSecondVerse.text) : "",
+    reference: refText, translation: trName, secondTranslation: secondTrName,
+    settings, blackout, clearText,
+  };
+  useEffect(() => { setSession(crypto.randomUUID()); }, []);
+  useEffect(() => {
+    if (!session) return;
+    const channel = openProjectionChannel(session, (message) => {
+      if (message.type === "ready" || message.type === "ping") {
+        lastSeen.current = Date.now();
+        setConnected(true);
+        if (liveRef.current) channel.send({ type: "frame", frame: liveRef.current });
+      }
+    });
+    channelRef.current = channel;
+    const timer = window.setInterval(() => setConnected(Date.now() - lastSeen.current < 6000), 2000);
+    return () => { channel.close(); channelRef.current = null; window.clearInterval(timer); };
+  }, [session]);
+  useEffect(() => {
+    if (!activeVerse || liveRef.current) return;
+    liveRef.current = frame;
+    channelRef.current?.send({ type: "frame", frame });
+  }, [activeVerse, session]);
+  useEffect(() => {
+    if (!liveRef.current) return;
+    liveRef.current = { ...liveRef.current, blackout, clearText };
+    channelRef.current?.send({ type: "frame", frame: liveRef.current });
+  }, [blackout, clearText]);
+  const sendLive = () => {
+    if (!activeVerse) return;
+    liveRef.current = frame;
+    channelRef.current?.send({ type: "frame", frame });
+  };
+  const openOutput = () => {
+    if (!session) return;
+    if (outputRef.current && !outputRef.current.closed) { outputRef.current.focus(); return; }
+    const url = new URL("/projection/live", window.location.origin);
+    url.searchParams.set("session", session);
+    outputRef.current = window.open(url.href, `projection-${session}`, "popup,width=1280,height=720");
+    setPopupBlocked(!outputRef.current);
+  };
+  const showControls = !solo || hudVisible || drawerOpen;
 
   return (
     <div
@@ -251,29 +304,18 @@ function ProjectionPage() {
       onClick={() => wakeHud()}
       className="projection-stage fixed inset-0 z-50 flex flex-col overflow-hidden select-none"
     >
-      {/* Backdrop layer */}
-      {solidBackdrop ? (
-        <div aria-hidden className="absolute inset-0" style={{ background: solidBackdrop.css }} />
-      ) : (
-        <img
-          src={settings.bgUrl || DEFAULT_PROJECTION_SETTINGS.bgUrl}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 h-full w-full object-cover transition-all duration-500"
-          style={{
-            filter: settings.blur > 0 ? `blur(${settings.blur}px)` : undefined,
-            transform: settings.blur > 0 ? "scale(1.06)" : undefined,
-          }}
-        />
-      )}
-
-      {/* Adjustable dark scrim */}
-      <div
-        aria-hidden
-        className="projection-blackout absolute inset-0 transition-opacity duration-300"
-        style={{ opacity: blackout ? 1 : settings.overlay }}
-      />
-
+      {solo && <div className="absolute inset-0"><ProjectionCanvas frame={frame} /></div>}
+      <div className={`projection-hud relative z-30 flex flex-wrap items-center gap-2 border-b px-3 py-2 ${showControls ? "" : "pointer-events-none opacity-0"}`}>
+        <h1 className="mr-auto text-sm font-semibold">{t("projection.title")}</h1>
+        <Button variant="ghost" size="sm" onClick={() => setSolo((value) => !value)} title={t("projection.mode")}>
+          <Radio />{t(solo ? "projection.solo" : "projection.regie")}
+        </Button>
+        {!solo && <>
+          <Button variant="secondary" size="sm" onClick={openOutput} disabled={!session}><MonitorPlay />{t("projection.openOutput")}</Button>
+          <Button size="sm" onClick={sendLive} disabled={!activeVerse}><Send />{t("projection.sendLive")}</Button>
+          <span role="status" className="text-xs">{t(popupBlocked ? "projection.popupBlocked" : connected ? "projection.connected" : "projection.disconnected")}</span>
+        </>}
+      </div>
       {/* Top HUD */}
       <header
         onClick={(e) => e.stopPropagation()}
@@ -286,14 +328,14 @@ function ProjectionPage() {
             <ArrowLeft className="h-4 w-4" />
             <span className="hidden sm:inline">{t("projection.quit")}</span>
           </Link>
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => openTab("passage")}
             className="projection-btn inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold"
           >
             <BookOpen className="h-3.5 w-3.5 text-gold" />
             <span>{refText}</span>
-          </button>
+          </Button>
         </div>
 
         <form onSubmit={handleQuickJump} className="relative flex-1 max-w-xs">
@@ -310,90 +352,50 @@ function ProjectionPage() {
         </form>
 
         <div className="flex items-center gap-1.5">
-          <button type="button" onClick={() => openTab("backgrounds")} title={t("projection.tab.backgrounds")} className="projection-btn grid h-9 w-9 place-items-center rounded-full">
+          <Button variant="ghost" type="button" onClick={() => openTab("backgrounds")} title={t("projection.tab.backgrounds")} className="projection-btn grid h-9 w-9 place-items-center rounded-full">
             <ImageIcon className="h-4 w-4" />
-          </button>
-          <button type="button" onClick={() => openTab("style")} title={t("projection.tab.style")} className="projection-btn grid h-9 w-9 place-items-center rounded-full">
+          </Button>
+          <Button variant="ghost" type="button" onClick={() => openTab("style")} title={t("projection.tab.style")} className="projection-btn grid h-9 w-9 place-items-center rounded-full">
             <Sliders className="h-4 w-4" />
-          </button>
-          <button type="button" onClick={() => openTab("queue")} title={t("projection.tab.queue")} className="projection-btn grid h-9 w-9 place-items-center rounded-full">
+          </Button>
+          <Button variant="ghost" type="button" onClick={() => openTab("queue")} title={t("projection.tab.queue")} className="projection-btn grid h-9 w-9 place-items-center rounded-full">
             <ListMusic className="h-4 w-4" />
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="button"
             onClick={() => setClearText((v) => !v)}
             title={t("projection.clearText")}
             className={`grid h-9 w-9 place-items-center rounded-full border transition ${clearText ? "bg-gold text-gold-foreground border-gold" : "projection-btn"}`}
           >
             <EyeOff className="h-4 w-4" />
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="button"
             onClick={() => setBlackout((v) => !v)}
             title={t("projection.blackout")}
             className={`grid h-9 w-9 place-items-center rounded-full border transition ${blackout ? "bg-gold text-gold-foreground border-gold" : "projection-btn"}`}
           >
             <Moon className="h-4 w-4" />
-          </button>
-          <button
+          </Button>
+          <Button variant="ghost"
             type="button"
             onClick={toggleFullscreen}
             title={isFs ? t("projection.exitFullscreen") : t("projection.fullscreen")}
             className="projection-btn grid h-9 w-9 place-items-center rounded-full"
           >
             {isFs ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
-          </button>
+          </Button>
         </div>
       </header>
 
-      {/* Center projection canvas */}
-      <main className="relative z-10 flex flex-1 items-center justify-center px-6 py-8 sm:px-14 md:px-20">
-        {!blackout && !clearText && (
-          <div
-            className={`w-full max-w-6xl transition-all duration-300 ${
-              settings.align === "center" ? "text-center" : "text-left"
-            }`}
-          >
-            {activeSecondVerse ? (
-              <div className="grid gap-8 md:grid-cols-2">
-                <div className="space-y-3">
-                  <p className="projection-ref text-xs font-semibold uppercase tracking-[0.22em] opacity-90">{trName}</p>
-                  <p
-                    className={`projection-text leading-snug ${fontClass}`}
-                    style={{ fontSize: `clamp(1.25rem, ${Math.max(20, Math.round(settings.fontSize * 0.72))}px, 4.2vw)` }}
-                  >
-                    {activeVerse ? stripTags(activeVerse.text) : "…"}
-                  </p>
-                </div>
-                <div className="space-y-3">
-                  <p className="projection-ref text-xs font-semibold uppercase tracking-[0.22em] opacity-90">{secondTrName}</p>
-                  <p
-                    className={`projection-text leading-snug ${fontClass}`}
-                    style={{ fontSize: `clamp(1.25rem, ${Math.max(20, Math.round(settings.fontSize * 0.72))}px, 4.2vw)` }}
-                  >
-                    {stripTags(activeSecondVerse.text)}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              <p
-                className={`projection-text leading-snug ${fontClass}`}
-                style={{ fontSize: `clamp(1.4rem, ${settings.fontSize}px, 6.2vw)` }}
-              >
-                {activeVerse ? stripTags(activeVerse.text) : "…"}
-              </p>
-            )}
-
-            {settings.showRef && (
-              <p className="projection-ref mt-6 font-display text-xl tracking-wide sm:text-2xl md:text-3xl">
-                {refText}
-                {!activeSecondVerse && <span className="ml-2 text-sm uppercase tracking-[0.2em] opacity-80">· {trName}</span>}
-              </p>
-            )}
+      <div className="relative z-10 flex min-h-0 flex-1 items-center justify-center overflow-auto p-3">
+        {!solo && <div className="w-full max-w-6xl">
+          <p className="mb-2 text-xs text-muted-foreground">{t("projection.preview")}</p>
+          <div className="aspect-video w-full overflow-hidden rounded-md border border-border">
+            <ProjectionCanvas frame={frame} />
           </div>
-        )}
-      </main>
-
+        </div>}
+      </div>
       {/* Bottom navigation HUD */}
       <footer
         onClick={(e) => e.stopPropagation()}
@@ -401,7 +403,7 @@ function ProjectionPage() {
           showControls ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => navigateStep(-1)}
           aria-label={t("projection.prev")}
@@ -409,11 +411,11 @@ function ProjectionPage() {
         >
           <ChevronLeft className="h-5 w-5" />
           <span className="hidden sm:inline">{t("projection.prev")}</span>
-        </button>
+        </Button>
         <span className="projection-hud rounded-full border px-4 py-2 text-xs font-semibold">
           {refText} ({verse}/{Math.max(1, verses.length)})
         </span>
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => navigateStep(1)}
           aria-label={t("projection.next")}
@@ -421,7 +423,7 @@ function ProjectionPage() {
         >
           <span className="hidden sm:inline">{t("projection.next")}</span>
           <ChevronRight className="h-5 w-5" />
-        </button>
+        </Button>
       </footer>
 
       <ProjectionDrawer

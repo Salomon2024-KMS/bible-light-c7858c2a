@@ -57,6 +57,7 @@ import { Route as IaThreadIdRouteImport } from './routes/ia_.$threadId'
 import { Route as LieuxSlugRouteImport } from './routes/lieux_.$slug'
 import { Route as ManuelBookIdRouteImport } from './routes/manuel_.$bookId'
 import { Route as PersonnagesSlugRouteImport } from './routes/personnages_.$slug'
+import { Route as ProjectionLiveRouteImport } from './routes/projection_.live'
 import { Route as StrongIdRouteImport } from './routes/strong.$id'
 import { Route as EtudePlansIdRouteImport } from './routes/etude_.plans.$id'
 import { Route as ManuelBookIdChapterRouteImport } from './routes/manuel_.$bookId_.$chapter'
@@ -305,6 +306,11 @@ const PersonnagesSlugRoute = PersonnagesSlugRouteImport.update({
   path: '/personnages/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectionLiveRoute = ProjectionLiveRouteImport.update({
+  id: '/projection_/live',
+  path: '/projection/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StrongIdRoute = StrongIdRouteImport.update({
   id: '/strong/$id',
   path: '/strong/$id',
@@ -390,6 +396,7 @@ export interface FileRoutesByFullPath {
   '/lieux/$slug': typeof LieuxSlugRoute
   '/manuel/$bookId': typeof ManuelBookIdRoute
   '/personnages/$slug': typeof PersonnagesSlugRoute
+  '/projection/live': typeof ProjectionLiveRoute
   '/strong/$id': typeof StrongIdRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
@@ -447,6 +454,7 @@ export interface FileRoutesByTo {
   '/lieux/$slug': typeof LieuxSlugRoute
   '/manuel/$bookId': typeof ManuelBookIdRoute
   '/personnages/$slug': typeof PersonnagesSlugRoute
+  '/projection/live': typeof ProjectionLiveRoute
   '/strong/$id': typeof StrongIdRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
@@ -505,6 +513,7 @@ export interface FileRoutesById {
   '/lieux_/$slug': typeof LieuxSlugRoute
   '/manuel_/$bookId': typeof ManuelBookIdRoute
   '/personnages_/$slug': typeof PersonnagesSlugRoute
+  '/projection_/live': typeof ProjectionLiveRoute
   '/strong/$id': typeof StrongIdRoute
   '/etude_/plans/$id': typeof EtudePlansIdRoute
   '/manuel_/$bookId_/$chapter': typeof ManuelBookIdChapterRoute
@@ -564,6 +573,7 @@ export interface FileRouteTypes {
     | '/lieux/$slug'
     | '/manuel/$bookId'
     | '/personnages/$slug'
+    | '/projection/live'
     | '/strong/$id'
     | '/etude/plans/$id'
     | '/manuel/$bookId/$chapter'
@@ -621,6 +631,7 @@ export interface FileRouteTypes {
     | '/lieux/$slug'
     | '/manuel/$bookId'
     | '/personnages/$slug'
+    | '/projection/live'
     | '/strong/$id'
     | '/etude/plans/$id'
     | '/manuel/$bookId/$chapter'
@@ -678,6 +689,7 @@ export interface FileRouteTypes {
     | '/lieux_/$slug'
     | '/manuel_/$bookId'
     | '/personnages_/$slug'
+    | '/projection_/live'
     | '/strong/$id'
     | '/etude_/plans/$id'
     | '/manuel_/$bookId_/$chapter'
@@ -736,6 +748,7 @@ export interface RootRouteChildren {
   LieuxSlugRoute: typeof LieuxSlugRoute
   ManuelBookIdRoute: typeof ManuelBookIdRoute
   PersonnagesSlugRoute: typeof PersonnagesSlugRoute
+  ProjectionLiveRoute: typeof ProjectionLiveRoute
   StrongIdRoute: typeof StrongIdRoute
   EtudePlansIdRoute: typeof EtudePlansIdRoute
   ManuelBookIdChapterRoute: typeof ManuelBookIdChapterRoute
@@ -1083,6 +1096,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonnagesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projection_/live': {
+      id: '/projection_/live'
+      path: '/projection/live'
+      fullPath: '/projection/live'
+      preLoaderRoute: typeof ProjectionLiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/strong/$id': {
       id: '/strong/$id'
       path: '/strong/$id'
@@ -1184,6 +1204,7 @@ const rootRouteChildren: RootRouteChildren = {
   LieuxSlugRoute: LieuxSlugRoute,
   ManuelBookIdRoute: ManuelBookIdRoute,
   PersonnagesSlugRoute: PersonnagesSlugRoute,
+  ProjectionLiveRoute: ProjectionLiveRoute,
   StrongIdRoute: StrongIdRoute,
   EtudePlansIdRoute: EtudePlansIdRoute,
   ManuelBookIdChapterRoute: ManuelBookIdChapterRoute,

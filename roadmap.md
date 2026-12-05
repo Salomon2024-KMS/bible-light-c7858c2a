@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Projection double écran : régie, sortie sans commandes, préparation puis envoi en direct et synchronisation locale ; deux fenêtres, clics/réglages, écran noir, fond seul et plein écran vérifiés ; 20 tests réussis.
+- [ ] Livraison de la projection double écran : publier le site ; reconstruire les paquets Windows/Android avant distribution et tester sur un PC avec vidéoprojecteur en mode Étendre (matériel non disponible ici).
+
 - [x] Intervertir les raccourcis Prières et Projection sur l’Accueil ; nom visible « Projection Bible Light » dans les traductions et les titres de page, sans modifier les sources des ressources.
 
 - [x] Préparer Android 1.5.0 (code 27) : six nouvelles Bibles et catalogue copiés dans les assets Android ; procédure de livraison corrigée pour conserver les plugins et la clé existante.
