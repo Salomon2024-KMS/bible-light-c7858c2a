@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ArrowRight, Moon, Search, Sun } from "lucide-react";
+import { ArrowRight, MonitorPlay, Moon, Search, Sun } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import logo from "@/assets/bible-light-logo.png.asset.json";
@@ -175,6 +175,13 @@ function Index() {
             <Feature to="/trouver-bible" icon={RI.bible} title="Trouver une Bible" hint="Rechercher et télécharger hors ligne" tone="dawn" />
             <Feature to="/generaux" icon={RI.people} title={t("home.generals")} hint={t("home.generals.hint")} tone="night" />
           </div>
+          <Feature
+            to="/projection"
+            icon={({ size = 40 }) => <MonitorPlay style={{ width: size * 0.78, height: size * 0.78 }} className="text-gold" strokeWidth={1.7} />}
+            title={t("home.projection")}
+            hint={t("home.projection.hint")}
+            tone="night"
+          />
         </div>
       </div>
     </div>
@@ -189,7 +196,7 @@ function Feature({
   tone,
   compact,
 }: {
-  to: "/etude/plan" | "/communaute" | "/commentaires" | "/dictionnaire" | "/journal" | "/trouver-bible" | "/generaux";
+  to: "/etude/plan" | "/communaute" | "/commentaires" | "/dictionnaire" | "/journal" | "/trouver-bible" | "/generaux" | "/projection";
   icon: (p: { size?: number }) => React.ReactElement;
   title: string;
   hint: string;

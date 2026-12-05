@@ -39,6 +39,7 @@ import { Route as PassageRouteImport } from './routes/passage'
 import { Route as PersonnagesRouteImport } from './routes/personnages'
 import { Route as PrieresRouteImport } from './routes/prieres'
 import { Route as ProfilRouteImport } from './routes/profil'
+import { Route as ProjectionRouteImport } from './routes/projection'
 import { Route as QuizRouteImport } from './routes/quiz'
 import { Route as RechercheRouteImport } from './routes/recherche'
 import { Route as SignificationsRouteImport } from './routes/significations'
@@ -214,6 +215,11 @@ const ProfilRoute = ProfilRouteImport.update({
   path: '/profil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectionRoute = ProjectionRouteImport.update({
+  id: '/projection',
+  path: '/projection',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const QuizRoute = QuizRouteImport.update({
   id: '/quiz',
   path: '/quiz',
@@ -366,6 +372,7 @@ export interface FileRoutesByFullPath {
   '/personnages': typeof PersonnagesRoute
   '/prieres': typeof PrieresRoute
   '/profil': typeof ProfilRoute
+  '/projection': typeof ProjectionRoute
   '/quiz': typeof QuizRoute
   '/recherche': typeof RechercheRoute
   '/significations': typeof SignificationsRoute
@@ -422,6 +429,7 @@ export interface FileRoutesByTo {
   '/personnages': typeof PersonnagesRoute
   '/prieres': typeof PrieresRoute
   '/profil': typeof ProfilRoute
+  '/projection': typeof ProjectionRoute
   '/quiz': typeof QuizRoute
   '/recherche': typeof RechercheRoute
   '/significations': typeof SignificationsRoute
@@ -479,6 +487,7 @@ export interface FileRoutesById {
   '/personnages': typeof PersonnagesRoute
   '/prieres': typeof PrieresRoute
   '/profil': typeof ProfilRoute
+  '/projection': typeof ProjectionRoute
   '/quiz': typeof QuizRoute
   '/recherche': typeof RechercheRoute
   '/significations': typeof SignificationsRoute
@@ -537,6 +546,7 @@ export interface FileRouteTypes {
     | '/personnages'
     | '/prieres'
     | '/profil'
+    | '/projection'
     | '/quiz'
     | '/recherche'
     | '/significations'
@@ -593,6 +603,7 @@ export interface FileRouteTypes {
     | '/personnages'
     | '/prieres'
     | '/profil'
+    | '/projection'
     | '/quiz'
     | '/recherche'
     | '/significations'
@@ -649,6 +660,7 @@ export interface FileRouteTypes {
     | '/personnages'
     | '/prieres'
     | '/profil'
+    | '/projection'
     | '/quiz'
     | '/recherche'
     | '/significations'
@@ -706,6 +718,7 @@ export interface RootRouteChildren {
   PersonnagesRoute: typeof PersonnagesRoute
   PrieresRoute: typeof PrieresRoute
   ProfilRoute: typeof ProfilRoute
+  ProjectionRoute: typeof ProjectionRoute
   QuizRoute: typeof QuizRoute
   RechercheRoute: typeof RechercheRoute
   SignificationsRoute: typeof SignificationsRoute
@@ -944,6 +957,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projection': {
+      id: '/projection'
+      path: '/projection'
+      fullPath: '/projection'
+      preLoaderRoute: typeof ProjectionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/quiz': {
       id: '/quiz'
       path: '/quiz'
@@ -1146,6 +1166,7 @@ const rootRouteChildren: RootRouteChildren = {
   PersonnagesRoute: PersonnagesRoute,
   PrieresRoute: PrieresRoute,
   ProfilRoute: ProfilRoute,
+  ProjectionRoute: ProjectionRoute,
   QuizRoute: QuizRoute,
   RechercheRoute: RechercheRoute,
   SignificationsRoute: SignificationsRoute,
