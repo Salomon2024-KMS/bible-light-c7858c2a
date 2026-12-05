@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { Translation, Verse } from "@/lib/bible";
+import { isEmbeddedTranslation } from "@/lib/embedded-bibles";
 
 /**
  * Offline storage for downloaded Bible books (IndexedDB, key `${tr}.${book}.${chapter}`).
@@ -152,7 +153,7 @@ export function cacheJson<T>(key: string, data?: T): T | null {
 const autoBusy = new Set<string>();
 /** Silently keep the book being read available offline (licence permitting). No prompt. */
 export async function autoCacheBook(t: Translation | undefined, book: number) {
-  if (!t || t.online || !canDownload(t) || typeof indexedDB === "undefined" || !navigator.onLine) return;
+  if (!t || t.online || isEmbeddedTranslation(t.id) || !canDownload(t) || typeof indexedDB === "undefined" || !navigator.onLine) return;
   const k = `${t.id}.${book}`;
   if (autoBusy.has(k) || listOffline().some((e) => e.tr === t.id && e.book === book)) return;
   autoBusy.add(k);

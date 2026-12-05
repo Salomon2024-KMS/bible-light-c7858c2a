@@ -25,6 +25,7 @@ import {
   stripTags,
   translationsQuery,
 } from "@/lib/bible";
+import { normalizeBookForTranslation } from "@/lib/embedded-bibles";
 import { usePreferredTranslation } from "@/lib/preferred-translation";
 import {
   DEFAULT_PROJECTION_SETTINGS,
@@ -78,6 +79,17 @@ function ProjectionPage() {
   const [book, setBook] = useState(search.b ?? 43);
   const [chapter, setChapter] = useState(search.c ?? 3);
   const [verse, setVerse] = useState(search.v ?? 16);
+
+  const handleChangeTr = useCallback((nextTr: string) => {
+    setTr(nextTr);
+    const norm = normalizeBookForTranslation(nextTr, book, chapter);
+    if (norm.book !== book) {
+      setBook(norm.book);
+      setChapter(norm.chapter);
+      setVerse(1);
+      setPendingLastVerse(false);
+    }
+  }, [book, chapter]);
   const [pendingLastVerse, setPendingLastVerse] = useState(false);
 
   const [settings, setSettings] = useState<ProjectionSettings>(DEFAULT_PROJECTION_SETTINGS);
@@ -424,7 +436,7 @@ function ProjectionPage() {
         book={book}
         chapter={chapter}
         verse={verse}
-        onChangeTr={setTr}
+        onChangeTr={handleChangeTr}
         onSelectRef={(b, c, v) => { setBook(b); setChapter(c); setVerse(v); setPendingLastVerse(false); }}
         settings={settings}
         onChangeSettings={updateSettings}

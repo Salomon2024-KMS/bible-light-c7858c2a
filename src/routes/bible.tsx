@@ -26,6 +26,7 @@ import {
   DEFAULT_TR,
   LAST_READ_KEY,
   booksQuery,
+  chapterHeadingsQuery,
   chapterQuery,
   parseReference,
   stripTags,
@@ -33,6 +34,12 @@ import {
   type Position,
   type Verse,
 } from "@/lib/bible";
+import {
+  FIRST_NT_BOOK,
+  isEmbeddedTranslation,
+  isNtOnlyTranslation,
+  normalizeBookForTranslation,
+} from "@/lib/embedded-bibles";
 import { autoCacheBook, onOnlineCacheChange, registerOfflineShell } from "@/lib/offline";
 import { downloadOnlineBibleInBackground } from "@/lib/online-bibles";
 import { KjvTokens } from "@/components/bible/KjvTokens";
@@ -101,9 +108,19 @@ function BiblePage() {
   const tr = search.t ?? prefTr;
   const b = search.b ?? 43;
   const c = search.c ?? 1;
+  const ntOnly = isNtOnlyTranslation(tr);
+  useEffect(() => {
+    if (!search.b || !ntOnly || b >= FIRST_NT_BOOK) return;
+    const norm = normalizeBookForTranslation(tr, b, c);
+    navigate({ search: { t: tr, b: norm.book, c: norm.chapter }, replace: true });
+  }, [search.b, ntOnly, tr, b, c, navigate]);
   const book = books?.find((x) => x.num === b);
   const translation = translations?.find((x) => x.id === tr);
   const { data: verses, isLoading, error } = useQuery({ ...chapterQuery(tr, b, c), enabled: !!search.b });
+  const { data: headings } = useQuery({
+    ...chapterHeadingsQuery(tr, b, c),
+    enabled: !!search.b && isEmbeddedTranslation(tr),
+  });
   const study = useChapterStudy(user?.id, b, c);
   const headerRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -311,8 +328,9 @@ function BiblePage() {
     setSelected(v);
   };
   const prev = () => {
+    const minBook = ntOnly ? FIRST_NT_BOOK : 1;
     if (c > 1) goChapter(b, c - 1);
-    else if (b > 1) goChapter(b - 1, books?.find((x) => x.num === b - 1)?.chapters ?? 1);
+    else if (b > minBook) goChapter(b - 1, books?.find((x) => x.num === b - 1)?.chapters ?? 1);
   };
   const next = () => {
     if (book && c < book.chapters) goChapter(b, c + 1);
@@ -401,8 +419,9 @@ function BiblePage() {
   const isKjv = !!translation?.has_strongs;
   const bookName = book ? bookLabel(book, locale) : "";
   const grouped = useMemo(() => ({ OT: books?.filter((x) => x.testament === "OT") ?? [], NT: books?.filter((x) => x.testament === "NT") ?? [] }), [books]);
+  const visibleTestaments: readonly ("OT" | "NT")[] = ntOnly ? ["NT"] : ["OT", "NT"];
 
-  const atStart = b === 1 && c === 1;
+  const atStart = b <= (ntOnly ? FIRST_NT_BOOK : 1) && c === 1;
   const atEnd = b === 66 && !!book && c >= book.chapters;
   const iconBtn = "grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
 
@@ -581,27 +600,34 @@ function BiblePage() {
           const hl = study.data?.highlights.get(v.verse);
           const note = study.data?.notes.get(v.verse);
           const bm = study.data?.bookmarks.has(v.verse);
+          const heading = headings?.[v.verse];
           return (
-            <div
-              key={v.verse}
-              data-v={v.verse}
-              role="button"
-              tabIndex={0}
-              onClick={() => selectVerse(v)}
-              onKeyDown={(e) => e.key === "Enter" && selectVerse(v)}
-              className={`flex cursor-pointer gap-3 whitespace-pre-wrap border-b border-l-2 border-b-border/60 px-2 py-3 transition-colors duration-700 last:border-b-0 hover:bg-accent/40 ${flashVerse === v.verse ? "border-l-gold bg-accent/60" : "border-l-transparent"}`}
-              style={hl ? { background: `var(--hl-${hl})` } : undefined}
-            >
-              <div className="min-w-0 flex-1">
-                {isKjv ? <KjvTokens raw={v.text} onWord={(id) => selectVerse(v, id)} /> : v.text}
-              </div>
-              {settings.numbers ? (
-                <span className="shrink-0 select-none pt-0.5 font-sans text-[0.62em] font-semibold leading-none text-muted-foreground">
-                  {v.verse}
-                  {bm ? <span className="block text-gold">★</span> : null}
-                  {note ? <span className="block text-gold">✎</span> : null}
-                </span>
+            <div key={v.verse}>
+              {heading ? (
+                <h3 className="mt-5 mb-1 px-2 font-display text-[0.95em] font-semibold tracking-tight text-gold">
+                  {heading}
+                </h3>
               ) : null}
+              <div
+                data-v={v.verse}
+                role="button"
+                tabIndex={0}
+                onClick={() => selectVerse(v)}
+                onKeyDown={(e) => e.key === "Enter" && selectVerse(v)}
+                className={`flex cursor-pointer gap-3 whitespace-pre-wrap border-b border-l-2 border-b-border/60 px-2 py-3 transition-colors duration-700 last:border-b-0 hover:bg-accent/40 ${flashVerse === v.verse ? "border-l-gold bg-accent/60" : "border-l-transparent"}`}
+                style={hl ? { background: `var(--hl-${hl})` } : undefined}
+              >
+                <div className="min-w-0 flex-1">
+                  {isKjv ? <KjvTokens raw={v.text} onWord={(id) => selectVerse(v, id)} /> : v.text}
+                </div>
+                {settings.numbers ? (
+                  <span className="shrink-0 select-none pt-0.5 font-sans text-[0.62em] font-semibold leading-none text-muted-foreground">
+                    {v.verse}
+                    {bm ? <span className="block text-gold">★</span> : null}
+                    {note ? <span className="block text-gold">✎</span> : null}
+                  </span>
+                ) : null}
+              </div>
             </div>
           );
         })}
@@ -692,7 +718,7 @@ function BiblePage() {
           ) : (
             <div className="mx-auto max-w-lg space-y-5 p-4">
               <input value={bookQuery} onChange={(e) => setBookQuery(e.target.value)} placeholder={`${t("reader.books")}…`} aria-label={t("reader.books")} className="w-full rounded-full border border-border bg-card px-4 py-2 text-sm outline-none focus:border-gold" />
-              {(["OT", "NT"] as const).map((g) => {
+              {visibleTestaments.map((g) => {
                 const q = bookQuery.trim().toLowerCase();
                 const list = grouped[g].filter((x) => !q || x.name_fr.toLowerCase().includes(q) || x.name_en.toLowerCase().includes(q));
                 if (!list.length) return null;

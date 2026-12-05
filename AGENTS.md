@@ -73,3 +73,4 @@ use the editor.
 
 - Activity sync uses an owner-scoped durable outbox and authenticated atomic receipt RPC; stable event IDs and original UTC dates prevent duplicate or cross-account attribution.
 - Catalog completion is verified against supplied books and chapters; YouVersion chapter caching is never advertised as a full Bible download.
+- Embedded offline Bibles (`src/lib/embedded-bibles.ts`) serve static JSON from `public/data/bibles/<id>.json` (mirrored to `capacitor-shell/data/bibles/`) with zero network calls; NT-only versions mask Old Testament books in pickers and redirect OT positions to Matthew 1.

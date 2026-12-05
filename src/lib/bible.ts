@@ -18,6 +18,12 @@ import {
   getInstalledCatalogBible,
   listInstalledCatalogBibles,
 } from "@/lib/bible-catalog";
+import {
+  EMBEDDED_TRANSLATIONS,
+  isEmbeddedTranslation,
+  loadEmbeddedChapter,
+  loadEmbeddedHeadings,
+} from "@/lib/embedded-bibles";
 
 /**
  * Bible data access. All texts live in Lovable Cloud tables and come ONLY from
@@ -41,7 +47,7 @@ export const DEFAULT_TR = "ls1910";
 
 function mergeTranslations(base: Translation[]): Translation[] {
   const installed = listInstalledCatalogBibles();
-  const combined = [...base, ...YOUVERSION_TRANSLATIONS, ...installed, ...ONLINE_TRANSLATIONS];
+  const combined = [...base, ...EMBEDDED_TRANSLATIONS, ...YOUVERSION_TRANSLATIONS, ...installed, ...ONLINE_TRANSLATIONS];
   const seen = new Set<string>();
   return combined.filter((t) => {
     if (seen.has(t.id)) return false;
@@ -103,6 +109,9 @@ export const chapterQuery = (tr: string, book: number, chapter: number) =>
     staleTime: Infinity,
     networkMode: "always",
     queryFn: async () => {
+      if (isEmbeddedTranslation(tr)) {
+        return loadEmbeddedChapter(tr, book, chapter);
+      }
       const installed = getInstalledCatalogBible(tr);
       if (installed?.source === "youversion" && installed.youversionId) {
         return loadYouVersionChapter(tr, book, chapter, installed.youversionId);
@@ -149,6 +158,10 @@ export const verseQuery = (tr: string, book: number, chapter: number, verse: num
     staleTime: Infinity,
     networkMode: "always",
     queryFn: async () => {
+      if (isEmbeddedTranslation(tr)) {
+        const list = await loadEmbeddedChapter(tr, book, chapter);
+        return list.find((v) => v.verse === verse) ?? null;
+      }
       const installed = getInstalledCatalogBible(tr);
       if (installed?.source === "youversion" && installed.youversionId) {
         const list = await loadYouVersionChapter(tr, book, chapter, installed.youversionId);
@@ -171,6 +184,17 @@ export const verseQuery = (tr: string, book: number, chapter: number, verse: num
         .maybeSingle();
       if (error) throw error;
       return data as Verse | null;
+    },
+  });
+
+export const chapterHeadingsQuery = (tr: string, book: number, chapter: number) =>
+  queryOptions({
+    queryKey: ["chapter-headings", tr, book, chapter],
+    staleTime: Infinity,
+    networkMode: "always",
+    queryFn: async () => {
+      if (!isEmbeddedTranslation(tr)) return {} as Record<number, string>;
+      return loadEmbeddedHeadings(tr, book, chapter);
     },
   });
 
@@ -230,6 +254,24 @@ export const strongOccurrencesQuery = (id: string, limit: number) =>
 /** Fetch a set of verses of one translation (for concordance lists). */
 export async function fetchVerses(tr: string, refs: { book: number; chapter: number; verse: number }[]) {
   if (!refs.length) return new Map<string, string>();
+  if (isEmbeddedTranslation(tr)) {
+    const byChapter = new Map<string, { book: number; chapter: number }>();
+    for (const r of refs) byChapter.set(`${r.book}.${r.chapter}`, { book: r.book, chapter: r.chapter });
+    const map = new Map<string, string>();
+    await Promise.all(
+      Array.from(byChapter.values()).map(async ({ book, chapter }) => {
+        const list = await loadEmbeddedChapter(tr, book, chapter);
+        for (const v of list) map.set(`${v.book}.${v.chapter}.${v.verse}`, v.text);
+      }),
+    );
+    const out = new Map<string, string>();
+    for (const r of refs) {
+      const k = `${r.book}.${r.chapter}.${r.verse}`;
+      const val = map.get(k);
+      if (val !== undefined) out.set(k, val);
+    }
+    return out;
+  }
   const or = refs.map((r) => `and(book.eq.${r.book},chapter.eq.${r.chapter},verse.eq.${r.verse})`).join(",");
   const { data, error } = await supabase.from("verses").select("book,chapter,verse,text").eq("translation_id", tr).or(or);
   if (error) throw error;

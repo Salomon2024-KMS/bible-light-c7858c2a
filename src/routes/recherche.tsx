@@ -14,6 +14,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_TR, booksQuery, parseReference, refLabel, stripTags, translationsQuery, type Strong } from "@/lib/bible";
 import { isYouVersionTranslation } from "@/lib/youversion";
+import { isEmbeddedTranslation, searchEmbeddedBible } from "@/lib/embedded-bibles";
 
 const schema = z.object({ q: z.string().optional(), t: z.string().optional() });
 
@@ -88,6 +89,9 @@ function SearchPage() {
     queryKey: ["search-verses", q, tr],
     enabled: q.length >= 2 && !ref && !isStrongNum && !isOriginal,
     queryFn: async () => {
+      if (isEmbeddedTranslation(tr)) {
+        return searchEmbeddedBible(tr, q, 100);
+      }
       const { data, error } = await supabase.rpc("search_verses", { q: escapeLike(q), tr, lim: 100 });
       if (error) throw error;
       return data;

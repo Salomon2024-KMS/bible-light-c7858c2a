@@ -3,6 +3,7 @@ import { Plus, Trash2, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { BG_CATEGORIES, bibleshowBackgrounds, exclusiveBackgrounds, type BgCategory } from "@/lib/backgrounds";
 import { refLabel, type Book, type Translation, type Verse } from "@/lib/bible";
+import { filterBooksForTranslation } from "@/lib/embedded-bibles";
 import {
   SOLID_BACKDROPS,
   type ProjectionAlign,
@@ -44,6 +45,7 @@ export function ProjectionDrawer({
   const { t, locale } = useI18n();
   const [bgCat, setBgCat] = useState<BgCategory | "all">("all");
 
+  const availableBooks = useMemo(() => filterBooksForTranslation(books, tr), [books, tr]);
   const curBook = books.find((b) => b.num === book);
   const chapterNums = useMemo(
     () => Array.from({ length: curBook?.chapters ?? 1 }, (_, i) => i + 1),
@@ -125,7 +127,7 @@ export function ProjectionDrawer({
                 onChange={(e) => onSelectRef(Number(e.target.value), 1, 1)}
                 className="rounded-xl border border-border/40 bg-card/20 px-3 py-2 text-sm text-inherit"
               >
-                {books.map((b) => (
+                {availableBooks.map((b) => (
                   <option key={b.num} value={b.num} className="bg-card text-card-foreground">
                     {locale === "en" ? b.name_en : b.name_fr}
                   </option>
