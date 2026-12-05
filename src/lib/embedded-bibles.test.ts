@@ -63,3 +63,44 @@ describe("Parole Vivante (PVI) — embedded offline NT", () => {
     expect(parsed.headings["40"]?.["1"]?.["1"]).toBe("Les ancêtres de Jésus");
   });
 });
+
+describe("Versions françaises BibleShow — embedded offline (66 livres)", () => {
+  const FULL_FRENCH = [
+    { id: "s21", gen1: "Au commencement, Dieu créa le ciel et la terre.", jhn316: "En effet, Dieu a tant aimé le monde", hasHeadings: false },
+    { id: "bds", gen1: "Au commencement, Dieu créa le ciel et la terre.", jhn316: "Oui, Dieu a tant aimé le monde", hasHeadings: true },
+    { id: "bfc", gen1: "Au commencement Dieu créa le ciel et la terre", jhn316: "Car Dieu a tellement aimé le monde", hasHeadings: true },
+    { id: "pdv", gen1: "Au commencement, Dieu crée le ciel et la terre.", jhn316: "Dieu a tellement aimé le monde", hasHeadings: true },
+    { id: "bj",  gen1: "Au commencement, Dieu créa le ciel et la terre.", jhn316: "Car Dieu a tant aimé le monde", hasHeadings: false },
+  ] as const;
+
+  it("registers all 5 missing French BibleShow versions as offline full Bibles", () => {
+    for (const v of FULL_FRENCH) {
+      const tr = EMBEDDED_TRANSLATIONS.find((t) => t.id === v.id);
+      expect(tr).toBeDefined();
+      expect(tr?.language).toBe("fr");
+      expect(tr?.online).toBeUndefined();
+      expect(isEmbeddedTranslation(v.id)).toBe(true);
+      expect(isNtOnlyTranslation(v.id)).toBe(false);
+      expect(filterBooksForTranslation(ALL_66_BOOKS, v.id)).toHaveLength(66);
+    }
+  });
+
+  it("bundles all 66 books and authentic French verses for each version", () => {
+    for (const v of FULL_FRENCH) {
+      const raw = readFileSync(resolve(process.cwd(), `public/data/bibles/${v.id}.json`), "utf8");
+      const parsed = JSON.parse(raw) as {
+        bible: Record<string, Record<string, string[]>>;
+        headings?: Record<string, Record<string, Record<string, string>>>;
+      };
+      const books = Object.keys(parsed.bible).map(Number).sort((a, b) => a - b);
+      expect(books).toHaveLength(66);
+      expect(books[0]).toBe(1);
+      expect(books[65]).toBe(66);
+      expect(parsed.bible["1"]?.["1"]?.[0]).toContain(v.gen1);
+      expect(parsed.bible["43"]?.["3"]?.[15]).toContain(v.jhn316);
+      if (v.hasHeadings) {
+        expect(Object.keys(parsed.headings ?? {}).length).toBeGreaterThan(50);
+      }
+    }
+  });
+});

@@ -6,6 +6,46 @@ import type { Translation, Verse } from "@/lib/bible";
  */
 export const EMBEDDED_TRANSLATIONS: Translation[] = [
   {
+    id: "s21",
+    name: "Segond 21 (2007)",
+    language: "fr",
+    license: "Bible Segond 21 — © Société Biblique de Genève (2007)",
+    source_url: "https://bibleshow.net/download.php",
+    has_strongs: false,
+  },
+  {
+    id: "bds",
+    name: "La Bible du Semeur (2015)",
+    language: "fr",
+    license: "La Bible du Semeur — © Biblica (2015)",
+    source_url: "https://bibleshow.net/download.php",
+    has_strongs: false,
+  },
+  {
+    id: "bfc",
+    name: "Bible en français courant (1997)",
+    language: "fr",
+    license: "La Bible en français courant — © Alliance Biblique Française (1997)",
+    source_url: "https://bibleshow.net/download.php",
+    has_strongs: false,
+  },
+  {
+    id: "pdv",
+    name: "Parole de Vie (2000)",
+    language: "fr",
+    license: "Bible Parole de Vie — © Société Biblique Française (2000)",
+    source_url: "https://bibleshow.net/download.php",
+    has_strongs: false,
+  },
+  {
+    id: "bj",
+    name: "Bible de Jérusalem (1956)",
+    language: "fr",
+    license: "La Bible de Jérusalem — © Les Éditions du Cerf (1956)",
+    source_url: "https://bibleshow.net/download.php",
+    has_strongs: false,
+  },
+  {
     id: "pvi",
     name: "Parole Vivante (NT)",
     language: "fr",
