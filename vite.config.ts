@@ -8,13 +8,14 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 // MOBILE_BUILD=1 builds the same web app as a static SPA for the Android shell (scripts/build-mobile.sh).
 const mobile = process.env['MOBILE_BUILD'] === "1";
+const desktop = process.env['DESKTOP_BUILD'] === "1";
 
 export default defineConfig({
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
-    ...(mobile ? { spa: { enabled: true, prerender: { outputPath: "/index.html", crawlLinks: false } } } : {}),
+    ...(mobile || desktop ? { spa: { enabled: true, prerender: { outputPath: "/index.html", crawlLinks: false } } } : {}),
   },
-  ...(mobile ? { vite: { define: { "import.meta.env.VITE_MOBILE": JSON.stringify("1") } } } : {}),
+  ...(mobile || desktop ? { vite: { define: { "import.meta.env.VITE_MOBILE": JSON.stringify(mobile ? "1" : "0"), "import.meta.env.VITE_DESKTOP": JSON.stringify(desktop ? "1" : "0") } } } : {}),
 });

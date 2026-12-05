@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Préparation Windows autonome 1.1.0 : interface SPA et corpus local au packaging, service local isolé, musique/compte/IA conservés en ligne ; 28 tests réussis, Jean 3:16 envoyé à la sortie sans commandes avec réseau externe bloqué dans le navigateur. Aucun fichier Android modifié.
+- [ ] Livrer Windows autonome 1.1.0 : lancer la génération manuelle de l’installeur, tester son premier démarrage sans Internet sur Windows puis avec vidéoprojecteur ; compilation native Windows et matériel absents ici, aucune nouvelle archive EXE livrée.
+
 - [x] Fonds transparent/vert et bandeau bas : synchronisation, préparation/envoi, transparence du document, vert pur, texte long ajusté et sortie sans commandes vérifiés ; 21 tests réussis. Guide diffusion ajouté.
 - [ ] Valider l’incrustation vMix/NDI sur Windows : logiciels et matériel absents ici ; utiliser une capture externe de la sortie, pas une URL collée dans un autre navigateur.
 

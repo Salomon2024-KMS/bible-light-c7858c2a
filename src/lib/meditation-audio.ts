@@ -1,6 +1,6 @@
 /** Background meditation music: one persistent <audio> element shared by the whole app. */
 import { useSyncExternalStore } from "react";
-import { isMobileApp } from "@/lib/mobile-app";
+import { isBundledApp } from "@/lib/mobile-app";
 import { meditationNative, nativeMeditation, type NativeAudioState } from "@/lib/meditation-native";
 import adoration from "@/assets/audio/adoration-prophetique.mp3.asset.json";
 import supplication from "@/assets/audio/supplication-consecration.mp3.asset.json";
@@ -246,7 +246,7 @@ export function playTrack(id: string, title: string) {
 /** The Android app serves the UI from localhost; music is streamed from the live site, never bundled. */
 function resolveAudioUrl(url: string): string {
   if (!url.startsWith("/")) return url;
-  if (isMobileApp) return `https://bible-light.lovable.app${url}`;
+  if (isBundledApp) return `https://bible-light.lovable.app${url}`;
   return url;
 }
 

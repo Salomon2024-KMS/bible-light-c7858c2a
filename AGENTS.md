@@ -75,7 +75,7 @@ use the editor.
 - Activity sync uses an owner-scoped durable outbox and authenticated atomic receipt RPC; stable event IDs and original UTC dates prevent duplicate or cross-account attribution.
 - Catalog completion is verified against supplied books and chapters; YouVersion chapter caching is never advertised as a full Bible download.
 - Embedded offline Bibles (`src/lib/embedded-bibles.ts`) serve static JSON from `public/data/bibles/<id>.json` (mirrored to `capacitor-shell/data/bibles/`) with zero network calls; NT-only versions mask Old Testament books in pickers and redirect OT positions to Matthew 1.
-- Windows desktop lives in `electron/` and loads only the published HTTPS origin with sandboxing and no Node integration; managed auth and secret-backed features stay on the hosted server, while external links open in the system browser. Windows installer builds are manual-only.
+- Windows bundles a local SPA and the offline corpus via `scripts/build-mobile.py --desktop`, served on the stable loopback origin in `electron/policy.cjs`; hosted APIs stay narrowly forwarded online without secrets, and external links use the system browser, so reading/projection do not require the hosted site. Installer builds remain manual-only; desktop bundling never changes Android output.
 
 - Projection uses a shared output-only canvas and a session-scoped same-origin channel; the unnested live route excludes all shell overlays, so operator controls never enter audience output.
 - Projection keying surfaces bypass pictures, blur and dimming; lower-third text auto-fits the bottom output area, and transparency includes the live document background. This preserves clean external capture without claiming native NDI or cross-browser sync.

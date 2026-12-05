@@ -1,6 +1,9 @@
 const { app, BrowserWindow, dialog, shell, Menu } = require('electron');
 const path = require('node:path');
-const { SITE, destination } = require('./policy.cjs');
+const { ORIGIN, PORT, destination } = require('./policy.cjs');
+const { createLocalServer } = require('./server.cjs');
+const fs = require('node:fs');
+let localServer;
 
 app.setName('Bible Light');
 app.setAppUserModelId('app.biblelight.desktop');
@@ -55,15 +58,15 @@ function createWindow() {
     const answer = await dialog.showMessageBox(win, {
       type: 'warning', title: 'Bible Light',
       message: 'Impossible de charger Bible Light.',
-      detail: 'Cette version Windows nécessite Internet. Vérifiez votre connexion puis réessayez.',
+      detail: 'Les fichiers locaux sont indisponibles. Réessayez ou réinstallez Bible Light.',
       buttons: ['Réessayer', 'Fermer'], defaultId: 0, cancelId: 1
     });
-    if (answer.response === 0 && !win.isDestroyed()) win.loadURL(SITE).catch(() => {});
+    if (answer.response === 0 && !win.isDestroyed()) win.loadURL(ORIGIN).catch(() => {});
     else if (!win.isDestroyed()) win.close();
   });
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { label: 'Bible Light', submenu: [
-      { label: 'Accueil', click: () => win.loadURL(SITE) },
+      { label: 'Accueil', click: () => win.loadURL(ORIGIN) },
       { label: 'Actualiser', role: 'reload' },
       { label: 'Plein écran', role: 'togglefullscreen' },
       { type: 'separator' }, { label: 'Quitter', role: 'quit' }
@@ -74,7 +77,7 @@ function createWindow() {
       { label: 'Coller', role: 'paste' }, { label: 'Tout sélectionner', role: 'selectAll' }
     ] }
   ]));
-  win.loadURL(SITE).catch(() => {});
+  win.loadURL(ORIGIN).catch(() => {});
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -85,6 +88,19 @@ else {
     if (win.isMinimized()) win.restore();
     win.focus();
   });
-  app.whenReady().then(createWindow);
+  app.whenReady().then(() => {
+    const root = path.join(__dirname, 'web');
+    if (!fs.existsSync(path.join(root, 'index.html'))) {
+      dialog.showErrorBox('Bible Light', 'Les fichiers locaux manquent. Réinstallez le logiciel complet.');
+      app.quit(); return;
+    }
+    localServer = createLocalServer(root);
+    localServer.once('error', () => {
+      dialog.showErrorBox('Bible Light', 'Impossible de démarrer le service local. Fermez les autres copies de Bible Light puis réessayez.');
+      app.quit();
+    });
+    localServer.listen(PORT, '127.0.0.1', createWindow);
+  });
+  app.on('before-quit', () => localServer?.close());
   app.on('window-all-closed', () => app.quit());
 }

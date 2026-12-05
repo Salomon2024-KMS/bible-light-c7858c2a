@@ -1,14 +1,15 @@
 {
   "name": "bible-light-desktop",
   "productName": "Bible Light",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Bible Light pour Windows",
   "author": "Bible Light",
   "main": "main.cjs",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "test": "node --test policy.test.cjs",
+    "test": "node --test *.test.cjs",
+    "bundle": "python ../scripts/build-mobile.py --desktop",
     "dist:windows": "electron-builder --win nsis --x64"
   },
   "devDependencies": {
@@ -18,7 +19,7 @@
   "build": {
     "appId": "app.biblelight.desktop",
     "productName": "Bible Light",
-    "files": ["main.cjs", "policy.cjs", "package.json", "icon.ico"],
+    "files": ["main.cjs", "policy.cjs", "server.cjs", "package.json", "icon.ico", "web/**/*"],
     "directories": { "output": "release" },
     "win": { "icon": "icon.ico", "target": ["nsis"] },
     "nsis": {

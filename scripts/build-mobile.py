@@ -1,17 +1,21 @@
 """Build the real BIBLE LIGHT web interface as an offline SPA for the Android app.
 
 Usage: python3 scripts/build-mobile.py
+Windows: python3 scripts/build-mobile.py --desktop (electron/web, Android untouched).
 1. Builds the web app in SPA mode (MOBILE_BUILD=1).
 2. Renders the app shell into capacitor-shell/index.html with the offline data layer first.
 3. Mirrors every bundled image (/__l5e/...) and the web fonts locally so nothing needs Internet.
 4. Copies the result into android/app/src/main/assets/public.
 Bundled data (capacitor-shell/data, bg, icons) is kept; refresh it with export-offline-data.py.
 """
-import os, re, shutil, subprocess, urllib.request
+import argparse, os, re, shutil, subprocess, urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SHELL = ROOT / "capacitor-shell"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--desktop", action="store_true", help="Bundle Windows without changing Android output")
+DESKTOP = parser.parse_args().desktop
+SHELL = ROOT / "electron/web" if DESKTOP else ROOT / "capacitor-shell"
 DIST = ROOT / "dist" / "client"
 ANDROID = ROOT / "android/app/src/main/assets/public"
 SITE = "https://bible-light.lovable.app"
@@ -21,7 +25,7 @@ KEEP = {"data", "bg", "icons"}
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()
 
-subprocess.run(["npx", "vite", "build"], cwd=ROOT, check=True, env={**os.environ, "MOBILE_BUILD": "1", "VITE_MOBILE": "1"})
+subprocess.run(["bunx", "vite", "build"], cwd=ROOT, check=True, env={**os.environ, "MOBILE_BUILD": "0" if DESKTOP else "1", "DESKTOP_BUILD": "1" if DESKTOP else "0", "VITE_MOBILE": "0" if DESKTOP else "1", "VITE_DESKTOP": "1" if DESKTOP else "0"})
 render = ROOT / "dist" / "render-shell.mjs"
 render.write_text("""
 const h = (await import(%r)).default;
@@ -32,8 +36,14 @@ await Bun.write(%r, await r.text());
 subprocess.run(["bun", str(render)], cwd=ROOT, check=True)
 html = (ROOT / "dist/shell.html").read_text(encoding="utf-8", errors="ignore")
 
+SHELL.mkdir(parents=True, exist_ok=True)
+if DESKTOP:
+    # Reuse only offline data/media, never the Android shell's older JavaScript.
+    for name in KEEP | {"fonts", "__l5e"}:
+        source = ROOT / "capacitor-shell" / name
+        if source.exists(): shutil.copytree(source, SHELL / name, dirs_exist_ok=True)
 for p in SHELL.iterdir():
-    if p.name in KEEP: continue
+    if p.name in KEEP or (DESKTOP and p.name in {"fonts", "__l5e"}): continue
     shutil.rmtree(p) if p.is_dir() else p.unlink()
 for p in DIST.iterdir():
     if p.name in ("sw.js", "_headers"): continue
@@ -50,7 +60,8 @@ for href in set(re.findall(r'href="(https://fonts\.googleapis\.com/css2[^"]+)"',
     (fdir / "fonts.css").write_text(css)
     html = html.replace(href, "/fonts/fonts.css")
 html = re.sub(r'<link rel="preconnect"[^>]*>', "", html)
-html = html.replace("<head>", '<head><script src="/offline-api.js"></script>', 1)
+early = '<script>window.__BIBLE_LIGHT_DESKTOP__=true;</script>' if DESKTOP else ""
+html = html.replace("<head>", '<head>' + early + '<script src="/offline-api.js"></script>', 1)
 (SHELL / "index.html").write_text(html, encoding="utf-8")
 
 # Images referenced by the app (logo, icons, share backgrounds). Audio stays streamed.
@@ -66,13 +77,16 @@ for r in sorted(refs):
     if localbg and localbg.exists(): shutil.copy2(localbg, out); continue
     if localbg and not m.group(1).endswith("-t") and (SHELL / "bg" / f"{m.group(1)}-t.webp").exists():
         pass  # HD missing locally: download it below
+    if DESKTOP and out.exists(): continue
     try: out.write_bytes(get(SITE + r))
-    except Exception as e: print("skip", r, e)
+    except Exception as e:
+        if DESKTOP: raise RuntimeError("Missing offline image: " + r) from e
+        print("skip", r, e)
 
-if ANDROID.exists():
+if not DESKTOP and ANDROID.exists():
     for p in ANDROID.iterdir():
         if p.name in ("cordova.js", "cordova_plugins.js", "plugins"): continue
         shutil.rmtree(p) if p.is_dir() else p.unlink()
     for p in SHELL.iterdir():
         (shutil.copytree if p.is_dir() else shutil.copy2)(p, ANDROID / p.name)
-print("mobile build ready:", len(refs), "images")
+print("desktop build ready:" if DESKTOP else "mobile build ready:", len(refs), "images")
