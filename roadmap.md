@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Préparer Android 1.5.0 (code 27) : six nouvelles Bibles et catalogue copiés dans les assets Android ; procédure de livraison corrigée pour conserver les plugins et la clé existante.
+- [ ] Livrer Android 1.5.0 sur Google Play : reconstruire l'interface embarquée avec `scripts/build-mobile.py`, générer l'AAB avec la clé de publication du propriétaire, tester sur téléphone puis envoyer à Play Console ; pas de compilation mobile disponible dans cet environnement.
+
 - [x] Préparer la version Windows connectée : fenêtre isolée, liens externes dans le navigateur, paquet portable EXE et procédure manuelle de génération d'un installeur.
 - [ ] Générer et tester l'installeur Windows sur Windows : exécution native et signature de confiance nécessitent un PC Windows et, pour signer, le certificat du propriétaire ; cette version nécessite Internet.
 

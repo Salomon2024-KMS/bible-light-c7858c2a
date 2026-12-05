@@ -15,6 +15,25 @@ const ALL_66_BOOKS = Array.from({ length: 66 }, (_, i) => ({
   testament: i + 1 < FIRST_NT_BOOK ? "OT" : "NT",
 }));
 
+describe("Android — nouvelles Bibles embarquées", () => {
+  it.each(["pvi", "s21", "bds", "bfc", "pdv", "bj"])(
+    "%s conserve le même contenu sur web, dans le shell et dans Android",
+    (id) => {
+      const source = readFileSync(resolve(process.cwd(), `public/data/bibles/${id}.json`));
+      for (const directory of ["capacitor-shell", "android/app/src/main/assets/public"]) {
+        const bundled = readFileSync(resolve(process.cwd(), `${directory}/data/bibles/${id}.json`));
+        expect(bundled.equals(source)).toBe(true);
+      }
+    },
+  );
+
+  it("embarque le catalogue actuel dans Android", () => {
+    const shell = readFileSync(resolve(process.cwd(), "capacitor-shell/data/bibles/index.json"));
+    const android = readFileSync(resolve(process.cwd(), "android/app/src/main/assets/public/data/bibles/index.json"));
+    expect(android.equals(shell)).toBe(true);
+  });
+});
+
 describe("Parole Vivante (PVI) — embedded offline NT", () => {
   it("registers pvi as an offline French embedded translation", () => {
     const pvi = EMBEDDED_TRANSLATIONS.find((t) => t.id === "pvi");
