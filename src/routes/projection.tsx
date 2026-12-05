@@ -53,12 +53,12 @@ export const Route = createFileRoute("/projection")({
   validateSearch: searchSchema,
   head: () => ({
     meta: [
-      { title: "Projection BibleShow — Bible Light" },
+      { title: "Projection Bible Light" },
       {
         name: "description",
         content: "Projetez les versets bibliques en plein écran sur vidéoprojecteur ou télévision avec 174 arrière-plans haute définition.",
       },
-      { property: "og:title", content: "Projection BibleShow — Bible Light" },
+      { property: "og:title", content: "Projection Bible Light" },
       {
         property: "og:description",
         content: "Mode projection plein écran pour cultes, prédications et écrans d'église, avec double version et arrière-plans.",

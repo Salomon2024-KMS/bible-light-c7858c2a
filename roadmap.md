@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Intervertir les raccourcis Prières et Projection sur l’Accueil ; nom visible « Projection Bible Light » dans les traductions et les titres de page, sans modifier les sources des ressources.
+
 - [x] Préparer Android 1.5.0 (code 27) : six nouvelles Bibles et catalogue copiés dans les assets Android ; procédure de livraison corrigée pour conserver les plugins et la clé existante.
 - [ ] Livrer Android 1.5.0 sur Google Play : reconstruire l'interface embarquée avec `scripts/build-mobile.py`, générer l'AAB avec la clé de publication du propriétaire, tester sur téléphone puis envoyer à Play Console ; pas de compilation mobile disponible dans cet environnement.
 

@@ -200,16 +200,16 @@ function Index() {
           <NavigationTile to="/commentaires" icon={RI.commentary} title={t("study.tab.commentary")} />
           <NavigationTile to="/dictionnaire" icon={RI.dictionary} title={t("tile.dictionary")} />
           <NavigationTile to="/journal" icon={RI.journal} title={t("journal.title")} />
-          <NavigationTile to="/prieres" icon={RI.prayer} title={t("home.prayers")} />
-          <NavigationTile to="/recherche" icon={RI.magnifier} title={t("nav.search")} />
-          <NavigationTile to="/trouver-bible" icon={RI.bible} title={t("catalog.title")} />
-          <NavigationTile to="/generaux" icon={RI.people} title={t("tile.generals")} />
-          <NavigationTile to="/themes" icon={RI.bible} title={t("themes.title")} />
           <NavigationTile
             to="/projection"
             icon={({ size = 42 }) => <MonitorPlay size={size} className="text-primary" strokeWidth={1.7} />}
             title={t("tile.projection")}
           />
+          <NavigationTile to="/recherche" icon={RI.magnifier} title={t("nav.search")} />
+          <NavigationTile to="/trouver-bible" icon={RI.bible} title={t("catalog.title")} />
+          <NavigationTile to="/generaux" icon={RI.people} title={t("tile.generals")} />
+          <NavigationTile to="/themes" icon={RI.bible} title={t("themes.title")} />
+          <NavigationTile to="/prieres" icon={RI.prayer} title={t("home.prayers")} />
         </div>
       </div>
     </div>
