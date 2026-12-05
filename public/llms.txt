@@ -1,0 +1,34 @@
+# Bible Light
+
+> Application et plateforme biblique 100 % gratuite, sans publicité et utilisable hors ligne (Web, PWA bureau et Android) : 9 versions françaises embarquées, mode projection plein écran pour le culte, concordance Strong, commentaires historiques, cantiques et brochures Shekinah.
+
+Bible Light est conçue pour les lecteurs chrétiens, étudiants bibliques, pasteurs et équipes techniques d'églises francophones et internationales. L'application fonctionne entièrement gratuitement, sans publicité ni abonnement bloquant, et embarque hors ligne les versions françaises Segond 21, Bible du Semeur, Parole Vivante (Nouveau Testament), Bible en français courant (BFC), Parole de Vie (PDV), Bible de Jérusalem, Louis Segond 1910, Darby et Martin, ainsi que des traductions internationales.
+
+## Lecture et projection de la Bible
+
+- [Accueil](https://bible-light.lovable.app/): Présentation de Bible Light, verset du jour et accès rapide aux outils.
+- [Lecteur de la Bible](https://bible-light.lovable.app/bible): Lecture 100 % hors ligne en 9 versions françaises et plusieurs langues, avec écoute audio et notes.
+- [Trouver une Bible](https://bible-light.lovable.app/trouver-bible): Catalogue de traductions bibliques en ligne avec mise en cache silencieuse pour la lecture hors ligne.
+- [Comparer les versions](https://bible-light.lovable.app/comparer): Comparaison verset par verset entre plusieurs traductions de la Bible.
+- [Recherche biblique](https://bible-light.lovable.app/recherche): Recherche plein texte rapide dans les versets.
+- [Mode Projection culte](https://bible-light.lovable.app/projection): Projection plein écran sur vidéoprojecteur avec fonds visuels pour les cultes et réunions d'église.
+
+## Étude biblique et ressources
+
+- [Espace Étude](https://bible-light.lovable.app/etude): Outils d'étude biblique, guides, plans de lecture et ressources.
+- [Interlinéaire et concordance Strong](https://bible-light.lovable.app/interlineaire): Étude des mots originaux hébreux et grecs avec numéros Strong et définitions.
+- [Commentaires bibliques](https://bible-light.lovable.app/commentaires): Commentaires bibliques historiques verset par verset.
+- [Dictionnaire biblique](https://bible-light.lovable.app/dictionnaire): Définitions et significations des termes bibliques.
+- [Personnages bibliques](https://bible-light.lovable.app/personnages): Encyclopédie des personnages de la Bible et références associées.
+- [Lieux bibliques](https://bible-light.lovable.app/lieux): Encyclopédie des lieux bibliques et passages correspondants.
+- [Chronologie biblique](https://bible-light.lovable.app/chronologie): Frise chronologique des événements de l'histoire biblique.
+- [Thèmes bibliques](https://bible-light.lovable.app/themes): Versets organisés par grands thèmes spirituels.
+- [Manuel, cantiques et brochures](https://bible-light.lovable.app/manuel): Livres d'étude, recueils de cantiques et brochures Shekinah du Message accessibles hors ligne.
+- [Quiz biblique](https://bible-light.lovable.app/quiz): Quiz interactif pour approfondir sa connaissance des Écritures.
+
+## Optional
+
+- [Assistant biblique IA](https://bible-light.lovable.app/ia): Questions bibliques accompagnées de références vérifiées.
+- [Communauté](https://bible-light.lovable.app/communaute): Aperçu de la communauté Bible Light.
+- [Installer l'application](https://bible-light.lovable.app/application): Guide d'installation sur mobile (Android / PWA) et ordinateur (Windows, macOS).
+- [Politique de confidentialité](https://bible-light.lovable.app/confidentialite): Informations sur la protection des données personnelles.

@@ -15,18 +15,50 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Bible Light — Lire. Comprendre. Explorer. Vivre." },
+      { title: "Bible Light — Bible gratuite hors ligne, étude et projection culte" },
       {
         name: "description",
         content:
-          "Bible Light est une plateforme biblique moderne et multilingue pour lire, comprendre, étudier et mémoriser la Bible.",
+          "Application biblique 100 % gratuite, sans publicité et hors ligne : 9 versions françaises (Segond 21, Parole Vivante, BDS, BFC, PDV, Jérusalem, LSG 1910), projection culte, dictionnaire Strong, commentaires et brochures.",
       },
-      { property: "og:title", content: "Bible Light — Lire. Comprendre. Explorer. Vivre." },
+      { property: "og:title", content: "Bible Light — Bible gratuite hors ligne, étude et projection culte" },
+      { property: "og:url", content: "https://bible-light.lovable.app/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         property: "og:description",
-        content: "Lire, comprendre, étudier et mémoriser la Bible, en huit langues.",
+        content: "Lisez la Bible gratuitement hors ligne en 9 versions françaises sans publicité, projetez vos versets au culte et étudiez avec Strong et commentaires.",
+      },
+    ],
+    links: [{ rel: "canonical", href: "https://bible-light.lovable.app/" }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "Bible Light",
+          url: "https://bible-light.lovable.app/",
+          applicationCategory: "ReferenceApplication",
+          operatingSystem: "Web, Android, Windows, macOS, iOS",
+          inLanguage: ["fr", "en", "es", "pt", "de", "it", "sw", "ln"],
+          isAccessibleForFree: true,
+          offers: {
+            "@type": "Offer",
+            price: "0",
+            priceCurrency: "EUR",
+          },
+          description:
+            "Application biblique gratuite sans publicité et utilisable hors ligne : 9 versions françaises embarquées (Segond 21, Bible du Semeur, Parole Vivante NT, BFC, PDV, Bible de Jérusalem, Louis Segond 1910, Darby, Martin), projection plein écran pour le culte, concordance Strong, commentaires historiques et brochures Shekinah.",
+          featureList: [
+            "9 versions françaises de la Bible 100 % hors ligne",
+            "Gratuit et sans publicité",
+            "Projection plein écran des versets pour le culte et vidéoprojecteur",
+            "Interlinéaire et dictionnaire concordance Strong",
+            "Commentaires bibliques historiques et encyclopédie",
+            "Cantiques, livres d'étude et brochures Shekinah hors ligne",
+          ],
+        }),
       },
     ],
   }),

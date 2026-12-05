@@ -116,6 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         property: "og:description",
         content: "Lisez la Bible en plusieurs langues, avec concordance Strong, commentaires, plans de lecture, quiz et méditation.",
       },
+      { property: "og:site_name", content: "Bible Light" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0b1226" },
@@ -138,6 +139,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Bible Light",
+          url: "https://bible-light.lovable.app",
+          inLanguage: ["fr", "en", "es", "pt", "de", "it", "sw", "ln"],
+          potentialAction: {
+            "@type": "SearchAction",
+            target: "https://bible-light.lovable.app/recherche?q={search_term_string}",
+            "query-input": "required name=search_term_string",
+          },
+        }),
+      },
     ],
   }),
 

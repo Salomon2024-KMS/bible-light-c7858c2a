@@ -18,17 +18,26 @@ User-agent: ClaudeBot
 User-agent: Claude-User
 User-agent: Claude-SearchBot
 User-agent: Google-Extended
-User-agent: CCBot
-User-agent: Bytespider
 User-agent: PerplexityBot
 User-agent: Perplexity-User
-User-agent: cohere-ai
 User-agent: Amazonbot
 User-agent: Meta-ExternalAgent
 User-agent: Meta-ExternalFetcher
-Disallow: /
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /auth
+Disallow: /lovable/
+Disallow: /profil
+Disallow: /parametres
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /auth
+Disallow: /lovable/
+Disallow: /profil
+Disallow: /parametres
 
 Sitemap: https://bible-light.lovable.app/sitemap.xml
