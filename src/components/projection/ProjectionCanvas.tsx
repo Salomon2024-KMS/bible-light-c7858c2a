@@ -31,7 +31,7 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
       />
 
       
-      <main className="relative z-10 flex h-full items-center justify-center px-6 py-8 sm:px-14 md:px-20">
+      <main className="relative z-10 flex h-full items-center justify-center p-[4cqw]">
         {!frame.blackout && !frame.clearText && (
           <div
             className={`w-full max-w-6xl transition-all duration-300 ${
@@ -39,21 +39,21 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
             }`}
           >
             {frame.secondText ? (
-              <div className="grid gap-8 md:grid-cols-2">
-                <div className="space-y-3">
-                  <p className="projection-ref text-xs font-semibold uppercase tracking-[0.22em] opacity-90">{frame.translation}</p>
+              <div className="grid grid-cols-2 gap-[3cqw]">
+                <div className="space-y-[1cqw]">
+                  <p className="projection-ref text-[1cqw] font-semibold uppercase opacity-90">{frame.translation}</p>
                   <p
                     className={`projection-text leading-snug ${fontClass}`}
-                    style={{ fontSize: `clamp(1.25rem, ${Math.max(20, Math.round(settings.fontSize * 0.72))}px, 4.2cqw)` }}
+                    style={{ fontSize: `${settings.fontSize * 0.72 / 12.8}cqw` }}
                   >
                     {frame.text}
                   </p>
                 </div>
-                <div className="space-y-3">
-                  <p className="projection-ref text-xs font-semibold uppercase tracking-[0.22em] opacity-90">{frame.secondTranslation}</p>
+                <div className="space-y-[1cqw]">
+                  <p className="projection-ref text-[1cqw] font-semibold uppercase opacity-90">{frame.secondTranslation}</p>
                   <p
                     className={`projection-text leading-snug ${fontClass}`}
-                    style={{ fontSize: `clamp(1.25rem, ${Math.max(20, Math.round(settings.fontSize * 0.72))}px, 4.2cqw)` }}
+                    style={{ fontSize: `${settings.fontSize * 0.72 / 12.8}cqw` }}
                   >
                     {frame.secondText}
                   </p>
@@ -62,16 +62,16 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
             ) : (
               <p
                 className={`projection-text leading-snug ${fontClass}`}
-                style={{ fontSize: `clamp(1.4rem, ${settings.fontSize}px, 6.2cqw)` }}
+                style={{ fontSize: `${settings.fontSize / 12.8}cqw` }}
               >
                 {frame.text}
               </p>
             )}
 
             {settings.showRef && (
-              <p className="projection-ref mt-6 font-display text-xl tracking-wide sm:text-2xl md:text-3xl">
+              <p className="projection-ref mt-[2cqw] font-display text-[2.3cqw]">
                 {frame.reference}
-                {!frame.secondText && <span className="ml-2 text-sm uppercase tracking-[0.2em] opacity-80">· {frame.translation}</span>}
+                {!frame.secondText && <span className="ml-[0.6cqw] text-[1.1cqw] uppercase opacity-80">· {frame.translation}</span>}
               </p>
             )}
           </div>
