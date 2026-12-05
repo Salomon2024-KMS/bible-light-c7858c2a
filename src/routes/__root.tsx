@@ -120,6 +120,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "theme-color", content: "#0b1226" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "google-site-verification", content: "JboBLqZZ3Pk-eHtpkgn-AtR7wL7GL2plJVxzHlm5z2c" },
     ],
     links: [
       {
