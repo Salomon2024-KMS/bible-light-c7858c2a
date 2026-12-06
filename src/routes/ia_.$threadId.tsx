@@ -2,7 +2,7 @@ import { SavePlanButton } from "@/components/plan/SavePlanButton";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useChat } from "@ai-sdk/react";
-import { DefaultChatTransport, isToolUIPart, getToolName, type UIMessage } from "ai";
+import { DefaultChatTransport, type UIMessage } from "ai";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, BookOpenText } from "lucide-react";
 import { toast } from "sonner";
@@ -13,8 +13,6 @@ import type { TranslationKey } from "@/i18n/locales";
 import { SUGGESTIONS } from "@/lib/ai-threads";
 import { Conversation, ConversationContent, ConversationEmptyState, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
-import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ai-elements/reasoning";
-import { Tool, ToolContent, ToolHeader, ToolInput, ToolOutput } from "@/components/ai-elements/tool";
 import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
 import { SourcesPicker } from "@/components/ai/SourcesPicker";
@@ -153,35 +151,16 @@ function ChatWindow({ threadId, initial }: { threadId: string; initial: UIMessag
               </div>
             </ConversationEmptyState>
           ) : (
-            messages.map((m, mi) => (
+            messages.filter((m) => m.parts.some((p) => p.type === "text" && p.text.trim())).map((m) => (
               <Message key={m.id} from={m.role}>
                 <MessageContent className={m.role === "user" ? "bg-primary text-primary-foreground" : "bg-transparent"}>
                   {m.parts.map((p, i) => {
                     if (p.type === "text")
                       return m.role === "user" ? <p key={i}>{p.text}</p> : <MessageResponse key={i} className="scripture-answer">{p.text}</MessageResponse>;
-                    if (p.type === "reasoning")
-                      return (
-                        <Reasoning key={i} isStreaming={busy && mi === messages.length - 1 && i === m.parts.length - 1}>
-                          <ReasoningTrigger />
-                          <ReasoningContent>{p.text}</ReasoningContent>
-                        </Reasoning>
-                      );
-                    if (isToolUIPart(p)) {
-                      const name = getToolName(p);
-                      return (
-                        <Tool key={i} defaultOpen={false}>
-                          <ToolHeader type={p.type as never} state={p.state} title={t(`ai.tool.${name}` as TranslationKey)} />
-                          <ToolContent>
-                            <ToolInput input={p.input} />
-                            <ToolOutput output={p.state === "output-available" ? p.output : undefined} errorText={p.state === "output-error" ? p.errorText : undefined} />
-                          </ToolContent>
-                        </Tool>
-                      );
-                    }
                     return null;
                   })}
-                  {m.role === "assistant" && !(busy && mi === messages.length - 1) ? <MessageSources message={m} /> : null}
-                  {m.role === "assistant" && !(busy && mi === messages.length - 1) ? (
+                  {m.role === "assistant" && !(busy && m.id === messages.at(-1)?.id) ? <MessageSources message={m} /> : null}
+                  {m.role === "assistant" && !(busy && m.id === messages.at(-1)?.id) ? (
                     <SavePlanButton
                       threadId={threadId}
                       title={`${t("plan.title")} — ${new Date().toLocaleDateString(locale)}`}
@@ -192,7 +171,7 @@ function ChatWindow({ threadId, initial }: { threadId: string; initial: UIMessag
               </Message>
             ))
           )}
-          {status === "submitted" ? <Shimmer className="px-2 text-sm">{t("ai.thinking")}</Shimmer> : null}
+          {busy && (messages.at(-1)?.role !== "assistant" || !messages.at(-1)?.parts.some((p) => p.type === "text" && p.text.trim())) ? <Shimmer className="px-2 text-sm">{t("ai.thinking")}</Shimmer> : null}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>

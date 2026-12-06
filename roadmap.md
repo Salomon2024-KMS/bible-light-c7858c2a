@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Masquer les détails techniques des recherches IA : réponses rédigées et références conservées, attente discrète pendant les recherches ; explication réelle de Jean 3:16 / Strong G25 vérifiée sur un compte de test avant et après rechargement, aucun bloc de code ni erreur d’exécution, huit tests réussis. Site à republier ; applications installées à reconstruire lors de leur prochaine livraison.
+
 - [x] Retour après connexion : page d’origine et verset préparé restaurés, partage rouvert ; 23 tests réussis, retours web/mobile avec session réelle et démarrage/arrêt du direct vérifiés. Essai par mot de passe indisponible : préparation du compte de test refusée (500). Site à republier ; applications installées à reconstruire lors de leur prochaine livraison.
 
 - [x] Projection distante : lien public + code court + QR, spectateurs sans compte, actualisation environ chaque seconde, suivi automatique ou préparation/envoi manuel ; 11 tests unitaires et parcours réel entre navigateurs indépendants réussis, commandes anonymes refusées et arrêt/reconnexion vérifiés. Site à republier ; applications installées à reconstruire lors de leur prochaine livraison.

@@ -38,6 +38,7 @@ use the editor.
 - Bible data lives in Cloud tables (`translations` with licence + `published`, `verses`, `strongs`, `verse_strongs`, `cross_refs`); word taps use Strong-tagged `kjv`.
 - AI = RAG in `src/routes/api/chat.ts` + `src/lib/ai/bible-tools.server.ts`; verses only from tool output; threads in `ai_threads`/`ai_messages`.
 - Chat accepts only the latest user text; model history comes from owner-scoped persisted messages, never client-supplied assistant turns, to prevent forged responses and tool results.
+- Chat renders text answers only; tool and reasoning parts remain in message data for verified sources and history, but are never displayed as technical panels.
 - Encyclopedia from Theographic (CC BY-SA); commentaries fetched live from helloao, never stored.
 - HelloAO commentaries are translated server-side into the saved UI locale, which defaults to the device language.
 - Personal data = per-user RLS tables; audio = speechSynthesis; offline = IndexedDB, only for permitted licences.
