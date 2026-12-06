@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useI18n } from "@/i18n/I18nProvider";
 import { chapterQuery, refLabel, stripTags, type Book, type Translation } from "@/lib/bible";
-import { bibleshowBackgrounds, exclusiveBackgrounds } from "@/lib/backgrounds";
+import { projectionBackgrounds } from "@/lib/backgrounds";
 import { SOLID_BACKDROPS, type ProjectionSettings } from "@/lib/projection";
 import {
   snapshotItem,
@@ -107,7 +107,7 @@ export function ProjectionItemEditor({
       setSaving(false);
     }
   };
-  const backgrounds = [...bibleshowBackgrounds(), ...exclusiveBackgrounds()];
+  const backgrounds = projectionBackgrounds();
   return (
     <Dialog
       open

@@ -80,3 +80,22 @@ export const collectionBackgrounds = (cat?: BgCategory): Background[] =>
     })),
     ...bibleshowBackgrounds(cat),
   ];
+
+/** Deliberate black-panel compositions, reviewed visually; not a darkness filter. */
+export const SHARE_BLACK_PANEL_IDS = [
+  "bs-003", "bs-024", "bs-027", "bs-081", "bs-096", "bs-100",
+  "bs-146", "bs-157", "bs-161", "bs-163", "bs-173",
+] as const;
+const BLACK_PANELS = new Set<string>(SHARE_BLACK_PANEL_IDS);
+
+/** One complete catalog for both the live drawer and program item editor. */
+export const projectionBackgrounds = (cat?: BgCategory): Background[] => {
+  const seen = new Set<string>();
+  return [...collectionBackgrounds(cat), ...exclusiveBackgrounds(cat)].filter(
+    (image) => !seen.has(image.id) && Boolean(seen.add(image.id)),
+  );
+};
+
+/** Sharing excludes black-panel compositions without removing projection resources. */
+export const shareBackgrounds = (cat?: BgCategory): Background[] =>
+  projectionBackgrounds(cat).filter((image) => !BLACK_PANELS.has(image.id));

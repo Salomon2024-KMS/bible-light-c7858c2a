@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Fonds : 298 images dans Projection et l’éditeur, Tous (287) dans Partager après 11 exclusions ; 27 tests et sélection réelle S21, deux fenêtres, restauration, export JPEG et tailles 390/635/1280 vérifiés. Les anciens paquets Android manquent des 174 fonds BibleShow ; reconstruire Android/Windows avant livraison. Le web nécessite le chargement préalable des images pour le hors ligne.
+
 - [x] Régie compacte : barre unique, volets indépendants, menus Contrôle direct/Paramètres, préparation biblique séparée du direct et édition de chaque élément ; 34 tests et parcours réels S21/BDS, dix polices réellement chargées, double écran sans commandes, réglages, plein écran, importation, restauration et hors ligne vérifiés à 390/635/1280 px. Site à republier ; Android/Windows à reconstruire avant distribution.
 
 - [x] Régie Affichage/Programme : fonds et style regroupés, couleur sous le flou, enregistrement vers Affichage et corrections synchronisées ; 31 tests et parcours réels (textes, S21 Jean 3:16→3:17, deux fenêtres, importation, ordre, suppression, restauration et hors ligne) validés. Style sans défilement à 635×537, mobile vérifié ; site à republier et applications installées à reconstruire avant distribution.

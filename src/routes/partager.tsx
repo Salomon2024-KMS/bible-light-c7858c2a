@@ -7,11 +7,12 @@ import { Download, Loader2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { savePhoto, sharePhoto } from "@/lib/image-export";
 import { AppScreen } from "@/components/layout/AppScreen";
+import { Button } from "@/components/ui/button";
 import { meta } from "@/components/layout/SignInGate";
 import { useI18n } from "@/i18n/I18nProvider";
 import { booksQuery, refLabel, stripTags, translationsQuery, verseQuery } from "@/lib/bible";
 import { usePreferredTranslation } from "@/lib/preferred-translation";
-import { BG_CATEGORIES, collectionBackgrounds, exclusiveBackgrounds, type Background, type BgCategory } from "@/lib/backgrounds";
+import { BG_CATEGORIES, shareBackgrounds, exclusiveBackgrounds, type Background, type BgCategory } from "@/lib/backgrounds";
 import { searchBackgrounds, trackUnsplash } from "@/lib/backgrounds.functions";
 import logo from "@/assets/bible-light-logo.png.asset.json";
 
@@ -76,8 +77,12 @@ function SharePage() {
   const search = useServerFn(searchBackgrounds);
   const track = useServerFn(trackUnsplash);
 
-  const [cat, setCat] = useState<BgCategory>("light");
-  const [bg, setBg] = useState<Background>(exclusiveBackgrounds("light")[0]!);
+  const [cat, setCat] = useState<BgCategory | "all">("all");
+  const [bg, setBg] = useState<Background>(() => {
+    const first = exclusiveBackgrounds("light")[0];
+    if (!first) throw new Error("Missing default background");
+    return first;
+  });
   const [ratio, setRatio] = useState<Ratio>("9:16");
   const [font, setFont] = useState<Font>("serif");
   const [pos, setPos] = useState<Pos>("center");
@@ -95,8 +100,9 @@ function SharePage() {
   const ref = s.txt ? (s.src ?? "") : refLabel(books, s.b, s.c, s.v, locale);
   const trName = s.txt ? "" : translations?.find((x) => x.id === tr)?.name ?? "";
 
-  const q = BG_CATEGORIES.find((c) => c.id === cat)!.q;
+  const q = BG_CATEGORIES.find((c) => c.id === cat)?.q ?? "";
   const stock = useInfiniteQuery({
+    enabled: cat !== "all",
     queryKey: ["bg", q],
     queryFn: ({ pageParam }) => search({ data: { q, page: pageParam } }),
     initialPageParam: 1,
@@ -105,7 +111,7 @@ function SharePage() {
   });
   const library = useMemo(() => {
     const seen = new Set<string>();
-    return [...exclusiveBackgrounds(cat), ...collectionBackgrounds(cat), ...(stock.data?.pages.flat() ?? [])].filter((b) => !seen.has(b.id) && seen.add(b.id));
+    return [...shareBackgrounds(cat === "all" ? undefined : cat), ...(cat === "all" ? [] : stock.data?.pages.flat() ?? [])].filter((b) => !seen.has(b.id) && seen.add(b.id));
   }, [cat, stock.data]);
 
   useEffect(() => {
@@ -315,24 +321,27 @@ function SharePage() {
           <section>
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{t("studio.background")}</p>
             <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
+              <Button type="button" variant="ghost" onClick={() => setCat("all")} aria-pressed={cat === "all"} className={chip(cat === "all")}>
+                {t("projection.all")} ({shareBackgrounds().length})
+              </Button>
               {BG_CATEGORIES.map((c) => (
-                <button key={c.id} type="button" onClick={() => setCat(c.id)} className={chip(cat === c.id)}>{c.emoji} {t(`studio.cat.${c.id}`)}</button>
+                <Button key={c.id} variant="ghost" type="button" onClick={() => setCat(c.id)} aria-pressed={cat === c.id} className={chip(cat === c.id)}>{c.emoji} {t(`studio.cat.${c.id}`)}</Button>
               ))}
             </div>
             <div className="grid max-h-72 grid-cols-4 gap-2 overflow-y-auto pr-1">
               {library.map((b) => (
-                <button key={b.id} type="button" onClick={() => pick(b)} className={`relative aspect-[9/16] overflow-hidden rounded-lg border-2 transition ${bg.id === b.id ? "border-gold" : "border-transparent"}`}>
+                <Button key={b.id} variant="ghost" type="button" aria-label={b.id} aria-pressed={bg.id === b.id} onClick={() => pick(b)} className={`relative h-auto aspect-[9/16] overflow-hidden rounded-lg border-2 p-0 transition ${bg.id === b.id ? "border-gold" : "border-transparent"}`}>
                   <img src={b.thumb} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   {b.source === "bible-light" ? <span className="absolute left-1 top-1 rounded bg-gold px-1 text-[9px] font-semibold text-gold-foreground">BL</span> : null}
-                </button>
+                </Button>
               ))}
-              {stock.hasNextPage ? (
+              {cat !== "all" && stock.hasNextPage ? (
                 <button type="button" onClick={() => stock.fetchNextPage()} disabled={stock.isFetchingNextPage} className="col-span-4 rounded-lg border border-border py-2 text-xs text-muted-foreground">
                   {stock.isFetchingNextPage ? t("common.loading") : t("mean.more")}
                 </button>
               ) : null}
             </div>
-            {stock.isFetched && !stock.data?.pages.flat().length ? <p className="mt-2 text-[11px] text-muted-foreground">{t("studio.exclusive_only")}</p> : null}
+            {cat !== "all" && stock.isFetched && !stock.data?.pages.flat().length ? <p className="mt-2 text-[11px] text-muted-foreground">{t("studio.exclusive_only")}</p> : null}
           </section>
 
           <section className="space-y-3">

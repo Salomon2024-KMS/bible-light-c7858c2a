@@ -11,6 +11,10 @@
 
 ## Réglages
 
+- **Programme → Fonds → Tous (298)** et l’éditeur proposent le même catalogue : 174 fonds BibleShow, 110 photos de la collection et 14 fonds originaux. Les miniatures ne sont pas des images supplémentaires.
+- **Partager → Tous (287)** affiche tous les fonds pleins : 11 compositions à grandes plages noires sont écartées uniquement du partage, sans supprimer les ressources de projection ni les photos simplement sombres.
+- La sélection de photos de la collection, la sortie locale, la restauration et l’export JPEG sont vérifiés sur le site. Les anciens paquets Android ne contiennent pas encore les 174 fonds BibleShow : reconstruire Android/Windows avec le contenu actuel de `public/bg-bibleshow/` avant livraison. Sur le web, ces fonds nécessitent leur chargement préalable pour être accessibles sans Internet ; aucun premier démarrage web entièrement hors ligne n’est garanti.
+
 - Dans **Programme → Style**, choisir **Bandeau bas** ou **Plein écran**, la police, sa taille, le flou, l’assombrissement et la couleur du texte (juste sous le flou). Le bandeau ajuste automatiquement le texte pour conserver le verset et sa référence dans la partie inférieure.
 - Dans **Programme → Fonds**, choisir **Transparent**, **Fond vert**, un fond habituel ou un visuel importé.
 - **Enregistrer et afficher** revient à **Affichage**, où les diapositives et les versets se sélectionnent pour la diffusion. Les corrections des réglages de l’élément actif mettent aussi à jour la sortie locale immédiatement. Les commandes restent dans la régie ; la fenêtre ouverte par **Ouvrir la projection** contient uniquement la sortie.

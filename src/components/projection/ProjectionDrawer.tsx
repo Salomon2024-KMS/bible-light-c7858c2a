@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Scan, Square } from "lucide-react";
 import {
   BG_CATEGORIES,
-  bibleshowBackgrounds,
-  exclusiveBackgrounds,
+  projectionBackgrounds,
   type BgCategory,
 } from "@/lib/backgrounds";
 import type { Book, Translation, Verse } from "@/lib/bible";
@@ -70,7 +69,7 @@ export function ProjectionDrawer({
 
   const photoList = useMemo(() => {
     const cat = bgCat === "all" ? undefined : bgCat;
-    return [...bibleshowBackgrounds(cat), ...exclusiveBackgrounds(cat)];
+    return projectionBackgrounds(cat);
   }, [bgCat]);
 
   if (!open) return null;
@@ -195,7 +194,7 @@ export function ProjectionDrawer({
                 onClick={() => setBgCat("all")}
                 className={`rounded-full px-2.5 py-1 text-xs ${bgCat === "all" ? "bg-gold text-gold-foreground font-semibold" : "projection-btn"}`}
               >
-                {t("projection.all")} ({photoList.length})
+                {t("projection.all")} ({projectionBackgrounds().length})
               </Button>
               {BG_CATEGORIES.map((c) => (
                 <Button
@@ -204,7 +203,7 @@ export function ProjectionDrawer({
                   onClick={() => setBgCat(c.id)}
                   className={`rounded-full px-2.5 py-1 text-xs ${bgCat === c.id ? "bg-gold text-gold-foreground font-semibold" : "projection-btn"}`}
                 >
-                  {c.emoji} {c.id}
+                  {c.emoji} {t(`studio.cat.${c.id}`)}
                 </Button>
               ))}
             </div>
@@ -214,8 +213,11 @@ export function ProjectionDrawer({
                 <Button
                   key={bg.id}
                   type="button"
+                  variant="ghost"
+                  aria-label={bg.id}
+                  aria-pressed={settings.bgId === bg.id}
                   onClick={() => onChangeSettings({ bgId: bg.id, bgUrl: bg.full })}
-                  className={`aspect-video overflow-hidden rounded-lg border transition ${
+                  className={`h-auto w-full aspect-video overflow-hidden rounded-lg border p-0 transition ${
                     settings.bgId === bg.id
                       ? "border-gold ring-2 ring-gold"
                       : "border-border/20 opacity-90 hover:opacity-100"
