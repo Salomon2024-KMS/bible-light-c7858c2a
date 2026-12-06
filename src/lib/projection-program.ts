@@ -1,6 +1,10 @@
 import { z } from "zod";
 import { projectionFrameSchema, type ProjectionFrame } from "./projection-sync";
-import { DEFAULT_PROJECTION_SETTINGS, loadProjectionQueue } from "./projection";
+import {
+  DEFAULT_PROJECTION_SETTINGS,
+  loadProjectionQueue,
+  type ProjectionSettings,
+} from "./projection";
 
 const sourceSchema = z.object({
   book: z.number().int(),
@@ -118,6 +122,30 @@ export function resolveProgramFrame(item: ProgramItem, media: ProjectionMedia[])
   return {
     ...item.frame,
     settings: { ...item.frame.settings, bgUrl: background?.url ?? item.frame.settings.bgUrl },
+  };
+}
+/** Change only the live item's saved presentation, retaining its text and source. */
+export function updateProgramPresentation(
+  program: ProjectionProgram,
+  activeId: string,
+  settings: ProjectionSettings,
+): ProjectionProgram {
+  return {
+    ...program,
+    items: program.items.map((item) =>
+      item.id !== activeId
+        ? item
+        : {
+            ...item,
+            frame: {
+              ...item.frame,
+              settings: {
+                ...settings,
+                bgUrl: settings.bgId.startsWith("custom-") ? "" : settings.bgUrl,
+              },
+            },
+          },
+    ),
   };
 }
 export function moveProgramItem(

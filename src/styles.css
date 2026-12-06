@@ -433,6 +433,21 @@ input[type="search"]::-webkit-search-results-decoration {
 .sacred-ray { animation: ray-pulse 3.2s ease-in-out infinite; }
 .sacred-flame { transform-origin: 23px 10px; animation: flame 2.4s ease-in-out infinite; }
 
+:root {
+  --projection-text-default: #ffffff;
+  --projection-text-ivory: #f5efeb;
+  --projection-text-gold: #f5c542;
+  --projection-text-yellow: #fff176;
+  --projection-text-amber: #ffd54f;
+  --projection-text-sky: #b3e5fc;
+}
+.projection-swatch-white { --projection-swatch: var(--projection-text-default); }
+.projection-swatch-ivory { --projection-swatch: var(--projection-text-ivory); }
+.projection-swatch-gold { --projection-swatch: var(--projection-text-gold); }
+.projection-swatch-yellow { --projection-swatch: var(--projection-text-yellow); }
+.projection-swatch-amber { --projection-swatch: var(--projection-text-amber); }
+.projection-swatch-sky { --projection-swatch: var(--projection-text-sky); }
+.projection-color-swatch { background-color: var(--projection-swatch); }
 .projection-stage {
   --projection-divider: oklch(0.98 0.008 85 / 0.35);
   --projection-key-green: #00ff00;
@@ -441,7 +456,7 @@ input[type="search"]::-webkit-search-results-decoration {
   color: oklch(0.98 0.008 85);
 }
 .projection-text {
-  color: oklch(0.98 0.008 85);
+  color: var(--projection-text-color, var(--projection-text-default));
   text-shadow: 0 3px 20px oklch(0.04 0.01 265 / 0.85), 0 1px 4px oklch(0.04 0.01 265 / 0.9);
 }
 .projection-ref {

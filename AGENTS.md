@@ -86,3 +86,4 @@ use the editor.
 - The public quiz uses only curated French local pools in `quiz-rounds.ts` (MC Réveil, true/false, heroes, the bundled book catalog and verbatim LSG Gospel extracts), never raw English encyclopedia or lexicon rows; this keeps questions and choices playable offline without translation fallback. Preserve MC Réveil text and answer positions; Gospel answers follow source book IDs, not MC Réveil part labels.
 
 - Projection programs and imported raster backgrounds persist in a dedicated IndexedDB store; scheduled items snapshot output frames and reference custom media by ID, so text and styling change atomically without bloating localStorage or exposing operator controls.
+- Projection uses Display for live selection and Program for preparation, backgrounds and styling; edits resolve the active item by ID and refresh output atomically, avoiding stale snapshots after saving.

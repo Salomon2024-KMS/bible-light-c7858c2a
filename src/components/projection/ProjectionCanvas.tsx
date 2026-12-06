@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { DEFAULT_PROJECTION_SETTINGS, SOLID_BACKDROPS, projectionPresentation } from "@/lib/projection";
 import type { ProjectionFrame } from "@/lib/projection-sync";
 
@@ -35,7 +35,7 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
   }, [presentation.lowerThird, frame.text, frame.secondText, frame.reference, frame.blackout, frame.clearText, settings.fontSize, settings.font]);
   const solidBackdrop = SOLID_BACKDROPS.find((s) => s.id === settings.bgId);
   const fontClass = settings.font === "display" ? "font-display" : settings.font === "sans" ? "font-sans" : "scripture";
-  return <div ref={stageRef} className={`projection-stage projection-canvas relative h-full w-full overflow-hidden select-none [container-type:size] ${presentation.backdrop === "transparent" ? "projection-transparent" : presentation.backdrop === "chroma" ? "projection-chroma" : ""}`}>
+  return <div ref={stageRef} style={{ "--projection-text-color": settings.textColor ?? "var(--projection-text-default)" } as CSSProperties} className={`projection-stage projection-canvas relative h-full w-full overflow-hidden select-none [container-type:size] ${presentation.backdrop === "transparent" ? "projection-transparent" : presentation.backdrop === "chroma" ? "projection-chroma" : ""}`}>
       {/* Backdrop layer */}
       {presentation.backdrop !== "background" ? null : solidBackdrop ? (
         <div aria-hidden className="absolute inset-0" style={{ background: solidBackdrop.css }} />

@@ -5,7 +5,9 @@ import {
   moveProgramItem,
   resolveProgramFrame,
   snapshotItem,
+  updateProgramPresentation,
 } from "./projection-program";
+import { projectionFrameSchema } from "./projection-sync";
 const frame = {
   text: "Bienvenue au culte\nChantons ensemble",
   secondText: "",
@@ -21,6 +23,38 @@ const frame = {
   },
 };
 describe("Programme de culte", () => {
+  it("updates only the active item's backdrop and text color without changing its content", () => {
+    const active = snapshotItem("text", "Rythme cardiaque", { ...frame, text: "Rythme cardiaque" });
+    const other = snapshotItem("text", "Annonces", frame);
+    const next = updateProgramPresentation({ name: "Culte", items: [active, other] }, active.id, {
+      ...DEFAULT_PROJECTION_SETTINGS,
+      bgId: "solid-black",
+      bgUrl: "",
+      textColor: "#fff176",
+      blur: 4,
+    });
+    const updated = next.items.find((item) => item.id === active.id);
+    expect(updated?.frame.text).toBe("Rythme cardiaque");
+    expect(updated?.frame.settings.bgId).toBe("solid-black");
+    expect(updated?.frame.settings.textColor).toBe("#fff176");
+    expect(updated?.frame.settings.blur).toBe(4);
+    expect(next.items.find((item) => item.id === other.id)).toBe(other);
+  });
+  it("transmits chosen text colors while accepting previously saved frames without a color", () => {
+    expect(
+      projectionFrameSchema.parse({
+        ...frame,
+        settings: { ...frame.settings, textColor: "#f5c542" },
+      }).settings.textColor,
+    ).toBe("#f5c542");
+    expect(projectionFrameSchema.safeParse(frame).success).toBe(true);
+    expect(
+      projectionFrameSchema.safeParse({
+        ...frame,
+        settings: { ...frame.settings, textColor: "url(unsafe)" },
+      }).success,
+    ).toBe(false);
+  });
   it("captures text and its dedicated backdrop/style independently of later changes", () => {
     const item = snapshotItem("text", "Accueil", frame);
     frame.settings.fontSize = 64;

@@ -2,9 +2,9 @@
 
 ## Réglages
 
-- Dans **Style**, choisir **Bandeau bas** ou **Plein écran**. Le bandeau ajuste automatiquement le texte pour conserver le verset et sa référence dans la partie inférieure.
-- Dans **Fonds**, choisir **Transparent**, **Fond vert** ou un fond habituel.
-- Préparer le passage et les réglages, puis cliquer **Envoyer en direct**. Les commandes restent dans la régie ; la fenêtre ouverte par **Ouvrir la projection** contient uniquement la sortie.
+- Dans **Programme → Style**, choisir **Bandeau bas** ou **Plein écran**, la police, sa taille, le flou, l’assombrissement et la couleur du texte (juste sous le flou). Le bandeau ajuste automatiquement le texte pour conserver le verset et sa référence dans la partie inférieure.
+- Dans **Programme → Fonds**, choisir **Transparent**, **Fond vert**, un fond habituel ou un visuel importé.
+- **Enregistrer et afficher** revient à **Affichage**, où les diapositives et les versets se sélectionnent pour la diffusion. Les corrections des réglages de l’élément actif mettent aussi à jour la sortie locale immédiatement. Les commandes restent dans la régie ; la fenêtre ouverte par **Ouvrir la projection** contient uniquement la sortie.
 - **Fond seul** retire le texte ; **Écran noir** produit volontairement un écran opaque, même en mode transparent.
 
 ## vMix / OBS / NDI
@@ -28,7 +28,7 @@ Ces réglages ont été vérifiés dans les deux fenêtres du navigateur, sans c
 1. Depuis la régie, se connecter puis ouvrir **Partager le direct → Démarrer le direct**.
 2. Copier le lien public, partager son QR code ou transmettre le code court `LGT-…` (six caractères après le tiret pour réduire les collisions et les devinettes).
 3. Le spectateur ouvre le lien sans compte, ou **Projection Bible Light → Rejoindre un direct** et saisit le code.
-4. **Suivre automatiquement les versets** est activé par défaut : les changements sont envoyés au direct et à la sortie locale. Le désactiver pour préparer un passage avant **Envoyer en direct**.
+4. **Suivre automatiquement les versets** est activé par défaut : les changements sont envoyés au direct et à la sortie locale. Le désactiver pour préparer un passage avant **Envoyer en direct** sur le direct distant ; la sortie locale suit toujours les corrections de la régie.
 5. **Arrêter le partage** invalide immédiatement la session côté serveur ; les écrans distants cessent d’afficher le verset à leur prochaine actualisation. La sortie locale reste indépendante.
 
 Le spectateur récupère immédiatement le dernier écran conservé, puis vérifie les changements environ chaque seconde (actualisation séquentielle, sans WebSocket dans cette première version). Aucun délai inférieur à 100 ms n’est garanti : la latence dépend du réseau et un onglet en arrière-plan peut être ralenti. Après une coupure, la lecture reprend au dernier écran, sans rejouer les versets manqués. Une régie sans nouvelles depuis 45 secondes est signalée comme déconnectée ; le dernier verset reste visible.
@@ -47,9 +47,9 @@ Le partage expose aussi un lien `app.biblelight.app://projection/live?remote=…
 
 ## Programme de culte et visuels personnels
 
-- **Programme** remplace la File : nom enregistré automatiquement sur cet appareil, versets capturés avec leurs deux versions et réglages, et diapositives **Titre + Texte** avec leur propre fond.
-- **Fonds → Mes arrière-plans → Importer des visuels** accepte les images JPG, PNG et WebP. Les images sont optimisées à 1 920 pixels sur le plus grand côté et conservées localement ; elles ne sont pas envoyées dans le compte ni sur Internet. La capacité dépend de l’espace de stockage disponible.
-- Les flèches montent/descendent les éléments. Le bouton de lecture de chaque élément, ou les flèches précédent/suivant du programme, envoie immédiatement son texte et son fond ensemble à la sortie locale. Modifier un texte reste une préparation : le sélectionner de nouveau pour le diffuser.
+- Les deux volets sont **Affichage** (diapositives, sélection de versets et pilotage) et **Programme** (préparation, fonds et style). Le nom reste enregistré sur cet appareil ; les versets conservent leurs deux versions et réglages, les diapositives leur **Titre + Texte + fond + style**.
+- **Programme → Fonds → Mes arrière-plans → Importer des visuels** accepte les images JPG, PNG et WebP. Les images sont optimisées à 1 920 pixels sur le plus grand côté et conservées localement ; elles ne sont pas envoyées dans le compte ni sur Internet. La capacité dépend de l’espace de stockage disponible.
+- Les flèches montent/descendent les éléments. **Enregistrer** une diapositive revient à **Affichage** et active son texte et son fond ensemble. Une correction enregistrée du texte actif ne nécessite plus de recliquer sur la diapositive ; les corrections de fond/style sont répercutées et conservées dans cet élément, sans modifier les autres diapositives.
 - Un fond utilisé dans le programme ou la projection actuelle ne peut pas être supprimé. Retirer les éléments qui l’utilisent et choisir un autre fond avant sa suppression.
 - La sauvegarde utilise le stockage local du navigateur/de l’application. Effacer les données de l’application ou du navigateur la supprime ; les programmes ne sont pas synchronisés entre appareils. L’ancienne file de versets est conservée et son texte est résolu lorsque la Bible correspondante est disponible.
 - **Limite du direct par lien : les visuels importés restent locaux.** Le démarrage distant est désactivé avec un fond personnel ; pendant un partage existant, un élément avec ce fond apparaît sur l’écran local mais n’est pas transmis au public distant, qui conserve le dernier élément compatible. Choisir un fond de la collection ou un fond uni pour diffuser le programme à distance.

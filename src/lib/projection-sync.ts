@@ -7,6 +7,7 @@ export const projectionFrameSchema = z.object({
   settings: z.object({
     bgId: z.string(), bgUrl: z.string(), overlay: z.number().min(0).max(0.9),
     blur: z.number().min(0).max(16), fontSize: z.number().min(22).max(96),
+    textColor: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
     font: z.enum(["serif", "sans", "display"]), align: z.enum(["center", "left"]),
     showRef: z.boolean(), secondTr: z.string(),
     layout: z.enum(["full", "lower-third"]).default("full"),

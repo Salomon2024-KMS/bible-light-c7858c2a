@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -23,6 +23,7 @@ import {
 import { SOLID_BACKDROPS, type ProjectionSettings } from "@/lib/projection";
 import { bibleshowBackgrounds, exclusiveBackgrounds } from "@/lib/backgrounds";
 import { ProjectionCanvas } from "./ProjectionCanvas";
+import { ProjectionStyleControls } from "./ProjectionStyleControls";
 interface Props {
   settings: ProjectionSettings;
   program: ProjectionProgram;
@@ -32,11 +33,17 @@ interface Props {
   canAddVerse: boolean;
   onName: (name: string) => void;
   onAddVerse: () => void;
-  onText: (title: string, text: string, id?: string, settings?: ProjectionSettings) => void;
+  onText: (
+    title: string,
+    text: string,
+    id?: string,
+    settings?: ProjectionSettings,
+  ) => Promise<void>;
   onMove: (id: string, direction: -1 | 1) => void;
   onRemove: (id: string) => void;
   onClear: () => void;
   onPlay: (item: ProgramItem) => void;
+  onEditing: (editing: boolean) => void;
 }
 export function ProjectionProgramPanel({
   settings,
@@ -52,9 +59,14 @@ export function ProjectionProgramPanel({
   onRemove,
   onClear,
   onPlay,
+  onEditing,
 }: Props) {
   const { t } = useI18n();
   const [editing, setEditing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => {
+    onEditing(editing);
+  }, [editing, onEditing]);
   const [editId, setEditId] = useState<string | undefined>();
   const [title, setTitle] = useState("");
   const [text, setText] = useState("");
@@ -66,7 +78,7 @@ export function ProjectionProgramPanel({
     if (item) onPlay(item);
   };
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       <label className="block space-y-1">
         <span className="text-xs opacity-75">{t("projection.programName")}</span>
         <input
@@ -99,12 +111,20 @@ export function ProjectionProgramPanel({
       </div>
       {editing && (
         <form
+          id="projection-text-editor"
           className="space-y-3 border-y border-border py-3"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
             if (!text.trim()) return;
-            onText(title.trim(), text.trim(), editId, draftSettings);
-            setEditing(false);
+            setSaving(true);
+            try {
+              await onText(title.trim(), text.trim(), editId, draftSettings);
+              setEditing(false);
+            } catch {
+              /* The parent displays the storage error; retain the draft. */
+            } finally {
+              setSaving(false);
+            }
           }}
         >
           <label className="block space-y-1">
@@ -122,7 +142,7 @@ export function ProjectionProgramPanel({
             <textarea
               aria-label={t("projection.slideText")}
               required
-              rows={6}
+              rows={3}
               value={text}
               onChange={(e) => setText(e.target.value)}
               className="w-full resize-y rounded-md border border-border bg-background p-2 text-foreground"
@@ -170,6 +190,10 @@ export function ProjectionProgramPanel({
               </optgroup>
             </select>
           </label>
+          <ProjectionStyleControls
+            settings={draftSettings}
+            onChangeSettings={(patch) => setDraftSettings((prev) => ({ ...prev, ...patch }))}
+          />
           <div className="aspect-video overflow-hidden rounded-md">
             <ProjectionCanvas
               frame={{
@@ -185,7 +209,7 @@ export function ProjectionProgramPanel({
             />
           </div>
           <div className="flex gap-2">
-            <Button size="sm" type="submit" disabled={busy || !text.trim()}>
+            <Button size="sm" type="submit" disabled={busy || saving || !text.trim()}>
               <Save />
               {t("projection.saveSlide")}
             </Button>
