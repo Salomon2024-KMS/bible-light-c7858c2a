@@ -36,6 +36,13 @@
       "when": 1795935291316,
       "tag": "0004_active_top100_and_offline_activity_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796541145665,
+      "tag": "0005_projection_remote_sessions",
+      "breakpoints": true
     }
   ]
 }

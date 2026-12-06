@@ -21,6 +21,7 @@ export type Database = {
           event_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           day: string
@@ -41,17 +42,18 @@ export type Database = {
           actor_email: string
           actor_id: string
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           target: string
           via_ai: boolean
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_email?: string
           actor_id: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           target?: string
           via_ai?: boolean
@@ -61,7 +63,7 @@ export type Database = {
           actor_email?: string
           actor_id?: string
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           target?: string
           via_ai?: boolean
@@ -73,16 +75,17 @@ export type Database = {
           created_at: string
           id: string
           msg_id: string
-          parts: Json
+          parts: NonNullable<Json>
           role: string
           thread_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
           msg_id: string
-          parts: Json
+          parts: NonNullable<Json>
           role: string
           thread_id: string
           user_id?: string
@@ -91,7 +94,7 @@ export type Database = {
           created_at?: string
           id?: string
           msg_id?: string
-          parts?: Json
+          parts?: NonNullable<Json>
           role?: string
           thread_id?: string
           user_id?: string
@@ -112,6 +115,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -132,6 +136,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -157,6 +162,7 @@ export type Database = {
           user_id: string
           verse: number
         }
+        ComputedFields: never
         Insert: {
           book: number
           chapter: number
@@ -184,6 +190,7 @@ export type Database = {
           osis: string
           testament: string
         }
+        ComputedFields: never
         Insert: {
           chapters: number
           name_en: string
@@ -213,6 +220,7 @@ export type Database = {
           verse: number
           votes: number
         }
+        ComputedFields: never
         Insert: {
           book: number
           chapter: number
@@ -248,6 +256,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -282,6 +291,7 @@ export type Database = {
           slug: string
           verse: number
         }
+        ComputedFields: never
         Insert: {
           book: number
           chapter: number
@@ -311,6 +321,7 @@ export type Database = {
           title: string
           verse: number | null
         }
+        ComputedFields: never
         Insert: {
           book?: number | null
           chapter?: number | null
@@ -347,6 +358,7 @@ export type Database = {
           user_id: string
           verse: number
         }
+        ComputedFields: never
         Insert: {
           book: number
           chapter: number
@@ -378,6 +390,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -411,6 +424,7 @@ export type Database = {
           sort: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           author?: string | null
           category?: string
@@ -441,6 +455,7 @@ export type Database = {
           number: number
           title: string | null
         }
+        ComputedFields: never
         Insert: {
           book_id: string
           content?: string
@@ -473,6 +488,7 @@ export type Database = {
           track_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           day?: string
           id?: string
@@ -501,6 +517,7 @@ export type Database = {
           title: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           artist?: string
@@ -541,6 +558,7 @@ export type Database = {
           user_id: string
           verse: number
         }
+        ComputedFields: never
         Insert: {
           book: number
           chapter: number
@@ -584,6 +602,7 @@ export type Database = {
           user_id: string
           verse: number
         }
+        ComputedFields: never
         Insert: {
           book: number
           chapter: number
@@ -626,6 +645,7 @@ export type Database = {
           slug: string
           verse_count: number
         }
+        ComputedFields: never
         Insert: {
           also_called?: string[] | null
           birth_year?: number | null
@@ -679,6 +699,7 @@ export type Database = {
           slug: string
           verse_count: number
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           description?: string | null
@@ -718,6 +739,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category?: string
           content?: string
@@ -744,19 +766,57 @@ export type Database = {
         }
         Relationships: []
       }
+      projection_sessions: {
+        Row: {
+          active: boolean
+          code: string
+          expires_at: string
+          frame: NonNullable<Json>
+          id: string
+          owner_id: string
+          revision: number
+          updated_at: string
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          expires_at?: string
+          frame: NonNullable<Json>
+          id?: string
+          owner_id: string
+          revision?: number
+          updated_at?: string
+          viewer_id?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          expires_at?: string
+          frame?: NonNullable<Json>
+          id?: string
+          owner_id?: string
+          revision?: number
+          updated_at?: string
+          viewer_id?: string
+        }
+        Relationships: []
+      }
       quiz_progress: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           updated_at?: string
           user_id?: string
         }
@@ -772,6 +832,7 @@ export type Database = {
           seconds: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           book: number
           chapter: number
@@ -796,17 +857,18 @@ export type Database = {
         Row: {
           completed: number[]
           created_at: string
-          days: Json
+          days: NonNullable<Json>
           id: string
           thread_id: string | null
           title: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed?: number[]
           created_at?: string
-          days?: Json
+          days?: NonNullable<Json>
           id?: string
           thread_id?: string | null
           title?: string
@@ -816,7 +878,7 @@ export type Database = {
         Update: {
           completed?: number[]
           created_at?: string
-          days?: Json
+          days?: NonNullable<Json>
           id?: string
           thread_id?: string | null
           title?: string
@@ -834,6 +896,7 @@ export type Database = {
           user_id: string
           verse: number
         }
+        ComputedFields: never
         Insert: {
           book: number
           chapter: number
@@ -858,7 +921,7 @@ export type Database = {
           definition_fr: string | null
           derivation: string | null
           derivation_fr: string | null
-          i18n: Json
+          i18n: NonNullable<Json>
           id: string
           kjv_def: string | null
           kjv_def_fr: string | null
@@ -868,12 +931,13 @@ export type Database = {
           pronunciation: string | null
           translit: string | null
         }
+        ComputedFields: never
         Insert: {
           definition?: string | null
           definition_fr?: string | null
           derivation?: string | null
           derivation_fr?: string | null
-          i18n?: Json
+          i18n?: NonNullable<Json>
           id: string
           kjv_def?: string | null
           kjv_def_fr?: string | null
@@ -888,7 +952,7 @@ export type Database = {
           definition_fr?: string | null
           derivation?: string | null
           derivation_fr?: string | null
-          i18n?: Json
+          i18n?: NonNullable<Json>
           id?: string
           kjv_def?: string | null
           kjv_def_fr?: string | null
@@ -909,6 +973,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           count?: number
           day?: string
@@ -936,6 +1001,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           current_period_end?: string | null
           plan?: string
@@ -966,6 +1032,7 @@ export type Database = {
           subject: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string
@@ -1001,6 +1068,7 @@ export type Database = {
           sort: number
           source_url: string | null
         }
+        ComputedFields: never
         Insert: {
           has_strongs?: boolean
           id: string
@@ -1029,6 +1097,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1054,6 +1123,7 @@ export type Database = {
           translation_id: string
           verse: number
         }
+        ComputedFields: never
         Insert: {
           book: number
           chapter: number
@@ -1088,6 +1158,7 @@ export type Database = {
           verse: number
           word: string
         }
+        ComputedFields: never
         Insert: {
           book: number
           chapter: number
@@ -1112,6 +1183,7 @@ export type Database = {
           translation_id: string
           verse: number
         }
+        ComputedFields: never
         Insert: {
           book: number
           chapter: number
@@ -1150,12 +1222,17 @@ export type Database = {
         Returns: boolean
       }
       hidden_builtin_tracks: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           id: string
         }[]
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      publish_projection_frame: {
+        Args: { p_frame: Json; p_id: string }
+        Returns: boolean
+      }
+      read_projection_session: { Args: { p_key: string }; Returns: Json }
       search_verses: {
         Args: { lim?: number; q: string; tr: string }
         Returns: {
@@ -1165,6 +1242,8 @@ export type Database = {
           verse: number
         }[]
       }
+      start_projection_session: { Args: { p_frame: Json }; Returns: Json }
+      stop_projection_session: { Args: { p_id: string }; Returns: boolean }
       strong_book_stats: {
         Args: { sid: string }
         Returns: {

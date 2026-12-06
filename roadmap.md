@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Projection distante : lien public + code court, accès spectateur sans compte, régie seule autorisée à publier, reprise après coupure et arrêt du partage ; préserver la sortie locale hors ligne et vérifier deux navigateurs indépendants.
+
 - [x] Option A du Quiz : cinq catégories françaises locales (Grand Quiz 450 questions, Vrai/Faux, Héros, Livres, Jésus & Évangiles), corrections immédiates ; six tests réussis et 100 réponses parcourues sur deux tailles d’écran, sans source anglophone ni erreur d’exécution. Site à republier ; versions installées à reconstruire lors de leur prochaine livraison.
 
 - [x] Préparation Windows autonome 1.1.0 : interface SPA et corpus local au packaging, service local isolé, musique/compte/IA conservés en ligne ; 28 tests réussis, Jean 3:16 envoyé à la sortie sans commandes avec réseau externe bloqué dans le navigateur. Aucun fichier Android modifié.
