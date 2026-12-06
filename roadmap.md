@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Projection distante : lien public + code court, accès spectateur sans compte, régie seule autorisée à publier, reprise après coupure et arrêt du partage ; préserver la sortie locale hors ligne et vérifier deux navigateurs indépendants.
+- [x] Projection distante : lien public + code court + QR, spectateurs sans compte, actualisation environ chaque seconde, suivi automatique ou préparation/envoi manuel ; 11 tests unitaires et parcours réel entre navigateurs indépendants réussis, commandes anonymes refusées et arrêt/reconnexion vérifiés. Site à republier ; applications installées à reconstruire lors de leur prochaine livraison.
 
 - [x] Option A du Quiz : cinq catégories françaises locales (Grand Quiz 450 questions, Vrai/Faux, Héros, Livres, Jésus & Évangiles), corrections immédiates ; six tests réussis et 100 réponses parcourues sur deux tailles d’écran, sans source anglophone ni erreur d’exécution. Site à republier ; versions installées à reconstruire lors de leur prochaine livraison.
 

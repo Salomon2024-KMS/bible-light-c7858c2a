@@ -45,6 +45,9 @@ import { Button } from "@/components/ui/button";
 import { ProjectionCanvas } from "@/components/projection/ProjectionCanvas";
 import { openProjectionChannel, type ProjectionFrame } from "@/lib/projection-sync";
 import { ProjectionDrawer, type DrawerTab } from "@/components/projection/ProjectionDrawer";
+import { ProjectionRemoteControls } from "@/components/projection/ProjectionRemoteControls";
+import { useRemoteProjection } from "@/hooks/useRemoteProjection";
+import { useAuth } from "@/hooks/useAuth";
 
 const searchSchema = z.object({
   t: z.string().optional(),
@@ -77,6 +80,7 @@ export const Route = createFileRoute("/projection")({
 
 function ProjectionPage() {
   const { t, locale } = useI18n();
+  const { user } = useAuth();
   const search = Route.useSearch();
   const preferredTr = usePreferredTranslation() || DEFAULT_TR;
 
@@ -249,6 +253,9 @@ function ProjectionPage() {
   const [session, setSession] = useState("");
   const [connected, setConnected] = useState(false);
   const [popupBlocked, setPopupBlocked] = useState(false);
+  const [publishedFrame, setPublishedFrame] = useState<ProjectionFrame | null>(null);
+  const [remoteAuto, setRemoteAuto] = useState(true);
+  const remote = useRemoteProjection(publishedFrame, user?.id);
   const channelRef = useRef<ReturnType<typeof openProjectionChannel> | null>(null);
   const liveRef = useRef<ProjectionFrame | null>(null);
   const outputRef = useRef<Window | null>(null);
@@ -259,6 +266,13 @@ function ProjectionPage() {
     reference: refText, translation: trName, secondTranslation: secondTrName,
     settings, blackout, clearText,
   };
+  const frameKey = JSON.stringify(frame);
+  useEffect(() => {
+    if (!remote.session || !remoteAuto || !activeVerse) return;
+    liveRef.current = frame;
+    setPublishedFrame(frame);
+    channelRef.current?.send({ type: "frame", frame });
+  }, [frameKey, remote.session?.id, remoteAuto]);
   useEffect(() => { setSession(crypto.randomUUID()); }, []);
   useEffect(() => {
     if (!session) return;
@@ -276,16 +290,19 @@ function ProjectionPage() {
   useEffect(() => {
     if (!activeVerse || liveRef.current) return;
     liveRef.current = frame;
+    setPublishedFrame(frame);
     channelRef.current?.send({ type: "frame", frame });
   }, [activeVerse, session]);
   useEffect(() => {
     if (!liveRef.current) return;
     liveRef.current = { ...liveRef.current, blackout, clearText };
+    setPublishedFrame(liveRef.current);
     channelRef.current?.send({ type: "frame", frame: liveRef.current });
   }, [blackout, clearText]);
   const sendLive = () => {
     if (!activeVerse) return;
     liveRef.current = frame;
+    setPublishedFrame(frame);
     channelRef.current?.send({ type: "frame", frame });
   };
   const openOutput = () => {
@@ -313,6 +330,7 @@ function ProjectionPage() {
         {!solo && <>
           <Button variant="secondary" size="sm" onClick={openOutput} disabled={!session}><MonitorPlay />{t("projection.openOutput")}</Button>
           <Button size="sm" onClick={sendLive} disabled={!activeVerse}><Send />{t("projection.sendLive")}</Button>
+          <ProjectionRemoteControls remote={remote} frame={frame} signedIn={Boolean(user)} auto={remoteAuto} onAuto={setRemoteAuto} />
           <span role="status" className="text-xs">{t(popupBlocked ? "projection.popupBlocked" : connected ? "projection.connected" : "projection.disconnected")}</span>
         </>}
       </div>

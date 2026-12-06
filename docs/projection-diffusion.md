@@ -9,7 +9,9 @@
 
 ## vMix / OBS / NDI
 
-La synchronisation actuelle est locale entre fenêtres du **même navigateur et du même profil**, avec la même origine et le même identifiant de session. Coller l’adresse dans le navigateur intégré de vMix ou OBS ne suffit donc pas : il ne partage pas ce canal. La synchronisation n’est pas un transport vidéo ni un émetteur NDI.
+**Ouvrir la projection** utilise toujours une synchronisation locale entre fenêtres du même navigateur et du même profil, même sans Internet. Son lien local ne fonctionne pas dans un autre navigateur.
+
+**Partager le direct** crée maintenant un lien distant, utilisable dans un autre navigateur, y compris une source navigateur compatible dans OBS/vMix. Il transmet le texte et les réglages de sortie, pas une vidéo ni un flux NDI. Vérifier le rendu et l’alpha dans le logiciel de diffusion réel.
 
 Pour diffuser maintenant : capturer **uniquement la fenêtre publique** du navigateur dans le logiciel de diffusion. Choisir **Fond vert** dans Bible Light, puis appliquer une incrustation chromatique sur la source capturée dans vMix/OBS. Ne jamais capturer la régie ou tout le bureau si les commandes doivent rester privées.
 
@@ -20,3 +22,17 @@ Pour transmettre en NDI, utiliser un outil de capture NDI externe approprié à 
 ## Livraison et limites
 
 Ces réglages ont été vérifiés dans les deux fenêtres du navigateur, sans commandes dans la sortie. Les essais vMix/NDI sur Windows et vidéoprojecteur nécessitent le matériel et les logiciels correspondants. Publier le site pour la version Windows connectée ; reconstruire et signer Android avant distribution des changements embarqués. Aucun émetteur NDI natif n’est ajouté.
+
+## Direct distant par lien ou code
+
+1. Depuis la régie, se connecter puis ouvrir **Partager le direct → Démarrer le direct**.
+2. Copier le lien public, partager son QR code ou transmettre le code court `LGT-…` (six caractères après le tiret pour réduire les collisions et les devinettes).
+3. Le spectateur ouvre le lien sans compte, ou **Projection Bible Light → Rejoindre un direct** et saisit le code.
+4. **Suivre automatiquement les versets** est activé par défaut : les changements sont envoyés au direct et à la sortie locale. Le désactiver pour préparer un passage avant **Envoyer en direct**.
+5. **Arrêter le partage** invalide immédiatement la session côté serveur ; les écrans distants cessent d’afficher le verset à leur prochaine actualisation. La sortie locale reste indépendante.
+
+Le spectateur récupère immédiatement le dernier écran conservé, puis vérifie les changements environ chaque seconde (actualisation séquentielle, sans WebSocket dans cette première version). Aucun délai inférieur à 100 ms n’est garanti : la latence dépend du réseau et un onglet en arrière-plan peut être ralenti. Après une coupure, la lecture reprend au dernier écran, sans rejouer les versets manqués. Une régie sans nouvelles depuis 45 secondes est signalée comme déconnectée ; le dernier verset reste visible.
+
+Le compte créateur est seul autorisé à publier et arrêter. Le lien et le code donnent un accès en lecture seule à toute personne qui les possède : ne pas les partager pour une réunion confidentielle. Ils expirent après douze heures ; démarrer un autre direct termine le précédent du même compte. Aucun microphone, musique, vidéo, nom de compte ou commande de régie n’est envoyé.
+
+Internet est nécessaire des deux côtés pour ce partage. La projection locale et la lecture Windows autonome restent disponibles sans Internet. Le site doit être republié ; les applications Android/Windows déjà installées doivent être reconstruites pour recevoir ces nouveaux contrôles.

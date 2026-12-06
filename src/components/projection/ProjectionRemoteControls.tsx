@@ -1,0 +1,80 @@
+import { useEffect, useState } from "react";
+import { useNavigate, Link } from "@tanstack/react-router";
+import { Copy, LogIn, QrCode, Share2, Square, Radio, LoaderCircle } from "lucide-react";
+import QRCode from "qrcode";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useI18n } from "@/i18n/I18nProvider";
+import { projectionShareUrl, readRemoteProjection } from "@/lib/projection-remote";
+import type { useRemoteProjection } from "@/hooks/useRemoteProjection";
+import type { ProjectionFrame } from "@/lib/projection-sync";
+
+export function ProjectionRemoteControls({ remote, frame, signedIn, auto, onAuto }: {
+  remote: ReturnType<typeof useRemoteProjection>; frame: ProjectionFrame; signedIn: boolean;
+  auto: boolean; onAuto: (enabled: boolean) => void;
+}) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const [shareOpen, setShareOpen] = useState(false);
+  const [joinOpen, setJoinOpen] = useState(false);
+  const [code, setCode] = useState("");
+  const [joinBusy, setJoinBusy] = useState(false);
+  const [joinError, setJoinError] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
+  const [qr, setQr] = useState("");
+  const url = remote.session ? projectionShareUrl(remote.session.viewerId) : "";
+  useEffect(() => {
+    let active = true;
+    setQr(""); setCopied(false); setCopyError(false);
+    if (url) void QRCode.toDataURL(url, { width: 200, margin: 2 }).then((image) => { if (active) setQr(image); }).catch(() => {});
+    return () => { active = false; };
+  }, [url]);
+  const join = async () => {
+    if (!code.trim() || joinBusy) return;
+    setJoinBusy(true); setJoinError(false);
+    try {
+      const result = await readRemoteProjection(code);
+      if (result?.status !== "live") { setJoinError(true); return; }
+      await navigate({ to: "/projection/live", search: { remote: result.viewerId } });
+    } catch { setJoinError(true); }
+    finally { setJoinBusy(false); }
+  };
+  return <>
+    <Button size="sm" variant="secondary" onClick={() => setShareOpen(true)}><Share2 />{t("projection.remoteShare")}</Button>
+    <Button size="sm" variant="ghost" onClick={() => setJoinOpen(true)}><LogIn />{t("projection.remoteJoin")}</Button>
+    {remote.session && <span className="text-xs" role="status">{t(remote.online ? "projection.remoteLive" : "projection.remoteRetry")}</span>}
+    <Dialog open={shareOpen} onOpenChange={setShareOpen}>
+      <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
+        <DialogHeader><DialogTitle>{t("projection.remoteShare")}</DialogTitle>
+          <DialogDescription>{t("projection.remoteAccess")}</DialogDescription></DialogHeader>
+        {!signedIn ? <Button asChild><Link to="/auth"><LogIn />{t("projection.remoteSignIn")}</Link></Button> : !remote.session ?
+          <Button disabled={remote.busy || !frame.text} onClick={() => void remote.start(frame)}>{remote.busy ? <LoaderCircle className="animate-spin" /> : <Radio />}{t("projection.remoteStart")}</Button> : <>
+          <p className="text-center text-2xl font-semibold">{remote.session.code}</p>
+          {qr && <img src={qr} width={200} height={200} className="mx-auto" alt={t("projection.remoteQr")} />}
+          <label className="grid gap-2 text-sm">{t("projection.remoteLink")}<Input value={url} readOnly onFocus={(event) => event.target.select()} /></label>
+          <Button variant="secondary" onClick={() => {
+            void navigator.clipboard.writeText(url).then(() => { setCopied(true); setCopyError(false); }).catch(() => { setCopied(false); setCopyError(true); });
+          }}><Copy />{t(copied ? "projection.remoteCopied" : "projection.remoteCopy")}</Button>
+          {copyError && <p className="text-sm text-destructive" role="alert">{t("projection.remoteCopyError")}</p>}
+          <label className="flex items-center justify-between gap-3 text-sm">{t("projection.remoteAuto")}<Switch checked={auto} onCheckedChange={onAuto} /></label>
+          <p className="text-xs text-muted-foreground">{t("projection.remoteExpires")}</p>
+          <Button variant="destructive" disabled={remote.busy} onClick={() => void remote.stop()}><Square />{t("projection.remoteStop")}</Button>
+        </>}
+        {remote.error && <p className="text-sm text-destructive" role="alert">{t("projection.remoteError")}</p>}
+      </DialogContent>
+    </Dialog>
+    <Dialog open={joinOpen} onOpenChange={setJoinOpen}>
+      <DialogContent className="w-[calc(100%-2rem)]">
+        <DialogHeader><DialogTitle>{t("projection.remoteJoin")}</DialogTitle><DialogDescription>{t("projection.remoteCodeLabel")}</DialogDescription></DialogHeader>
+        <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); void join(); }}>
+          <label className="grid gap-2 text-sm">{t("projection.remoteCodeLabel")}<Input autoComplete="off" maxLength={50} value={code} onChange={(event) => { setCode(event.target.value); setJoinError(false); }} placeholder={t("projection.remoteCodeExample")} /></label>
+          <Button disabled={joinBusy || !code.trim()} type="submit">{joinBusy ? <LoaderCircle className="animate-spin" /> : <QrCode />}{t("projection.remoteJoin")}</Button>
+          {joinError && <p className="text-sm text-destructive" role="alert">{t("projection.remoteInvalid")}</p>}
+        </form>
+      </DialogContent>
+    </Dialog>
+  </>;
+}
