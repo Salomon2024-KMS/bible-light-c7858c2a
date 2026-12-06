@@ -16,19 +16,19 @@ export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   head: () => ({
     meta: [
-      { title: "Bible Light — Bible gratuite hors ligne, étude et projection culte" },
+      { title: "Bible Light — Lire. Comprendre. Explorer. Vivre." },
       {
         name: "description",
         content:
-          "Application biblique 100 % gratuite, sans publicité et hors ligne : 9 versions françaises (Segond 21, Parole Vivante, BDS, BFC, PDV, Jérusalem, LSG 1910), projection culte, dictionnaire Strong, commentaires et brochures.",
+          "Bible Light est une plateforme biblique moderne et multilingue pour lire, comprendre, étudier et mémoriser la Bible.",
       },
-      { property: "og:title", content: "Bible Light — Bible gratuite hors ligne, étude et projection culte" },
+      { property: "og:title", content: "Bible Light — Lire. Comprendre. Explorer. Vivre." },
       { property: "og:url", content: "https://bible-light.lovable.app/" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       {
         property: "og:description",
-        content: "Lisez la Bible gratuitement hors ligne en 9 versions françaises sans publicité, projetez vos versets au culte et étudiez avec Strong et commentaires.",
+        content: "Lire, comprendre, étudier et mémoriser la Bible, en huit langues.",
       },
     ],
     links: [{ rel: "canonical", href: "https://bible-light.lovable.app/" }],
