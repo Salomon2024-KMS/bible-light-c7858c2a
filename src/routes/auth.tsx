@@ -1,6 +1,6 @@
 import { isMobileApp } from "@/lib/mobile-app";
 import { PasswordInput } from "@/components/auth/PasswordInput";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, ArrowRight, Loader2, MailCheck } from "lucide-react";
@@ -21,11 +21,16 @@ import { executeRecaptcha, loadRecaptchaScript } from "@/lib/recaptcha-client";
 import type { RecaptchaAction } from "@/lib/recaptcha-policy";
 import { getRecaptchaSiteKey, verifyRecaptchaToken } from "@/lib/recaptcha.functions";
 import logo from "@/assets/bible-light-logo.png.asset.json";
+import { clearAuthReturn, getAuthReturn, rememberAuthReturn, safeAuthReturn } from "@/lib/auth-return";
 
 const isMobile = isMobileApp;
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => {
+    const redirect = safeAuthReturn(search["redirect"]);
+    return redirect ? { redirect } : {};
+  },
   head: () => ({
     meta: [
       { title: "Connexion — Bible Light" },
@@ -62,6 +67,16 @@ function AuthPage() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { redirect } = Route.useSearch();
+  const returnTarget = useRef<string | null>(null);
+  const returnAfterSignIn = useCallback(async () => {
+    // The auth event and the form promise can finish in either order.
+    const href = returnTarget.current ?? getAuthReturn(redirect);
+    returnTarget.current = href;
+    await navigate({ href, replace: true });
+    clearAuthReturn();
+  }, [navigate, redirect]);
+  useEffect(() => { if (redirect) rememberAuthReturn(redirect); }, [redirect]);
   const [mode, setMode] = useState<"in" | "up">("in");
   const [step, setStep] = useState<"form" | "verify" | "reset">("form");
   const [email, setEmail] = useState("");
@@ -139,11 +154,11 @@ function AuthPage() {
       if (mode === "in") {
         const { error } = await withTimeout(supabase.auth.signInWithPassword({ email, password }));
         if (error) setMsg(friendly(error.message));
-        else navigate({ to: "/bible" });
+        else void returnAfterSignIn();
       } else {
         const { data, error } = await withTimeout(supabase.auth.signUp({ email, password }));
         if (error) setMsg(friendly(error.message));
-        else if (data.session) navigate({ to: "/bible" });
+        else if (data.session) void returnAfterSignIn();
         else {
           setStep("verify");
           setResendIn(30);
@@ -164,7 +179,7 @@ function AuthPage() {
     try {
       const { error } = await withTimeout(supabase.auth.verifyOtp({ email, token: otp, type: "signup" }));
       if (error) setMsg(isNetworkError(error.message) ? t("auth.offline") : t("auth.code_invalid"));
-      else navigate({ to: "/bible" });
+      else void returnAfterSignIn();
     } catch (err) {
       setMsg(friendly(err instanceof Error ? err.message : undefined));
     } finally {
@@ -220,7 +235,7 @@ function AuthPage() {
       if (v.error) { setMsg(isNetworkError(v.error.message) ? t("auth.offline") : t("auth.code_invalid")); return; }
       const u = await withTimeout(supabase.auth.updateUser({ password: newPassword }));
       if (u.error) setMsg(friendly(u.error.message));
-      else navigate({ to: "/bible" });
+      else void returnAfterSignIn();
     } catch (err) {
       setMsg(friendly(err instanceof Error ? err.message : undefined));
     } finally {
@@ -269,7 +284,7 @@ function AuthPage() {
       }
       if (result.redirected) return;
       setGoogleBusy(false);
-      navigate({ to: "/bible", replace: true });
+      void returnAfterSignIn();
     } catch (err) {
       setMsg(friendly(err instanceof Error ? err.message : undefined));
       setGoogleBusy(false);
@@ -284,24 +299,24 @@ function AuthPage() {
     void completeOAuthCallback(window.location.href).then((res) => {
       if (res.ok) {
         window.history.replaceState({}, "", "/auth");
-        navigate({ to: "/bible", replace: true });
+        void returnAfterSignIn();
       } else if (res.error) {
         setMsg(friendly(res.error));
         window.history.replaceState({}, "", "/auth");
       }
       setGoogleBusy(false);
     });
-  }, [navigate]);
+  }, [returnAfterSignIn]);
 
   const maskedEmail = email.replace(/^(.)(.*)(@.*)$/, (_, first: string, middle: string, domain: string) =>
     `${first}${"*".repeat(Math.min(Math.max(middle.length, 5), 18))}${domain}`,
   );
 
   useEffect(() => {
-    if (user) navigate({ to: "/bible", replace: true });
-  }, [user, navigate]);
+    if (user) void returnAfterSignIn();
+  }, [user, returnAfterSignIn]);
 
-  if (user) return <SignedIn email={user.email ?? ""} />;
+  if (user) return <SignedIn email={user.email ?? ""} onContinue={returnAfterSignIn} />;
 
   if (step === "reset") {
     return (
@@ -466,15 +481,14 @@ function GoogleIcon() {
   );
 }
 
-function SignedIn({ email }: { email: string }) {
+function SignedIn({ email, onContinue }: { email: string; onContinue: () => Promise<void> }) {
   const { t } = useI18n();
-  const navigate = useNavigate();
   return (
     <main className="auth-page grid min-h-dvh place-items-center px-4">
       <section className="auth-verify-card w-full max-w-md p-8 text-center">
         <img src={logo.url} alt={t("app.name")} className="mx-auto h-24 w-40 object-contain" />
         <p className="mt-4 text-sm text-muted-foreground">{email}</p>
-        <Button onClick={() => navigate({ to: "/bible" })} className="mt-6 w-full">{t("auth.continue")}</Button>
+        <Button onClick={() => void onContinue()} className="mt-6 w-full">{t("auth.continue")}</Button>
         <Button variant="ghost" onClick={() => supabase.auth.signOut()} className="mt-2 w-full">{t("auth.signout")}</Button>
       </section>
     </main>

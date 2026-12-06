@@ -30,6 +30,7 @@ import { MeditationPlayer } from "@/components/bible/MeditationPlayer";
 import { supabase } from "@/integrations/supabase/client";
 import { syncPersonalData } from "@/lib/local-db";
 import { flushPendingReads } from "@/lib/personal";
+import { clearAuthReturn, getAuthReturn, rememberAuthReturn, safeAuthReturn } from "@/lib/auth-return";
 import {
   completeOAuthCallback,
   consumePendingOAuthCallback,
@@ -197,6 +198,11 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const isProjectionOutput = useRouterState({ select: (state) => state.location.pathname === "/projection/live" });
+  useEffect(() => router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {
+    if (toLocation.pathname !== "/auth" || fromLocation?.pathname === "/auth") return;
+    const explicit = safeAuthReturn("redirect" in toLocation.search ? toLocation.search.redirect : undefined);
+    rememberAuthReturn(explicit ?? fromLocation?.href);
+  }), [router]);
   useEffect(() => {
     const sync = () => {
       void Promise.all([syncPersonalData(), flushPendingReads()]).catch(() => { /* Retained locally until the next retry. */ })
@@ -216,8 +222,9 @@ function RootComponent() {
     const onVisible = () => { if (document.visibilityState === "visible") sync(); };
     document.addEventListener("visibilitychange", onVisible);
     const handleNativeOAuth = (url: string) => {
+      const href = getAuthReturn();
       void completeOAuthCallback(url).then((res) => {
-        if (res.ok) void router.navigate({ to: "/bible", replace: true });
+        if (res.ok) void router.navigate({ href, replace: true }).then(clearAuthReturn);
       });
     };
     const pendingOAuth = consumePendingOAuthCallback();

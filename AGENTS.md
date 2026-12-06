@@ -46,6 +46,7 @@ use the editor.
 - Light AI has one global draggable launcher in the root shell; its viewport-safe position is stored locally so every route shares it.
 - Strong explanatory fields are translated and cached per UI locale; original lemmas, transliterations, pronunciations, and Strong IDs remain unchanged for accuracy.
 - Account signup uses native six-digit email OTP verification; sign-in remains password or Google and the public app stays accessible without an account.
+- Auth return paths use the shared browser-safe auth-return policy: the root captures entry into /auth, explicit local destinations override session-scoped OAuth persistence, and successful web/native authentication restores that destination; projection links carry the prepared passage so sign-in never drops the operator into a previous Bible reading.
 - Admin and user hubs share a responsive, collapsible navy dashboard shell; this keeps navigation consistent while preserving role-based admin content.
 - Manuel collections (hymnals, study books) are imported as `documents` of kind `hymnal`; publishing upserts `manual_books`/`manual_chapters` with the document id, unpublishing hides the book.
 - Install/update controls live in `src/lib/pwa-install.ts` (prompt captured early from the root) and `AppInstallCard` on Profil and Hors ligne.

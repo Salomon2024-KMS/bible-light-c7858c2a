@@ -11,13 +11,14 @@ import { projectionShareUrl, readRemoteProjection } from "@/lib/projection-remot
 import type { useRemoteProjection } from "@/hooks/useRemoteProjection";
 import type { ProjectionFrame } from "@/lib/projection-sync";
 
-export function ProjectionRemoteControls({ remote, frame, signedIn, auto, onAuto }: {
+export function ProjectionRemoteControls({ remote, frame, signedIn, auto, onAuto, returnTo, resumeShare }: {
   remote: ReturnType<typeof useRemoteProjection>; frame: ProjectionFrame; signedIn: boolean;
   auto: boolean; onAuto: (enabled: boolean) => void;
+  returnTo: string; resumeShare: boolean;
 }) {
   const { t } = useI18n();
   const navigate = useNavigate();
-  const [shareOpen, setShareOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(resumeShare);
   const [joinOpen, setJoinOpen] = useState(false);
   const [code, setCode] = useState("");
   const [joinBusy, setJoinBusy] = useState(false);
@@ -50,7 +51,7 @@ export function ProjectionRemoteControls({ remote, frame, signedIn, auto, onAuto
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
         <DialogHeader><DialogTitle>{t("projection.remoteShare")}</DialogTitle>
           <DialogDescription>{t("projection.remoteAccess")}</DialogDescription></DialogHeader>
-        {!signedIn ? <Button asChild><Link to="/auth"><LogIn />{t("projection.remoteSignIn")}</Link></Button> : !remote.session ?
+        {!signedIn ? <Button asChild><Link to="/auth" search={{ redirect: returnTo }}><LogIn />{t("projection.remoteSignIn")}</Link></Button> : !remote.session ?
           <Button disabled={remote.busy || !frame.text} onClick={() => void remote.start(frame)}>{remote.busy ? <LoaderCircle className="animate-spin" /> : <Radio />}{t("projection.remoteStart")}</Button> : <>
           <p className="text-center text-2xl font-semibold">{remote.session.code}</p>
           {qr && <img src={qr} width={200} height={200} className="mx-auto" alt={t("projection.remoteQr")} />}

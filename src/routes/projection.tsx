@@ -54,6 +54,7 @@ const searchSchema = z.object({
   b: z.coerce.number().int().min(1).max(66).optional(),
   c: z.coerce.number().int().min(1).optional(),
   v: z.coerce.number().int().min(1).optional(),
+  share: z.boolean().optional(),
 });
 
 export const Route = createFileRoute("/projection")({
@@ -330,7 +331,9 @@ function ProjectionPage() {
         {!solo && <>
           <Button variant="secondary" size="sm" onClick={openOutput} disabled={!session}><MonitorPlay />{t("projection.openOutput")}</Button>
           <Button size="sm" onClick={sendLive} disabled={!activeVerse}><Send />{t("projection.sendLive")}</Button>
-          <ProjectionRemoteControls remote={remote} frame={frame} signedIn={Boolean(user)} auto={remoteAuto} onAuto={setRemoteAuto} />
+          <ProjectionRemoteControls remote={remote} frame={frame} signedIn={Boolean(user)} auto={remoteAuto} onAuto={setRemoteAuto}
+            resumeShare={search.share === true}
+            returnTo={`/projection?${new URLSearchParams({ t: tr, b: String(book), c: String(chapter), v: String(verse), share: "true" })}`} />
           <span role="status" className="text-xs">{t(popupBlocked ? "projection.popupBlocked" : connected ? "projection.connected" : "projection.disconnected")}</span>
         </>}
       </div>
