@@ -30,6 +30,18 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="app.biblelight.app" android:host="auth" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="app.biblelight.app" android:host="projection" android:path="/live" />
+            </intent-filter>
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="bible-light.lovable.app" android:path="/projection/live" />
+            </intent-filter>
         </activity>
 
 

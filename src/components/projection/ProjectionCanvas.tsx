@@ -69,7 +69,8 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
             }`}
           >
             {frame.secondText ? (
-              <div className="grid grid-cols-2 gap-[3cqw]">
+              <div className="relative grid grid-cols-2 gap-[3cqw]">
+                <div aria-hidden className="projection-version-divider absolute bottom-[1cqw] left-1/2 top-[1cqw] w-px -translate-x-1/2" />
                 <div className="space-y-[1cqw]">
                   <p className="projection-ref text-[1cqw] font-semibold uppercase opacity-90">{frame.translation}</p>
                   <p

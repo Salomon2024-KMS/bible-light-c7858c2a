@@ -31,6 +31,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { syncPersonalData } from "@/lib/local-db";
 import { flushPendingReads } from "@/lib/personal";
 import { clearAuthReturn, getAuthReturn, rememberAuthReturn, safeAuthReturn } from "@/lib/auth-return";
+import { consumePendingProjectionLink, projectionJoinKey, PROJECTION_LINK_EVENT } from "@/lib/projection-links";
 import {
   completeOAuthCallback,
   consumePendingOAuthCallback,
@@ -197,7 +198,19 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
-  const isProjectionOutput = useRouterState({ select: (state) => state.location.pathname === "/projection/live" });
+  const isProjectionOutput = useRouterState({ select: (state) => ["/projection/live", "/projection/watch"].includes(state.location.pathname) });
+  useEffect(() => {
+    const open = (key: string) => { void router.navigate({ to: "/projection/watch", search: { remote: key } }); };
+    const pending = consumePendingProjectionLink();
+    if (pending) open(pending);
+    const onLink = (event: Event) => {
+      const raw = (event as CustomEvent<unknown>).detail;
+      const key = typeof raw === "string" ? projectionJoinKey(raw) : null;
+      if (key) { consumePendingProjectionLink(); open(key); }
+    };
+    window.addEventListener(PROJECTION_LINK_EVENT, onLink);
+    return () => window.removeEventListener(PROJECTION_LINK_EVENT, onLink);
+  }, [router]);
   useEffect(() => router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => {
     if (toLocation.pathname !== "/auth" || fromLocation?.pathname === "/auth") return;
     const explicit = safeAuthReturn("redirect" in toLocation.search ? toLocation.search.redirect : undefined);

@@ -434,6 +434,7 @@ input[type="search"]::-webkit-search-results-decoration {
 .sacred-flame { transform-origin: 23px 10px; animation: flame 2.4s ease-in-out infinite; }
 
 .projection-stage {
+  --projection-divider: oklch(0.98 0.008 85 / 0.35);
   --projection-key-green: #00ff00;
   --projection-alpha: transparent;
   background-color: oklch(0.06 0.015 265);
@@ -447,6 +448,7 @@ input[type="search"]::-webkit-search-results-decoration {
   color: var(--color-gold);
   text-shadow: 0 2px 12px oklch(0.04 0.01 265 / 0.9);
 }
+.projection-version-divider { background-color: var(--projection-divider); }
 .projection-hud {
   background: oklch(0.11 0.025 265 / 0.78);
   color: oklch(0.96 0.012 85);

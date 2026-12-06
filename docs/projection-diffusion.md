@@ -36,3 +36,11 @@ Le spectateur récupère immédiatement le dernier écran conservé, puis vérif
 Le compte créateur est seul autorisé à publier et arrêter. Le lien et le code donnent un accès en lecture seule à toute personne qui les possède : ne pas les partager pour une réunion confidentielle. Ils expirent après douze heures ; démarrer un autre direct termine le précédent du même compte. Aucun microphone, musique, vidéo, nom de compte ou commande de régie n’est envoyé.
 
 Internet est nécessaire des deux côtés pour ce partage. La projection locale et la lecture Windows autonome restent disponibles sans Internet. Le site doit être republié ; les applications Android/Windows déjà installées doivent être reconstruites pour recevoir ces nouveaux contrôles.
+
+## Réception dans l’application
+
+Dans **Projection Bible Light → Rejoindre un direct**, saisir le code court ou coller le lien HTTPS partagé. Le direct s’affiche dans Bible Light sur `/projection/watch`, sans ouvrir le navigateur externe. **Quitter le direct** revient à la projection sans arrêter la diffusion. La sortie `/projection/live` reste sans boutons pour les captures vidéo.
+
+Deux versions affichées côte à côte sont séparées par une ligne verticale discrète, également dans le bandeau bas.
+
+Le partage expose aussi un lien `app.biblelight.app://projection/live?remote=…` pour Android. Le manifeste et la réception native prennent en charge ce lien ainsi que le lien HTTPS officiel. **L’ouverture automatique du lien HTTPS depuis WhatsApp n’est pas encore activée** : `public/.well-known/assetlinks.json` concerne un ancien package. Il faut l’empreinte SHA-256 publique du certificat de signature Play de `app.biblelight.app` avant de publier cette association. Ne pas réutiliser l’ancienne empreinte ni celle de la clé d’import sans vérification. Reconstruire l’interface embarquée, signer le nouvel AAB et tester le lancement à froid, l’application déjà ouverte et le retour depuis Google sur téléphone réel.

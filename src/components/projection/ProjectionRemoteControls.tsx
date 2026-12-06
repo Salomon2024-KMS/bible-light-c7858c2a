@@ -10,6 +10,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { projectionShareUrl, readRemoteProjection } from "@/lib/projection-remote";
 import type { useRemoteProjection } from "@/hooks/useRemoteProjection";
 import type { ProjectionFrame } from "@/lib/projection-sync";
+import { projectionAppUrl, projectionJoinKey } from "@/lib/projection-links";
 
 export function ProjectionRemoteControls({ remote, frame, signedIn, auto, onAuto, returnTo, resumeShare }: {
   remote: ReturnType<typeof useRemoteProjection>; frame: ProjectionFrame; signedIn: boolean;
@@ -37,9 +38,11 @@ export function ProjectionRemoteControls({ remote, frame, signedIn, auto, onAuto
     if (!code.trim() || joinBusy) return;
     setJoinBusy(true); setJoinError(false);
     try {
-      const result = await readRemoteProjection(code);
+      const key = projectionJoinKey(code);
+      if (!key) { setJoinError(true); return; }
+      const result = await readRemoteProjection(key);
       if (result?.status !== "live") { setJoinError(true); return; }
-      await navigate({ to: "/projection/live", search: { remote: result.viewerId } });
+      await navigate({ to: "/projection/watch", search: { remote: result.viewerId } });
     } catch { setJoinError(true); }
     finally { setJoinBusy(false); }
   };
@@ -56,6 +59,7 @@ export function ProjectionRemoteControls({ remote, frame, signedIn, auto, onAuto
           <p className="text-center text-2xl font-semibold">{remote.session.code}</p>
           {qr && <img src={qr} width={200} height={200} className="mx-auto" alt={t("projection.remoteQr")} />}
           <label className="grid gap-2 text-sm">{t("projection.remoteLink")}<Input value={url} readOnly onFocus={(event) => event.target.select()} /></label>
+          <label className="grid gap-2 text-sm">{t("projection.remoteAppLink")}<Input value={projectionAppUrl(remote.session.viewerId)} readOnly onFocus={(event) => event.target.select()} /></label>
           <Button variant="secondary" onClick={() => {
             void navigator.clipboard.writeText(url).then(() => { setCopied(true); setCopyError(false); }).catch(() => { setCopied(false); setCopyError(true); });
           }}><Copy />{t(copied ? "projection.remoteCopied" : "projection.remoteCopy")}</Button>
@@ -71,7 +75,7 @@ export function ProjectionRemoteControls({ remote, frame, signedIn, auto, onAuto
       <DialogContent className="w-[calc(100%-2rem)]">
         <DialogHeader><DialogTitle>{t("projection.remoteJoin")}</DialogTitle><DialogDescription>{t("projection.remoteCodeLabel")}</DialogDescription></DialogHeader>
         <form className="grid gap-4" onSubmit={(event) => { event.preventDefault(); void join(); }}>
-          <label className="grid gap-2 text-sm">{t("projection.remoteCodeLabel")}<Input autoComplete="off" maxLength={50} value={code} onChange={(event) => { setCode(event.target.value); setJoinError(false); }} placeholder={t("projection.remoteCodeExample")} /></label>
+          <label className="grid gap-2 text-sm">{t("projection.remoteCodeLabel")}<Input autoComplete="off" maxLength={300} value={code} onChange={(event) => { setCode(event.target.value); setJoinError(false); }} placeholder={t("projection.remoteCodeExample")} /></label>
           <Button disabled={joinBusy || !code.trim()} type="submit">{joinBusy ? <LoaderCircle className="animate-spin" /> : <QrCode />}{t("projection.remoteJoin")}</Button>
           {joinError && <p className="text-sm text-destructive" role="alert">{t("projection.remoteInvalid")}</p>}
         </form>

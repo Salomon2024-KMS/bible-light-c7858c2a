@@ -9,15 +9,28 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.WebViewListener;
 import org.json.JSONObject;
 
 public class MainActivity extends BridgeActivity {
+    private boolean appPageLoaded = false;
+    private Intent pendingLink;
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(GalleryPlugin.class);
         registerPlugin(MeditationAudioPlugin.class);
         registerPlugin(OAuthBrowserPlugin.class);
         super.onCreate(savedInstanceState);
+        getBridge().addWebViewListener(new WebViewListener() {
+            @Override public void onPageLoaded(WebView view) {
+                appPageLoaded = true;
+                if (pendingLink != null) {
+                    Intent ready = pendingLink;
+                    pendingLink = null;
+                    dispatchOAuthCallback(ready);
+                }
+            }
+        });
         WebView webView = getBridge().getWebView();
         webView.setBackgroundColor(Color.parseColor("#070c15"));
         webView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
@@ -63,12 +76,19 @@ public class MainActivity extends BridgeActivity {
     private void dispatchOAuthCallback(Intent intent) {
         if (intent == null) return;
         Uri data = intent.getData();
-        if (data == null || !"app.biblelight.app".equals(data.getScheme())) return;
+        if (data == null) return;
+        boolean nativeProjection = "app.biblelight.app".equals(data.getScheme()) && "projection".equals(data.getHost()) && "/live".equals(data.getPath());
+        boolean webProjection = "https".equals(data.getScheme()) && "bible-light.lovable.app".equals(data.getHost()) && "/projection/live".equals(data.getPath());
+        boolean oauth = "app.biblelight.app".equals(data.getScheme()) && "auth".equals(data.getHost());
+        if (!nativeProjection && !webProjection && !oauth) return;
+        if (!appPageLoaded) { pendingLink = intent; return; }
         final String quotedUrl = JSONObject.quote(data.toString());
         final WebView webView = getBridge() != null ? getBridge().getWebView() : null;
         if (webView == null) return;
+        final String pending = oauth ? "__biblelightOAuthCallback" : "__biblelightProjectionLink";
+        final String event = oauth ? "biblelight:oauth-callback" : "biblelight:projection-link";
         webView.post(() -> webView.evaluateJavascript(
-            "(function(){var u=" + quotedUrl + ";window.__biblelightOAuthCallback=u;window.dispatchEvent(new CustomEvent('biblelight:oauth-callback',{detail:u}));})();",
+            "(function(){var u=" + quotedUrl + ";window." + pending + "=u;window.dispatchEvent(new CustomEvent('" + event + "',{detail:u}));})();",
             null
         ));
     }
