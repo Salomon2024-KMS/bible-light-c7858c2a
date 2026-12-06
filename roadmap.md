@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Programme de culte : versets et textes avec fonds/réglages dédiés, ordre, projection directe, importation locale des visuels ; 29 tests et parcours réels (S21 Jean 3:16→3:17, textes, deux fenêtres, restauration et hors ligne) validés sur 390/635/1280 px. Visuels personnels locaux uniquement ; site à republier et paquets Android/Windows à reconstruire avant distribution.
+
 - [x] Séparateur entre versions et réception intégrée du direct : 21 tests réussis ; vrai direct reçu par code/lien sans compte, sortie sans arrêter la diffusion, changements/reconnexion et réception native simulée à chaud/à froid vérifiés ; séparateur à 390, 635 et 1280 px, plein écran et bandeau bas sur fond vert. Sortie de capture sans commandes préservée.
 - [x] Préparer l’association HTTPS Android : certificat SHA-256 Google Play fourni intégré pour le package officiel `app.biblelight.app`, ancienne association remplacée ; tests de configuration et réponse JSON locale vérifiés.
 - [ ] Activer et valider l’ouverture HTTPS sur téléphone : republier le site, reconstruire/signer le nouvel AAB et l’installer depuis Google Play, tester les liens depuis WhatsApp à froid et à chaud ; environnement Android et téléphone absents ici.

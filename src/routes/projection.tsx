@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import {
@@ -32,13 +32,10 @@ import { normalizeBookForTranslation } from "@/lib/embedded-bibles";
 import { usePreferredTranslation } from "@/lib/preferred-translation";
 import {
   DEFAULT_PROJECTION_SETTINGS,
-  loadProjectionQueue,
   loadProjectionSettings,
   parseQuickRef,
-  saveProjectionQueue,
   saveProjectionSettings,
   stepVerse,
-  type ProjectionQueueItem,
   type ProjectionSettings,
 } from "@/lib/projection";
 import { Button } from "@/components/ui/button";
@@ -47,6 +44,9 @@ import { openProjectionChannel, type ProjectionFrame } from "@/lib/projection-sy
 import { ProjectionDrawer, type DrawerTab } from "@/components/projection/ProjectionDrawer";
 import { ProjectionRemoteControls } from "@/components/projection/ProjectionRemoteControls";
 import { useRemoteProjection } from "@/hooks/useRemoteProjection";
+import { ProjectionProgramPanel } from "@/components/projection/ProjectionProgram";
+import { ProjectionMediaGallery } from "@/components/projection/ProjectionMediaGallery";
+import { importProjectionImage, loadProgram, saveProgram, loadProjectionMedia, saveProjectionMedia, snapshotItem, resolveProgramFrame, moveProgramItem, type ProgramItem, type ProjectionMedia, type ProjectionProgram } from "@/lib/projection-program";
 import { useAuth } from "@/hooks/useAuth";
 
 const searchSchema = z.object({
@@ -82,6 +82,7 @@ export const Route = createFileRoute("/projection")({
 function ProjectionPage() {
   const { t, locale } = useI18n();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
   const search = Route.useSearch();
   const preferredTr = usePreferredTranslation() || DEFAULT_TR;
 
@@ -103,7 +104,13 @@ function ProjectionPage() {
   const [pendingLastVerse, setPendingLastVerse] = useState(false);
 
   const [settings, setSettings] = useState<ProjectionSettings>(DEFAULT_PROJECTION_SETTINGS);
-  const [queue, setQueue] = useState<ProjectionQueueItem[]>([]);
+  const [program, setProgram] = useState<ProjectionProgram>({ name: "", items: [] });
+  const [media, setMedia] = useState<ProjectionMedia[]>([]);
+  const [activeProgramItem, setActiveProgramItem] = useState<ProgramItem | null>(null);
+  const [programBusy, setProgramBusy] = useState(true);
+  const [programError, setProgramError] = useState<"" | "projection.storageError" | "projection.importError">("");
+  const programRef = useRef(program);
+  const saveChain = useRef(Promise.resolve());
   const [blackout, setBlackout] = useState(false);
   const [clearText, setClearText] = useState(false);
   const [isFs, setIsFs] = useState(false);
@@ -116,7 +123,28 @@ function ProjectionPage() {
 
   useEffect(() => {
     setSettings(loadProjectionSettings());
-    setQueue(loadProjectionQueue());
+    let canceled = false;
+    void Promise.all([loadProgram(), loadProjectionMedia()]).then(async ([saved, images]) => {
+      if (saved.items.some((item) => item.id.startsWith("legacy-") && !item.frame.text)) {
+        saved.items = await Promise.all(saved.items.map(async (item) => {
+          if (!item.id.startsWith("legacy-") || item.frame.text) return item;
+          try {
+            const ref = item.source ?? parseQuickRef(item.title, await queryClient.ensureQueryData(booksQuery));
+            if (!ref) return item;
+            const chapter = await queryClient.ensureQueryData(chapterQuery(item.source?.tr ?? item.frame.translation, ref.book, ref.chapter));
+            const verse = chapter.find((entry) => entry.verse === ref.verse);
+            return verse ? { ...item, frame: { ...item.frame, text: stripTags(verse.text) } } : item;
+          } catch { return item; }
+        }));
+        await saveProgram(saved);
+      }
+      if (canceled) return;
+      programRef.current = saved; setProgram(saved); setMedia(images);
+      const background = images.find((image) => image.id === loadProjectionSettings().bgId);
+      if (background) setSettings((prev) => ({ ...prev, bgUrl: background.url }));
+    }).catch(() => { if (!canceled) setProgramError("projection.storageError"); })
+      .finally(() => { if (!canceled) setProgramBusy(false); });
+    return () => { canceled = true; };
   }, []);
 
   const { data: books = [] } = useQuery(booksQuery);
@@ -160,13 +188,14 @@ function ProjectionPage() {
   const updateSettings = useCallback((patch: Partial<ProjectionSettings>) => {
     setSettings((prev) => {
       const next = { ...prev, ...patch };
-      saveProjectionSettings(next);
+      saveProjectionSettings({ ...next, bgUrl: next.bgId.startsWith("custom-") ? "" : next.bgUrl });
       return next;
     });
   }, []);
 
   const navigateStep = useCallback(
     (dir: -1 | 1) => {
+      setActiveProgramItem(null);
       const next = stepVerse(books, book, chapter, verse, verses.length, dir);
       setBook(next.book);
       setChapter(next.chapter);
@@ -222,6 +251,7 @@ function ProjectionPage() {
       return;
     }
     setQuickError(false);
+    setActiveProgramItem(null);
     setBook(parsed.book);
     setChapter(parsed.chapter);
     setVerse(parsed.verse);
@@ -230,14 +260,29 @@ function ProjectionPage() {
     setClearText(false);
   };
 
+  const updateProgram = (next: ProjectionProgram) => {
+    programRef.current = next; setProgram(next); setProgramError("");
+    saveChain.current = saveChain.current.then(() => saveProgram(next)).catch(() => { setProgramError("projection.storageError"); });
+  };
   const addToQueue = () => {
-    const label = refLabel(books, book, chapter, verse, locale);
-    const item: ProjectionQueueItem = { book, chapter, verse, tr, label };
-    setQueue((prev) => {
-      const next = [...prev, item];
-      saveProjectionQueue(next);
-      return next;
-    });
+    if (!activeVerse) return;
+    const verseFrame = { ...frame, text: stripTags(activeVerse.text), secondText: activeSecondVerse ? stripTags(activeSecondVerse.text) : "", reference: refText, translation: trName, secondTranslation: secondTrName };
+    updateProgram({ ...programRef.current, items: [...programRef.current.items, snapshotItem("verse", refText, verseFrame, { book, chapter, verse, tr })] });
+  };
+  const importImages = async (files: File[]) => {
+    if (!files.length) return;
+    setProgramBusy(true); setProgramError("");
+    try {
+      const imported = await Promise.all(files.map(importProjectionImage));
+      const next = [...media, ...imported]; await saveProjectionMedia(next); setMedia(next);
+      const first = imported[0]; if (first) updateSettings({ bgId: first.id, bgUrl: first.url });
+    } catch { setProgramError("projection.importError"); }
+    finally { setProgramBusy(false); }
+  };
+  const removeMedia = async (id: string) => {
+    setProgramBusy(true);
+    try { const next = media.filter((image) => image.id !== id); await saveProjectionMedia(next); setMedia(next); }
+    catch { setProgramError("projection.storageError"); } finally { setProgramBusy(false); }
   };
 
   const openTab = (tab: DrawerTab) => {
@@ -256,20 +301,20 @@ function ProjectionPage() {
   const [popupBlocked, setPopupBlocked] = useState(false);
   const [publishedFrame, setPublishedFrame] = useState<ProjectionFrame | null>(null);
   const [remoteAuto, setRemoteAuto] = useState(true);
-  const remote = useRemoteProjection(publishedFrame, user?.id);
+  const remote = useRemoteProjection(publishedFrame?.settings.bgId.startsWith("custom-") ? null : publishedFrame, user?.id);
   const channelRef = useRef<ReturnType<typeof openProjectionChannel> | null>(null);
   const liveRef = useRef<ProjectionFrame | null>(null);
   const outputRef = useRef<Window | null>(null);
   const lastSeen = useRef(0);
   const frame: ProjectionFrame = {
-    text: activeVerse ? stripTags(activeVerse.text) : "",
-    secondText: activeSecondVerse ? stripTags(activeSecondVerse.text) : "",
-    reference: refText, translation: trName, secondTranslation: secondTrName,
+    text: activeProgramItem?.frame.text ?? (activeVerse ? stripTags(activeVerse.text) : ""),
+    secondText: activeProgramItem?.frame.secondText ?? (activeSecondVerse ? stripTags(activeSecondVerse.text) : ""),
+    reference: activeProgramItem?.frame.reference ?? refText, translation: activeProgramItem?.frame.translation ?? trName, secondTranslation: activeProgramItem?.frame.secondTranslation ?? secondTrName,
     settings, blackout, clearText,
   };
   const frameKey = JSON.stringify(frame);
   useEffect(() => {
-    if (!remote.session || !remoteAuto || !activeVerse) return;
+    if (!remote.session || !remoteAuto || !frame.text) return;
     liveRef.current = frame;
     setPublishedFrame(frame);
     channelRef.current?.send({ type: "frame", frame });
@@ -301,10 +346,26 @@ function ProjectionPage() {
     channelRef.current?.send({ type: "frame", frame: liveRef.current });
   }, [blackout, clearText]);
   const sendLive = () => {
-    if (!activeVerse) return;
+    if (!frame.text) return;
     liveRef.current = frame;
     setPublishedFrame(frame);
     channelRef.current?.send({ type: "frame", frame });
+  };
+  const playProgramItem = (item: ProgramItem) => {
+    const nextFrame = resolveProgramFrame(item, media);
+    if (!nextFrame.text) return;
+    setActiveProgramItem(item); updateSettings(nextFrame.settings);
+    if (item.source) { setTr(item.source.tr); setBook(item.source.book); setChapter(item.source.chapter); setVerse(item.source.verse); setPendingLastVerse(false); }
+    setBlackout(false); setClearText(false);
+    liveRef.current = nextFrame; setPublishedFrame(nextFrame);
+    channelRef.current?.send({ type: "frame", frame: nextFrame });
+  };
+  const saveText = (title: string, text: string, id?: string, draftSettings?: ProjectionSettings) => {
+    const existing = programRef.current.items.find((item) => item.id === id);
+    const basis = existing ? resolveProgramFrame(existing, media) : frame;
+    const item = snapshotItem("text", title, { ...basis, text, secondText: "", reference: title, translation: "", secondTranslation: "", settings: { ...(draftSettings ?? basis.settings), secondTr: "", showRef: true } });
+    const updated = existing ? { ...item, id: existing.id } : item;
+    updateProgram({ ...programRef.current, items: existing ? programRef.current.items.map((entry) => entry.id === id ? updated : entry) : [...programRef.current.items, updated] });
   };
   const openOutput = () => {
     if (!session) return;
@@ -330,12 +391,13 @@ function ProjectionPage() {
         </Button>
         {!solo && <>
           <Button variant="secondary" size="sm" onClick={openOutput} disabled={!session}><MonitorPlay />{t("projection.openOutput")}</Button>
-          <Button size="sm" onClick={sendLive} disabled={!activeVerse}><Send />{t("projection.sendLive")}</Button>
+          <Button size="sm" onClick={sendLive} disabled={!frame.text}><Send />{t("projection.sendLive")}</Button>
           <ProjectionRemoteControls remote={remote} frame={frame} signedIn={Boolean(user)} auto={remoteAuto} onAuto={setRemoteAuto}
             resumeShare={search.share === true}
             returnTo={`/projection?${new URLSearchParams({ t: tr, b: String(book), c: String(chapter), v: String(verse), share: "true" })}`} />
           <span role="status" className="text-xs">{t(popupBlocked ? "projection.popupBlocked" : connected ? "projection.connected" : "projection.disconnected")}</span>
         </>}
+        {remote.session && settings.bgId.startsWith("custom-") && <p role="status" className="text-xs text-destructive">{t("projection.localBackgroundOnly")}</p>}
       </div>
       {/* Top HUD */}
       <header
@@ -355,7 +417,7 @@ function ProjectionPage() {
             className="projection-btn inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold"
           >
             <BookOpen className="h-3.5 w-3.5 text-gold" />
-            <span>{refText}</span>
+            <span className="max-w-40 truncate">{activeProgramItem?.title ?? refText}</span>
           </Button>
         </div>
 
@@ -373,13 +435,13 @@ function ProjectionPage() {
         </form>
 
         <div className="flex items-center gap-1.5">
-          <Button variant="ghost" type="button" onClick={() => openTab("backgrounds")} title={t("projection.tab.backgrounds")} className="projection-btn grid h-9 w-9 place-items-center rounded-full">
+          <Button variant="ghost" type="button" onClick={() => openTab("backgrounds")} title={t("projection.tab.backgrounds")} aria-label={t("projection.tab.backgrounds")} className="projection-btn grid h-9 w-9 place-items-center rounded-full">
             <ImageIcon className="h-4 w-4" />
           </Button>
           <Button variant="ghost" type="button" onClick={() => openTab("style")} title={t("projection.tab.style")} className="projection-btn grid h-9 w-9 place-items-center rounded-full">
             <Sliders className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" type="button" onClick={() => openTab("queue")} title={t("projection.tab.queue")} className="projection-btn grid h-9 w-9 place-items-center rounded-full">
+          <Button variant="ghost" type="button" onClick={() => openTab("queue")} title={t("projection.tab.queue")} aria-label={t("projection.tab.queue")} className="projection-btn grid h-9 w-9 place-items-center rounded-full">
             <ListMusic className="h-4 w-4" />
           </Button>
           <Button variant="ghost"
@@ -433,8 +495,8 @@ function ProjectionPage() {
           <ChevronLeft className="h-5 w-5" />
           <span className="hidden sm:inline">{t("projection.prev")}</span>
         </Button>
-        <span className="projection-hud rounded-full border px-4 py-2 text-xs font-semibold">
-          {refText} ({verse}/{Math.max(1, verses.length)})
+        <span className="projection-hud max-w-[50%] truncate rounded-full border px-4 py-2 text-xs font-semibold">
+          {activeProgramItem?.title ?? `${refText} (${verse}/${Math.max(1, verses.length)})`}
         </span>
         <Button variant="ghost"
           type="button"
@@ -459,28 +521,22 @@ function ProjectionPage() {
         book={book}
         chapter={chapter}
         verse={verse}
-        onChangeTr={handleChangeTr}
-        onSelectRef={(b, c, v) => { setBook(b); setChapter(c); setVerse(v); setPendingLastVerse(false); }}
+        onChangeTr={(value) => { setActiveProgramItem(null); handleChangeTr(value); }}
+        onSelectRef={(b, c, v) => { setActiveProgramItem(null); setBook(b); setChapter(c); setVerse(v); setPendingLastVerse(false); }}
         settings={settings}
         onChangeSettings={updateSettings}
-        queue={queue}
+        programCount={program.items.length}
         onAddToQueue={addToQueue}
-        onRemoveQueueItem={(idx) => {
-          setQueue((prev) => {
-            const next = prev.filter((_, i) => i !== idx);
-            saveProjectionQueue(next);
-            return next;
-          });
-        }}
-        onClearQueue={() => { setQueue([]); saveProjectionQueue([]); }}
-        onJumpQueueItem={(item) => {
-          setTr(item.tr);
-          setBook(item.book);
-          setChapter(item.chapter);
-          setVerse(item.verse);
-          setBlackout(false);
-          setClearText(false);
-        }}
+        mediaGallery={<>{programError && <p role="alert" className="text-sm text-destructive">{t(programError)}</p>}<ProjectionMediaGallery media={media} program={program} currentId={settings.bgId} busy={programBusy} onImport={(files) => { void importImages(files); }} onSelect={(image) => updateSettings({ bgId: image.id, bgUrl: image.url })} onRemove={(id) => { void removeMedia(id); }} /></>}
+        programPanel={<>
+          {programError && <p role="alert" className="mb-3 text-sm text-destructive">{t(programError)}</p>}
+          <ProjectionProgramPanel settings={settings} program={program} media={media} activeId={activeProgramItem?.id ?? ""} busy={programBusy} canAddVerse={Boolean(activeVerse)}
+            onName={(name) => updateProgram({ ...programRef.current, name })} onAddVerse={addToQueue} onText={saveText}
+            onMove={(id, direction) => updateProgram({ ...programRef.current, items: moveProgramItem(programRef.current.items, id, direction) })}
+            onRemove={(id) => { updateProgram({ ...programRef.current, items: programRef.current.items.filter((item) => item.id !== id) }); if (activeProgramItem?.id === id) setActiveProgramItem(null); }}
+            onClear={() => { updateProgram({ name: "", items: [] }); setActiveProgramItem(null); }} onPlay={playProgramItem} />
+        </>}
+
       />
     </div>
   );

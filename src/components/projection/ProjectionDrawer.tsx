@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Plus, Trash2, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,6 @@ import {
   SOLID_BACKDROPS,
   type ProjectionAlign,
   type ProjectionFont,
-  type ProjectionQueueItem,
   type ProjectionSettings,
 } from "@/lib/projection";
 
@@ -32,17 +31,16 @@ interface Props {
   onSelectRef: (book: number, chapter: number, verse: number) => void;
   settings: ProjectionSettings;
   onChangeSettings: (patch: Partial<ProjectionSettings>) => void;
-  queue: ProjectionQueueItem[];
+  programCount: number;
+  programPanel: ReactNode;
+  mediaGallery: ReactNode;
   onAddToQueue: () => void;
-  onRemoveQueueItem: (index: number) => void;
-  onClearQueue: () => void;
-  onJumpQueueItem: (item: ProjectionQueueItem) => void;
 }
 
 export function ProjectionDrawer({
   open, tab, onTabChange, onClose, books, translations, verses,
   tr, book, chapter, verse, onChangeTr, onSelectRef,
-  settings, onChangeSettings, queue, onAddToQueue, onRemoveQueueItem, onClearQueue, onJumpQueueItem,
+  settings, onChangeSettings, programCount, programPanel, mediaGallery, onAddToQueue,
 }: Props) {
   const { t, locale } = useI18n();
   const [bgCat, setBgCat] = useState<BgCategory | "all">("all");
@@ -64,7 +62,7 @@ export function ProjectionDrawer({
     { id: "passage", label: t("projection.tab.passage") },
     { id: "backgrounds", label: t("projection.tab.backgrounds") },
     { id: "style", label: t("projection.tab.style") },
-    { id: "queue", label: `${t("projection.tab.queue")} (${queue.length})` },
+    { id: "queue", label: `${t("projection.tab.queue")} (${programCount})` },
   ];
 
   return (
@@ -174,6 +172,7 @@ export function ProjectionDrawer({
 
         {tab === "backgrounds" && (
           <>
+            {mediaGallery}
             <div className="grid grid-cols-2 gap-2">
               {(["transparent", "chroma-green"] as const).map((id) => (
                 <Button key={id} variant="outline" aria-pressed={settings.bgId === id}
@@ -339,50 +338,8 @@ export function ProjectionDrawer({
           </div>
         )}
 
-        {tab === "queue" && (
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between">
-              <button
-                type="button"
-                onClick={onAddToQueue}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-gold px-3 py-2 text-xs font-semibold text-gold-foreground"
-              >
-                <Plus className="h-3.5 w-3.5" /> {t("projection.addToQueue")}
-              </button>
-              {queue.length > 0 && (
-                <button type="button" onClick={onClearQueue} className="text-xs opacity-70 hover:text-gold">
-                  Vider
-                </button>
-              )}
-            </div>
+        {tab === "queue" && programPanel}
 
-            {queue.length === 0 ? (
-              <p className="py-8 text-center text-xs opacity-70">{t("projection.queueEmpty")}</p>
-            ) : (
-              <ul className="space-y-1.5">
-                {queue.map((item, idx) => (
-                  <li key={`${item.book}-${item.chapter}-${item.verse}-${idx}`} className="flex items-center gap-2 rounded-xl border border-border/30 p-2">
-                    <button
-                      type="button"
-                      onClick={() => onJumpQueueItem(item)}
-                      className="min-w-0 flex-1 truncate text-left text-xs font-medium hover:text-gold"
-                    >
-                      {idx + 1}. {item.label}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onRemoveQueueItem(idx)}
-                      aria-label="Supprimer"
-                      className="opacity-60 hover:text-gold"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        )}
       </div>
     </aside>
   );

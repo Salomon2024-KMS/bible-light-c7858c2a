@@ -11,12 +11,12 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
   const [scale, setScale] = useState(1);
   useEffect(() => {
     setScale(1);
-    if (!presentation.lowerThird || frame.blackout || frame.clearText) return;
+    if (frame.blackout || frame.clearText) return;
     const stage = stageRef.current;
     const content = textRef.current;
     if (!stage || !content) return;
     const fit = () => {
-      const available = stage.clientHeight * 0.4;
+      const available = stage.clientHeight * (presentation.lowerThird ? 0.4 : 0.84);
       const paragraph = content.querySelector(".projection-text");
       if (available > 0 && content.scrollHeight > available + 1) {
         if (!paragraph) return;
@@ -74,7 +74,7 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
                 <div className="space-y-[1cqw]">
                   <p className="projection-ref text-[1cqw] font-semibold uppercase opacity-90">{frame.translation}</p>
                   <p
-                    className={`projection-text leading-snug ${fontClass}`}
+                    className={`projection-text whitespace-pre-wrap leading-snug ${fontClass}`}
                     style={{ fontSize: `${settings.fontSize * 0.72 * scale / 12.8}cqw` }}
                   >
                     {frame.text}
@@ -83,7 +83,7 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
                 <div className="space-y-[1cqw]">
                   <p className="projection-ref text-[1cqw] font-semibold uppercase opacity-90">{frame.secondTranslation}</p>
                   <p
-                    className={`projection-text leading-snug ${fontClass}`}
+                    className={`projection-text whitespace-pre-wrap leading-snug ${fontClass}`}
                     style={{ fontSize: `${settings.fontSize * 0.72 * scale / 12.8}cqw` }}
                   >
                     {frame.secondText}
@@ -92,7 +92,7 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
               </div>
             ) : (
               <p
-                className={`projection-text leading-snug ${fontClass}`}
+                className={`projection-text whitespace-pre-wrap leading-snug ${fontClass}`}
                 style={{ fontSize: `${settings.fontSize * scale / 12.8}cqw` }}
               >
                 {frame.text}
@@ -102,7 +102,7 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
             {settings.showRef && (
               <p className="projection-ref mt-[1cqw] font-display" style={{ fontSize: `${2.3 * scale}cqw` }}>
                 {frame.reference}
-                {!frame.secondText && <span className="ml-[0.6cqw] text-[1.1cqw] uppercase opacity-80">· {frame.translation}</span>}
+                {!frame.secondText && frame.translation && <span className="ml-[0.6cqw] text-[1.1cqw] uppercase opacity-80">· {frame.translation}</span>}
               </p>
             )}
           </div>

@@ -27,6 +27,7 @@ export function ProjectionRemoteControls({ remote, frame, signedIn, auto, onAuto
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const [qr, setQr] = useState("");
+  const localBackground = frame.settings.bgId.startsWith("custom-");
   const url = remote.session ? projectionShareUrl(remote.session.viewerId) : "";
   useEffect(() => {
     let active = true;
@@ -55,7 +56,7 @@ export function ProjectionRemoteControls({ remote, frame, signedIn, auto, onAuto
         <DialogHeader><DialogTitle>{t("projection.remoteShare")}</DialogTitle>
           <DialogDescription>{t("projection.remoteAccess")}</DialogDescription></DialogHeader>
         {!signedIn ? <Button asChild><Link to="/auth" search={{ redirect: returnTo }}><LogIn />{t("projection.remoteSignIn")}</Link></Button> : !remote.session ?
-          <Button disabled={remote.busy || !frame.text} onClick={() => void remote.start(frame)}>{remote.busy ? <LoaderCircle className="animate-spin" /> : <Radio />}{t("projection.remoteStart")}</Button> : <>
+          <Button disabled={remote.busy || !frame.text || localBackground} onClick={() => void remote.start(frame)}>{remote.busy ? <LoaderCircle className="animate-spin" /> : <Radio />}{t("projection.remoteStart")}</Button> : <>
           <p className="text-center text-2xl font-semibold">{remote.session.code}</p>
           {qr && <img src={qr} width={200} height={200} className="mx-auto" alt={t("projection.remoteQr")} />}
           <label className="grid gap-2 text-sm">{t("projection.remoteLink")}<Input value={url} readOnly onFocus={(event) => event.target.select()} /></label>
@@ -68,6 +69,7 @@ export function ProjectionRemoteControls({ remote, frame, signedIn, auto, onAuto
           <p className="text-xs text-muted-foreground">{t("projection.remoteExpires")}</p>
           <Button variant="destructive" disabled={remote.busy} onClick={() => void remote.stop()}><Square />{t("projection.remoteStop")}</Button>
         </>}
+        {localBackground && <p role="status" className="text-sm text-destructive">{t("projection.localBackgroundOnly")}</p>}
         {remote.error && <p className="text-sm text-destructive" role="alert">{t("projection.remoteError")}</p>}
       </DialogContent>
     </Dialog>
