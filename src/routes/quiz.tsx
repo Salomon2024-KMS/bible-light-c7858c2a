@@ -1,162 +1,130 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, BookOpen, CheckCircle2, Trophy, Users, XCircle } from "lucide-react";
 import { AppScreen } from "@/components/layout/AppScreen";
+import { Button } from "@/components/ui/button";
 import { meta } from "@/components/layout/SignInGate";
 import { useI18n } from "@/i18n/I18nProvider";
-import type { TranslationKey } from "@/i18n/locales";
-import { supabase } from "@/integrations/supabase/client";
-import { booksQuery, stripTags, type Book } from "@/lib/bible";
-import mcreveil from "@/data/mcreveil-quiz.json";
+import { HERO_PROFILES, type HeroId } from "@/data/bible-games-data";
+import { buildQuizRound, isQuizAnswerCorrect, QUIZ_CATEGORIES, type QuizCategory, type QuizQuestion } from "@/lib/quiz-rounds";
 
 export const Route = createFileRoute("/quiz")({
   staticData: { sitemap: true },
-  head: () => meta("Quiz biblique", "Quiz sur les personnages, livres, événements, géographie, paroles de Jésus, histoire et grec/hébreu."),
+  head: () => meta("Quiz biblique", "Grand Quiz de 450 questions, Vrai ou Faux, héros de la foi, livres et Évangiles : des défis bibliques en français avec réponses et explications."),
   component: QuizPage,
 });
 
-const CATS = ["mcreveil", "people", "books", "events", "geo", "jesus", "history", "lang"] as const;
-type Cat = (typeof CATS)[number];
-type Q = { q: string; options: string[]; answer: number; answers?: number[]; hint?: string; explanation?: string };
-const ok = (q: Q, k: number) => (q.answers ? q.answers.includes(k) : k === q.answer);
-
-const shuffle = <T,>(a: T[]) => [...a].sort(() => Math.random() - 0.5);
-const pick = <T,>(a: T[], n: number) => shuffle(a).slice(0, n);
-const mask = (text: string, name: string) => text.replace(new RegExp(name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "___");
-const cut = (s: string, n = 220) => (s.length > n ? `${s.slice(0, n)}…` : s);
-function mcq(q: string, right: string, wrong: string[], hint?: string): Q {
-  const options = shuffle([right, ...pick(wrong.filter((w) => w !== right), 3)]);
-  return { q, options, answer: options.indexOf(right), ...(hint ? { hint } : {}) };
-}
-
-async function build(cat: Cat, books: Book[], t: (k: TranslationKey) => string, fr: boolean): Promise<Q[]> {
-  const bn = (b: Book) => (fr ? b.name_fr : b.name_en);
-  if (cat === "mcreveil") {
-    return pick(mcreveil as { q: string; options: string[]; answers: number[]; explanation: string }[], 10).map((m) => ({ q: m.q, options: m.options, answer: m.answers[0]!, answers: m.answers, explanation: m.explanation }));
-  }
-  const off = Math.floor(Math.random() * 300);
-  if (cat === "people") {
-    const { data } = await supabase.from("people").select("name,description").not("description", "is", null).order("verse_count", { ascending: false }).range(off, off + 39);
-    const names = (data ?? []).map((p) => p.name);
-    return pick(data ?? [], 10).map((p) => mcq(`${t("quiz.q.who")} « ${cut(mask(p.description!, p.name))} »`, p.name, names));
-  }
-  if (cat === "geo") {
-    const { data } = await supabase.from("places").select("name,description").not("description", "is", null).order("verse_count", { ascending: false }).range(off % 150, (off % 150) + 39);
-    const names = (data ?? []).map((p) => p.name);
-    return pick(data ?? [], 10).map((p) => mcq(`${t("quiz.q.where")} « ${cut(mask(p.description!, p.name))} »`, p.name, names));
-  }
-  if (cat === "books") {
-    return pick(books.filter((b) => b.num < 66), 10).map((b, i) => {
-      if (i % 2) return mcq(`${t("quiz.q.after")} ${bn(b)} ?`, bn(books[b.num]!), books.map(bn));
-      return mcq(`${t("quiz.q.chapters")} ${bn(b)} ?`, String(b.chapters), shuffle([b.chapters + 1, b.chapters + 3, Math.max(1, b.chapters - 2), b.chapters * 2, b.chapters + 7].map(String)));
-    });
-  }
-  if (cat === "events" || cat === "history") {
-    const { data } = await supabase.from("events").select("title,start_year,sort_key").not("start_year", "is", null).limit(450);
-    const ev = data ?? [];
-    return Array.from({ length: 10 }, () => {
-      const four = pick(ev, 4);
-      if (cat === "events") {
-        const first = [...four].sort((a, b) => (a.sort_key ?? 0) - (b.sort_key ?? 0))[0]!;
-        return { q: t("quiz.q.first"), options: four.map((e) => e.title), answer: four.indexOf(first) };
-      }
-      const e = four[0]!;
-      const y = (n: number) => (n < 0 ? `${-n} av. J.-C.` : `${n} ap. J.-C.`);
-      return mcq(`${t("quiz.q.year")} « ${e.title} » ?`, y(e.start_year!), four.slice(1).map((x) => y(x.start_year!)).concat(y(e.start_year! - 120)));
-    });
-  }
-  if (cat === "jesus") {
-    const { data } = await supabase.from("verses").select("book,text").eq("translation_id", "ls1910").gte("book", 40).lte("book", 43).ilike("text", "%Jésus%dit%").range(off, off + 59);
-    const gospels = books.filter((b) => b.num >= 40 && b.num <= 43).map(bn);
-    return pick(data ?? [], 10).map((v) => mcq(`${t("quiz.q.gospel")} « ${cut(stripTags(v.text))} »`, bn(books[v.book - 1]!), gospels));
-  }
-  const { data } = await supabase.from("strongs").select("lemma,translit,kjv_def").not("kjv_def", "is", null).gt("occurrences", 40).range(off, off + 39);
-  const defs = (data ?? []).map((s) => cut(s.kjv_def!, 60));
-  return pick(data ?? [], 10).map((s) => mcq(`${t("quiz.q.means")} ${s.lemma} (${s.translit}) ?`, cut(s.kjv_def!, 60), defs));
-}
+const ICONS = { mcreveil: Trophy, truefalse: CheckCircle2, heroes: Users, books: BookOpen, jesus: BookOpen };
 
 function QuizPage() {
-  const { t, locale } = useI18n();
-  const qc = useQueryClient();
-  const [cat, setCat] = useState<Cat | null>(null);
-  const [qs, setQs] = useState<Q[]>([]);
+  const { t } = useI18n();
+  const [cat, setCat] = useState<QuizCategory | null>(null);
+  const [hero, setHero] = useState<HeroId>("jesus");
+  const [qs, setQs] = useState<QuizQuestion[]>([]);
   const [i, setI] = useState(0);
   const [picks, setPicks] = useState<number[]>([]);
+  const [selected, setSelected] = useState<number | null>(null);
   const [reveal, setReveal] = useState<number | null>(null);
   const [score, setScore] = useState(0);
-  const [loading, setLoading] = useState(false);
-
-  const start = async (c: Cat) => {
-    setLoading(true);
-    setCat(c);
-    const books = await qc.fetchQuery(booksQuery);
-    setQs((await build(c, books, t, locale === "fr")).filter((q) => q.options.length >= 2));
-    setI(0); setScore(0); setPicks([]); setReveal(null); setLoading(false);
-  };
   const q = qs[i];
-  const done = cat && !loading && i >= qs.length;
-  if (done && cat) {
-    const best = Math.max(score, Number(localStorage.getItem(`bible-light.quiz.${cat}`) ?? 0));
-    localStorage.setItem(`bible-light.quiz.${cat}`, String(best));
-  }
+  const done = cat !== null && qs.length > 0 && i >= qs.length;
+
+  useEffect(() => {
+    if (!done || !cat) return;
+    try {
+      const key = `bible-light.quiz.${cat}`;
+      localStorage.setItem(key, String(Math.max(score, Number(localStorage.getItem(key) ?? 0))));
+    } catch { /* The round stays playable when browser storage is unavailable. */ }
+  }, [done, cat, score]);
+
+  const start = (category: QuizCategory, chosenHero: HeroId = hero) => {
+    setCat(category); setHero(chosenHero);
+    setQs(buildQuizRound(category, chosenHero));
+    setI(0); setScore(0); setPicks([]); setSelected(null); setReveal(null);
+  };
+  const exit = () => { setCat(null); setQs([]); setSelected(null); };
+  const choose = (choice: number) => {
+    if (!q || selected !== null) return;
+    setSelected(choice);
+    setPicks((prev) => [...prev, choice]);
+    if (isQuizAnswerCorrect(q, choice)) setScore((s) => s + 1);
+  };
+  const title = cat ? t(`quiz.cat.${cat}`) : t("quiz.title");
 
   return (
     <AppScreen title={t("quiz.title")} subtitle={t("quiz.subtitle")}>
       {!cat ? (
         <div className="grid grid-cols-2 gap-3">
-          {CATS.map((c) => (
-            <button key={c} type="button" onClick={() => start(c)} className="card-premium surface-dawn p-4 text-left font-display text-lg font-semibold hover:border-gold">
-              {t(`quiz.cat.${c}` as TranslationKey)}
-            </button>
-          ))}
+          {QUIZ_CATEGORIES.map((category) => {
+            const Icon = ICONS[category];
+            return (
+              <Button key={category} variant="outline" onClick={() => category === "heroes" ? (setCat(category), setQs([])) : start(category)} className="surface-dawn h-auto min-h-24 justify-start whitespace-normal border-border p-4 text-left shadow-none">
+                <Icon className="shrink-0 text-gold" />
+                <span className="font-display text-base font-semibold">{t(`quiz.cat.${category}`)}</span>
+              </Button>
+            );
+          })}
         </div>
-      ) : loading ? (
-        <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
-      ) : done ? (
-        <div className="card-premium space-y-3 p-5 text-center">
-          <p className="font-display text-4xl text-gold">{score} / {qs.length}</p>
-          <div className="text-left">
-            {qs.map((qq, n) => {
-              const good = ok(qq, picks[n] ?? -1);
-              const right = (qq.answers ?? [qq.answer]).map((a) => qq.options[a]).join(" / ");
-              return (
-                <button key={n} type="button" onClick={() => setReveal(reveal === n ? null : n)} className={`mb-2 block w-full rounded-xl border p-3 text-left text-sm ${good ? "border-primary/60" : "border-destructive/60"}`}>
-                  <span className={`text-xs font-semibold ${good ? "text-primary" : "text-destructive"}`}>{good ? t("acad.correct") : t("acad.wrong")}</span>
-                  <p className="mt-1">{qq.q}</p>
-                  {reveal === n && (
-                    <div className="mt-2 text-xs">
-                      <p className="font-semibold text-gold">{t("acad.answer")} : {right}</p>
-                      {qq.explanation ? <p className="mt-1 whitespace-pre-line text-muted-foreground">{qq.explanation}</p> : null}
-                    </div>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-          <div className="flex justify-center gap-2">
-            <button type="button" onClick={() => start(cat)} className="rounded-full bg-primary px-4 py-2 text-sm text-primary-foreground">{t("quiz.again")}</button>
-            <button type="button" onClick={() => setCat(null)} className="rounded-full border border-border px-4 py-2 text-sm">{t("quiz.other")}</button>
-          </div>
-        </div>
-      ) : q ? (
-        <div key={i} className="space-y-4">
-          <p className="text-xs text-muted-foreground">{t(`quiz.cat.${cat}` as TranslationKey)} · {i + 1}/{qs.length}</p>
-          <p className="text-base font-semibold leading-relaxed">{q.q}</p>
-          <div className="space-y-2">
-            {q.options.map((o, k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => { if (ok(q, k)) setScore((s) => s + 1); setPicks((a) => [...a, k]); setI(i + 1); }}
-                className="block w-full rounded-lg border border-border px-4 py-3 text-left text-sm hover:border-gold"
-              >
-                {o}
-              </button>
+      ) : cat === "heroes" && qs.length === 0 ? (
+        <div className="space-y-4">
+          <Button variant="ghost" onClick={exit}><ArrowLeft />{t("quiz.other")}</Button>
+          <p className="font-semibold">{t("games.heroes_title")}</p>
+          <div className="grid grid-cols-2 gap-3">
+            {HERO_PROFILES.map((profile) => (
+              <Button key={profile.id} variant="outline" className="h-auto min-h-16 whitespace-normal shadow-none" onClick={() => start("heroes", profile.id)}>{t(`quiz.hero.${profile.id}`)}</Button>
             ))}
           </div>
         </div>
+      ) : done ? (
+        <div className="space-y-4">
+          <div className="space-y-3 py-3 text-center">
+            <p className="font-display text-4xl text-gold">{score} / {qs.length}</p>
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button onClick={() => start(cat)}>{t("quiz.again")}</Button>
+              <Button variant="outline" onClick={exit}>{t("quiz.other")}</Button>
+            </div>
+          </div>
+          {qs.map((question, n) => {
+            const correct = isQuizAnswerCorrect(question, picks[n] ?? -1);
+            return (
+              <Button key={n} variant="outline" onClick={() => setReveal(reveal === n ? null : n)} className={`block h-auto w-full whitespace-normal p-3 text-left shadow-none ${correct ? "border-primary/60" : "border-destructive/60"}`}>
+                <span className={`text-xs font-semibold ${correct ? "text-primary" : "text-destructive"}`}>{correct ? t("acad.correct") : t("acad.wrong")}</span>
+                <span className="mt-1 block">{question.q}</span>
+                {reveal === n && <span className="mt-2 block text-xs">
+                  <span className="block font-semibold text-gold">{t("acad.answer")} : {question.answers.map((a) => question.options[a]).join(" / ")}</span>
+                  {question.explanation && <span className="mt-1 block whitespace-pre-line text-muted-foreground">{question.explanation}</span>}
+                </span>}
+              </Button>
+            );
+          })}
+        </div>
+      ) : q ? (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <Button variant="ghost" size="icon" onClick={exit} aria-label={t("quiz.other")} title={t("quiz.other")}><ArrowLeft /></Button>
+            <p className="text-xs text-muted-foreground">{title} · {i + 1}/{qs.length}</p>
+          </div>
+          <p className="text-base font-semibold leading-relaxed">{q.q}</p>
+          <div className={cat === "truefalse" ? "grid grid-cols-2 gap-3" : "space-y-2"}>
+            {q.options.map((option, choice) => (
+              <Button key={choice} variant="outline" disabled={selected !== null} onClick={() => choose(choice)} className={`h-auto min-h-12 w-full justify-start whitespace-normal px-4 py-3 text-left shadow-none disabled:opacity-100 ${selected !== null && isQuizAnswerCorrect(q, choice) ? "border-primary bg-primary/10" : selected === choice ? "border-destructive bg-destructive/10" : "border-border"}`}>
+                {option}
+              </Button>
+            ))}
+          </div>
+          {selected !== null && (
+            <div className="space-y-3 border-t border-border pt-4">
+              <p className="flex items-center gap-2 font-semibold">
+                {isQuizAnswerCorrect(q, selected) ? <CheckCircle2 className="size-4 text-primary" /> : <XCircle className="size-4 text-destructive" />}
+                {t("acad.answer")} : {q.answers.map((a) => q.options[a]).join(" / ")}
+              </p>
+              {q.explanation && <p className="whitespace-pre-line text-sm text-muted-foreground">{q.explanation}</p>}
+              <Button className="w-full" onClick={() => { setI((n) => n + 1); setSelected(null); }}>{i + 1 >= qs.length ? t("games.see_results") : t("quiz.next")}</Button>
+            </div>
+          )}
+        </div>
       ) : null}
-      <p className="text-[11px] text-muted-foreground">{cat === "mcreveil" ? t("quiz.mcreveil.source") : t("quiz.sources")}</p>
+      <p className="pt-3 text-[11px] text-muted-foreground">{cat === "mcreveil" ? t("quiz.mcreveil.source") : cat === "jesus" ? t("quiz.gospels.source") : t("quiz.sources")}</p>
     </AppScreen>
   );
 }

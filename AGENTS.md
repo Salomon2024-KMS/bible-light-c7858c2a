@@ -79,3 +79,4 @@ use the editor.
 
 - Projection uses a shared output-only canvas and a session-scoped same-origin channel; the unnested live route excludes all shell overlays, so operator controls never enter audience output.
 - Projection keying surfaces bypass pictures, blur and dimming; lower-third text auto-fits the bottom output area, and transparency includes the live document background. This preserves clean external capture without claiming native NDI or cross-browser sync.
+- The public quiz uses only curated French local pools in `quiz-rounds.ts` (MC Réveil, true/false, heroes, the bundled book catalog and verbatim LSG Gospel extracts), never raw English encyclopedia or lexicon rows; this keeps questions and choices playable offline without translation fallback. Preserve MC Réveil text and answer positions; Gospel answers follow source book IDs, not MC Réveil part labels.
