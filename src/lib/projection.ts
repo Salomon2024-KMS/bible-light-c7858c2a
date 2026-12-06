@@ -1,6 +1,8 @@
 import type { Book } from "@/lib/bible";
 
-export type ProjectionFont = "serif" | "sans" | "display";
+import { PROJECTION_FONTS } from "./projection-fonts";
+export type { ProjectionFont } from "./projection-fonts";
+import type { ProjectionFont } from "./projection-fonts";
 export type ProjectionAlign = "center" | "left";
 export type ProjectionLayout = "full" | "lower-third";
 export type ProjectionBackdrop = "background" | "transparent" | "chroma";
@@ -14,9 +16,21 @@ export interface SolidBackdrop {
 
 export const SOLID_BACKDROPS: SolidBackdrop[] = [
   { id: "solid-black", label: "Noir pur", css: "#000000" },
-  { id: "solid-navy", label: "Bleu nuit", css: "radial-gradient(circle at 50% 30%, #162447 0%, #070c15 100%)" },
-  { id: "solid-gold", label: "Or sacré", css: "radial-gradient(circle at 50% 25%, #3b2a14 0%, #110d08 100%)" },
-  { id: "solid-sanctuary", label: "Sanctuaire", css: "linear-gradient(160deg, #0d1b2a 0%, #1b263b 50%, #090e1a 100%)" },
+  {
+    id: "solid-navy",
+    label: "Bleu nuit",
+    css: "radial-gradient(circle at 50% 30%, #162447 0%, #070c15 100%)",
+  },
+  {
+    id: "solid-gold",
+    label: "Or sacré",
+    css: "radial-gradient(circle at 50% 25%, #3b2a14 0%, #110d08 100%)",
+  },
+  {
+    id: "solid-sanctuary",
+    label: "Sanctuaire",
+    css: "linear-gradient(160deg, #0d1b2a 0%, #1b263b 50%, #090e1a 100%)",
+  },
 ];
 
 export interface ProjectionSettings {
@@ -35,8 +49,17 @@ export interface ProjectionSettings {
 
 /** Keying surfaces must stay clean: no picture, dimming or blur. Blackout remains explicit black. */
 export function projectionPresentation(settings: ProjectionSettings, blackout: boolean) {
-  const backdrop: ProjectionBackdrop = settings.bgId === "transparent" ? "transparent" : settings.bgId === "chroma-green" ? "chroma" : "background";
-  return { backdrop, overlay: blackout ? 1 : backdrop === "background" ? settings.overlay : 0, lowerThird: settings.layout === "lower-third" };
+  const backdrop: ProjectionBackdrop =
+    settings.bgId === "transparent"
+      ? "transparent"
+      : settings.bgId === "chroma-green"
+        ? "chroma"
+        : "background";
+  return {
+    backdrop,
+    overlay: blackout ? 1 : backdrop === "background" ? settings.overlay : 0,
+    lowerThird: settings.layout === "lower-third",
+  };
 }
 
 export interface ProjectionQueueItem {
@@ -72,11 +95,23 @@ export function loadProjectionSettings(): ProjectionSettings {
     return {
       ...DEFAULT_PROJECTION_SETTINGS,
       ...parsed,
+      font: PROJECTION_FONTS.some((font) => font === parsed.font)
+        ? (parsed.font ?? "serif")
+        : "serif",
       textColor: /^#[0-9a-f]{6}$/i.test(parsed.textColor ?? "") ? parsed.textColor : undefined,
       layout: parsed.layout === "lower-third" ? "lower-third" : "full",
-      overlay: typeof parsed.overlay === "number" ? Math.min(0.9, Math.max(0, parsed.overlay)) : DEFAULT_PROJECTION_SETTINGS.overlay,
-      blur: typeof parsed.blur === "number" ? Math.min(16, Math.max(0, parsed.blur)) : DEFAULT_PROJECTION_SETTINGS.blur,
-      fontSize: typeof parsed.fontSize === "number" ? Math.min(96, Math.max(22, parsed.fontSize)) : DEFAULT_PROJECTION_SETTINGS.fontSize,
+      overlay:
+        typeof parsed.overlay === "number"
+          ? Math.min(0.9, Math.max(0, parsed.overlay))
+          : DEFAULT_PROJECTION_SETTINGS.overlay,
+      blur:
+        typeof parsed.blur === "number"
+          ? Math.min(16, Math.max(0, parsed.blur))
+          : DEFAULT_PROJECTION_SETTINGS.blur,
+      fontSize:
+        typeof parsed.fontSize === "number"
+          ? Math.min(96, Math.max(22, parsed.fontSize))
+          : DEFAULT_PROJECTION_SETTINGS.fontSize,
     };
   } catch {
     return DEFAULT_PROJECTION_SETTINGS;
@@ -135,13 +170,29 @@ export function parseQuickRef(
   const bookQuery = norm(m[1] ?? "");
   const chapter = Number(m[2]);
   const verse = m[3] ? Number(m[3]) : 1;
-  if (!bookQuery || !Number.isFinite(chapter) || chapter < 1 || !Number.isFinite(verse) || verse < 1) {
+  if (
+    !bookQuery ||
+    !Number.isFinite(chapter) ||
+    chapter < 1 ||
+    !Number.isFinite(verse) ||
+    verse < 1
+  ) {
     return null;
   }
 
   const match =
-    books.find((b) => norm(b.name_fr) === bookQuery || norm(b.name_en) === bookQuery || norm(b.osis) === bookQuery) ??
-    books.find((b) => norm(b.name_fr).startsWith(bookQuery) || norm(b.name_en).startsWith(bookQuery) || norm(b.osis).startsWith(bookQuery)) ??
+    books.find(
+      (b) =>
+        norm(b.name_fr) === bookQuery ||
+        norm(b.name_en) === bookQuery ||
+        norm(b.osis) === bookQuery,
+    ) ??
+    books.find(
+      (b) =>
+        norm(b.name_fr).startsWith(bookQuery) ||
+        norm(b.name_en).startsWith(bookQuery) ||
+        norm(b.osis).startsWith(bookQuery),
+    ) ??
     books.find((b) => norm(b.name_fr).includes(bookQuery) || norm(b.name_en).includes(bookQuery));
 
   if (!match) return null;
@@ -172,6 +223,7 @@ export function stepVerse(
   if (verse > 1) return { book, chapter, verse: verse - 1 };
   if (chapter > 1) return { book, chapter: chapter - 1, verse: 1, toLastVerse: true };
   const prevBook = books.find((b) => b.num === book - 1);
-  if (prevBook) return { book: prevBook.num, chapter: prevBook.chapters, verse: 1, toLastVerse: true };
+  if (prevBook)
+    return { book: prevBook.num, chapter: prevBook.chapters, verse: 1, toLastVerse: true };
   return { book, chapter, verse: 1 };
 }

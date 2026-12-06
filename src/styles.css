@@ -1,6 +1,25 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource/source-serif-4/latin-400.css";
+@import "@fontsource/source-serif-4/latin-600.css";
+@import "@fontsource/eb-garamond/latin-400.css";
+@import "@fontsource/eb-garamond/latin-600.css";
+@import "@fontsource/cinzel/latin-400.css";
+@import "@fontsource/cinzel/latin-600.css";
+@import "@fontsource/playfair-display/latin-400.css";
+@import "@fontsource/playfair-display/latin-600.css";
+@import "@fontsource/merriweather/latin-400.css";
+@import "@fontsource/merriweather/latin-600.css";
+@import "@fontsource/work-sans/latin-400.css";
+@import "@fontsource/work-sans/latin-600.css";
+@import "@fontsource/montserrat/latin-400.css";
+@import "@fontsource/montserrat/latin-600.css";
+@import "@fontsource/inter/latin-400.css";
+@import "@fontsource/inter/latin-600.css";
+@import "@fontsource/oswald/latin-400.css";
+@import "@fontsource/oswald/latin-600.css";
+@import "@fontsource/instrument-serif/latin-400.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -227,7 +246,11 @@ input[type="search"]::-webkit-search-results-decoration {
   flex-direction: column;
   align-items: flex-start;
   gap: 0.75rem;
-  @media (min-width: 640px) { flex-direction: row; align-items: center; gap: 1rem; }
+  @media (min-width: 640px) {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+  }
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   background-color: var(--color-card);
@@ -240,7 +263,10 @@ input[type="search"]::-webkit-search-results-decoration {
   width: 3.25rem;
   flex-shrink: 0;
   place-items: center;
-  & > img { height: 3.25rem; width: 3.25rem; }
+  & > img {
+    height: 3.25rem;
+    width: 3.25rem;
+  }
 }
 
 @utility dashboard-quick {
@@ -254,8 +280,13 @@ input[type="search"]::-webkit-search-results-decoration {
   border-radius: var(--radius-xl);
   background-color: var(--color-card);
   padding: 1rem;
-  transition: transform 180ms ease, border-color 180ms ease;
-  &:hover { transform: translateY(-2px); border-color: var(--color-gold); }
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease;
+  &:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-gold);
+  }
 }
 
 @utility dashboard-panel {
@@ -307,35 +338,87 @@ input[type="search"]::-webkit-search-results-decoration {
 }
 
 /* Opening splash — "Light awakens" */
-:root { --splash-bg: #070c15; --splash-light: oklch(0.8 0.13 80 / 0.45); }
-.splash { background: var(--splash-bg); transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
-.splash-leave { opacity: 0; pointer-events: none; }
+:root {
+  --splash-bg: #070c15;
+  --splash-light: oklch(0.8 0.13 80 / 0.45);
+}
+.splash {
+  background: var(--splash-bg);
+  transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.splash-leave {
+  opacity: 0;
+  pointer-events: none;
+}
 .splash-glow {
-  position: absolute; width: 70vmin; height: 70vmin; border-radius: 9999px;
+  position: absolute;
+  width: 70vmin;
+  height: 70vmin;
+  border-radius: 9999px;
   background: radial-gradient(circle, var(--splash-light), transparent 65%);
-  opacity: 0; transform: scale(0.4);
+  opacity: 0;
+  transform: scale(0.4);
   animation: splash-glow 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-.splash-logo { opacity: 1; transform: scale(0.94); animation: splash-logo 1.1s 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.splash-logo {
+  opacity: 1;
+  transform: scale(0.94);
+  animation: splash-logo 1.1s 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
 .splash-logo img {
-  mask-image: linear-gradient(to right, transparent, black 3%, black 97%, transparent), linear-gradient(to bottom, transparent, black 3%, black 97%, transparent);
+  mask-image:
+    linear-gradient(to right, transparent, black 3%, black 97%, transparent),
+    linear-gradient(to bottom, transparent, black 3%, black 97%, transparent);
   mask-composite: intersect;
 }
 .splash-sweep {
-  position: absolute; inset: 0;
-  background: linear-gradient(105deg, transparent 35%, oklch(1 0.03 85 / 0.35) 50%, transparent 65%);
-  transform: translateX(-120%); animation: splash-sweep 0.9s 1.15s ease-in-out forwards;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    oklch(1 0.03 85 / 0.35) 50%,
+    transparent 65%
+  );
+  transform: translateX(-120%);
+  animation: splash-sweep 0.9s 1.15s ease-in-out forwards;
 }
-@keyframes splash-glow { to { opacity: 1; transform: scale(1.15); } }
-@keyframes splash-logo { to { opacity: 1; transform: scale(1); } }
-@keyframes splash-sweep { to { transform: translateX(120%); } }
+@keyframes splash-glow {
+  to {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+@keyframes splash-logo {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes splash-sweep {
+  to {
+    transform: translateX(120%);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .splash-glow, .splash-sweep { display: none; }
-  .splash-logo { animation: splash-fade 0.4s ease-out forwards; transform: none; }
-  @keyframes splash-fade { to { opacity: 1; } }
+  .splash-glow,
+  .splash-sweep {
+    display: none;
+  }
+  .splash-logo {
+    animation: splash-fade 0.4s ease-out forwards;
+    transform: none;
+  }
+  @keyframes splash-fade {
+    to {
+      opacity: 1;
+    }
+  }
 }
 
-.auth-page { background-color: var(--color-auth-page); }
+.auth-page {
+  background-color: var(--color-auth-page);
+}
 .auth-shell {
   border: 1px solid var(--color-border);
   border-radius: 2rem;
@@ -364,74 +447,151 @@ input[type="search"]::-webkit-search-results-decoration {
   opacity: 0.65;
 }
 @media (max-width: 1023px) {
-  .auth-shell { border-radius: 1.25rem; }
+  .auth-shell {
+    border-radius: 1.25rem;
+  }
 }
 
 /* ===== Sanctuaire Lumineux — home & sacred icons ===== */
 @utility sanctuary-hero {
-  background:
-    var(--gradient-night);
+  background: var(--gradient-night);
   color: oklch(0.96 0.012 85);
   border-bottom: 1px solid color-mix(in oklab, var(--color-gold) 25%, transparent);
 }
 @utility lux-halo {
-  position: absolute; right: -6rem; top: -6rem; height: 18rem; width: 18rem; border-radius: 9999px;
-  background: radial-gradient(circle, color-mix(in oklab, var(--color-gold) 35%, transparent), transparent 70%);
-  animation: halo-breathe 7s ease-in-out infinite; pointer-events: none;
+  position: absolute;
+  right: -6rem;
+  top: -6rem;
+  height: 18rem;
+  width: 18rem;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-gold) 35%, transparent),
+    transparent 70%
+  );
+  animation: halo-breathe 7s ease-in-out infinite;
+  pointer-events: none;
 }
 @utility gold-ring {
   background: var(--gradient-gold);
 }
 @utility gold-ingot {
   background: var(--gradient-gold);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  &:hover { transform: translateY(-2px); }
-  &:active { transform: scale(0.98); }
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  &:hover {
+    transform: translateY(-2px);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
 }
 @utility verse-tableau {
   border-radius: var(--radius-2xl);
   border: 1px solid color-mix(in oklab, var(--color-gold) 30%, var(--color-border));
-  background:
-    var(--color-card);
+  background: var(--color-card);
 }
 @utility verse-quote {
-  position: absolute; right: 0.75rem; top: -2.5rem; font-family: var(--font-display); font-size: 11rem; line-height: 1;
-  color: var(--color-gold); opacity: 0.12; pointer-events: none;
+  position: absolute;
+  right: 0.75rem;
+  top: -2.5rem;
+  font-family: var(--font-display);
+  font-size: 11rem;
+  line-height: 1;
+  color: var(--color-gold);
+  opacity: 0.12;
+  pointer-events: none;
 }
 @utility shimmer-line {
   border-radius: 9999px;
-  background: linear-gradient(90deg, var(--color-muted), color-mix(in oklab, var(--color-gold) 25%, var(--color-muted)), var(--color-muted));
-  background-size: 200% 100%; animation: shimmer 1.6s linear infinite;
+  background: linear-gradient(
+    90deg,
+    var(--color-muted),
+    color-mix(in oklab, var(--color-gold) 25%, var(--color-muted)),
+    var(--color-muted)
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
 }
 @utility feature-card {
-  border-radius: var(--radius-2xl); border: 1px solid var(--color-border); background-color: var(--color-card);
-  transition: transform 0.25s ease, border-color 0.25s ease;
-  &:hover { transform: translateY(-3px); border-color: color-mix(in oklab, var(--color-gold) 50%, transparent); }
-  &:active { transform: scale(0.98); }
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease;
+  &:hover {
+    transform: translateY(-3px);
+    border-color: color-mix(in oklab, var(--color-gold) 50%, transparent);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
 }
-@utility feature-dawn { background-image: var(--gradient-dawn); }
-@utility feature-card-tone { background-color: var(--color-card); }
-@utility feature-night { background: var(--gradient-night); color: oklch(0.96 0.012 85); }
+@utility feature-dawn {
+  background-image: var(--gradient-dawn);
+}
+@utility feature-card-tone {
+  background-color: var(--color-card);
+}
+@utility feature-night {
+  background: var(--gradient-night);
+  color: oklch(0.96 0.012 85);
+}
 @utility feature-gold {
-  background: linear-gradient(150deg, color-mix(in oklab, var(--color-gold) 22%, var(--color-card)), var(--color-card));
+  background: linear-gradient(
+    150deg,
+    color-mix(in oklab, var(--color-gold) 22%, var(--color-card)),
+    var(--color-card)
+  );
 }
 @utility feature-glow {
-  position: absolute; right: -3rem; bottom: -3rem; height: 8rem; width: 8rem; border-radius: 9999px;
-  background: radial-gradient(circle, color-mix(in oklab, var(--color-gold) 22%, transparent), transparent 70%);
-  opacity: 0.6; transition: opacity 0.3s ease, transform 0.4s ease; pointer-events: none;
+  position: absolute;
+  right: -3rem;
+  bottom: -3rem;
+  height: 8rem;
+  width: 8rem;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--color-gold) 22%, transparent),
+    transparent 70%
+  );
+  opacity: 0.6;
+  transition:
+    opacity 0.3s ease,
+    transform 0.4s ease;
+  pointer-events: none;
 }
 @utility medallion {
   border: 1px solid color-mix(in oklab, var(--color-gold) 40%, transparent);
   background: color-mix(in oklab, var(--color-gold) 10%, transparent);
   color: currentColor;
 }
-@utility rise-in { animation: rise-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@utility rise-in {
+  animation: rise-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
 
-.feature-card:hover .feature-glow { opacity: 1; transform: scale(1.15); }
-.feature-card:hover .sacred-icon, .gold-ingot:hover .sacred-icon { transform: scale(1.08) rotate(-3deg); }
-.sacred-icon { transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
-.sacred-ray { animation: ray-pulse 3.2s ease-in-out infinite; }
-.sacred-flame { transform-origin: 23px 10px; animation: flame 2.4s ease-in-out infinite; }
+.feature-card:hover .feature-glow {
+  opacity: 1;
+  transform: scale(1.15);
+}
+.feature-card:hover .sacred-icon,
+.gold-ingot:hover .sacred-icon {
+  transform: scale(1.08) rotate(-3deg);
+}
+.sacred-icon {
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.sacred-ray {
+  animation: ray-pulse 3.2s ease-in-out infinite;
+}
+.sacred-flame {
+  transform-origin: 23px 10px;
+  animation: flame 2.4s ease-in-out infinite;
+}
 
 :root {
   --projection-text-default: #ffffff;
@@ -441,13 +601,27 @@ input[type="search"]::-webkit-search-results-decoration {
   --projection-text-amber: #ffd54f;
   --projection-text-sky: #b3e5fc;
 }
-.projection-swatch-white { --projection-swatch: var(--projection-text-default); }
-.projection-swatch-ivory { --projection-swatch: var(--projection-text-ivory); }
-.projection-swatch-gold { --projection-swatch: var(--projection-text-gold); }
-.projection-swatch-yellow { --projection-swatch: var(--projection-text-yellow); }
-.projection-swatch-amber { --projection-swatch: var(--projection-text-amber); }
-.projection-swatch-sky { --projection-swatch: var(--projection-text-sky); }
-.projection-color-swatch { background-color: var(--projection-swatch); }
+.projection-swatch-white {
+  --projection-swatch: var(--projection-text-default);
+}
+.projection-swatch-ivory {
+  --projection-swatch: var(--projection-text-ivory);
+}
+.projection-swatch-gold {
+  --projection-swatch: var(--projection-text-gold);
+}
+.projection-swatch-yellow {
+  --projection-swatch: var(--projection-text-yellow);
+}
+.projection-swatch-amber {
+  --projection-swatch: var(--projection-text-amber);
+}
+.projection-swatch-sky {
+  --projection-swatch: var(--projection-text-sky);
+}
+.projection-color-swatch {
+  background-color: var(--projection-swatch);
+}
 .projection-stage {
   --projection-divider: oklch(0.98 0.008 85 / 0.35);
   --projection-key-green: #00ff00;
@@ -457,13 +631,17 @@ input[type="search"]::-webkit-search-results-decoration {
 }
 .projection-text {
   color: var(--projection-text-color, var(--projection-text-default));
-  text-shadow: 0 3px 20px oklch(0.04 0.01 265 / 0.85), 0 1px 4px oklch(0.04 0.01 265 / 0.9);
+  text-shadow:
+    0 3px 20px oklch(0.04 0.01 265 / 0.85),
+    0 1px 4px oklch(0.04 0.01 265 / 0.9);
 }
 .projection-ref {
   color: var(--color-gold);
   text-shadow: 0 2px 12px oklch(0.04 0.01 265 / 0.9);
 }
-.projection-version-divider { background-color: var(--projection-divider); }
+.projection-version-divider {
+  background-color: var(--projection-divider);
+}
 .projection-hud {
   background: oklch(0.11 0.025 265 / 0.78);
   color: oklch(0.96 0.012 85);
@@ -482,24 +660,129 @@ input[type="search"]::-webkit-search-results-decoration {
 .projection-blackout {
   background-color: oklch(0.02 0 0);
 }
-.projection-transparent { background: var(--projection-alpha); }
-.projection-chroma { background: var(--projection-key-green); }
-.projection-chroma-swatch { color: var(--projection-key-green); }
+.projection-transparent {
+  background: var(--projection-alpha);
+}
+.projection-chroma {
+  background: var(--projection-key-green);
+}
+.projection-chroma-swatch {
+  color: var(--projection-key-green);
+}
 html:has(.projection-output-transparent),
 body:has(.projection-output-transparent),
 html.dark:has(.projection-output-transparent),
-html.dark:has(.projection-output-transparent) body { background: transparent; }
-.projection-canvas .projection-text { overflow-wrap: anywhere; }
+html.dark:has(.projection-output-transparent) body {
+  background: transparent;
+}
+.projection-canvas .projection-text {
+  overflow-wrap: anywhere;
+}
 .projection-chroma .projection-text,
-.projection-chroma .projection-ref { text-shadow: none; }
+.projection-chroma .projection-ref {
+  text-shadow: none;
+}
 
-@keyframes halo-breathe { 0%,100% { transform: scale(1); opacity: .8 } 50% { transform: scale(1.12); opacity: 1 } }
-@keyframes ray-pulse { 0%,100% { opacity: .55 } 50% { opacity: 1 } }
-@keyframes flame { 0%,100% { transform: scaleY(1) } 50% { transform: scaleY(1.12) skewX(-3deg) } }
-@keyframes shimmer { to { background-position: -200% 0 } }
-@keyframes rise-in { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+@keyframes halo-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+@keyframes ray-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes flame {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.12) skewX(-3deg);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .lux-halo, .sacred-ray, .sacred-flame, .shimmer-line, .rise-in { animation: none !important; }
-  .feature-card, .gold-ingot, .sacred-icon { transition: none !important; }
+  .lux-halo,
+  .sacred-ray,
+  .sacred-flame,
+  .shimmer-line,
+  .rise-in {
+    animation: none !important;
+  }
+  .feature-card,
+  .gold-ingot,
+  .sacred-icon {
+    transition: none !important;
+  }
+}
+
+/* Projection typefaces are bundled for offline output. */
+:root {
+  --projection-font-serif: "Source Serif 4", serif;
+  --projection-font-garamond: "EB Garamond", serif;
+  --projection-font-cinzel: "Cinzel", serif;
+  --projection-font-playfair: "Playfair Display", serif;
+  --projection-font-merriweather: "Merriweather", serif;
+  --projection-font-sans: "Work Sans", sans-serif;
+  --projection-font-montserrat: "Montserrat", sans-serif;
+  --projection-font-inter: "Inter", sans-serif;
+  --projection-font-oswald: "Oswald", sans-serif;
+  --projection-font-display: "Instrument Serif", serif;
+}
+.projection-font-serif {
+  font-family: var(--projection-font-serif);
+}
+.projection-font-garamond {
+  font-family: var(--projection-font-garamond);
+}
+.projection-font-cinzel {
+  font-family: var(--projection-font-cinzel);
+}
+.projection-font-playfair {
+  font-family: var(--projection-font-playfair);
+}
+.projection-font-merriweather {
+  font-family: var(--projection-font-merriweather);
+}
+.projection-font-sans {
+  font-family: var(--projection-font-sans);
+}
+.projection-font-montserrat {
+  font-family: var(--projection-font-montserrat);
+}
+.projection-font-inter {
+  font-family: var(--projection-font-inter);
+}
+.projection-font-oswald {
+  font-family: var(--projection-font-oswald);
+}
+.projection-font-display {
+  font-family: var(--projection-font-display);
 }

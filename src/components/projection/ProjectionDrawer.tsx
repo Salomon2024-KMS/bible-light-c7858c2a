@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { Plus, Save, X } from "lucide-react";
+import { Save, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { Scan, Square } from "lucide-react";
@@ -9,8 +9,8 @@ import {
   exclusiveBackgrounds,
   type BgCategory,
 } from "@/lib/backgrounds";
-import { refLabel, type Book, type Translation, type Verse } from "@/lib/bible";
-import { filterBooksForTranslation } from "@/lib/embedded-bibles";
+import type { Book, Translation, Verse } from "@/lib/bible";
+import { ProjectionVersePicker } from "./ProjectionVersePicker";
 import { SOLID_BACKDROPS, type ProjectionSettings } from "@/lib/projection";
 
 export type DrawerTab = "display" | "program";
@@ -19,7 +19,6 @@ import { ProjectionStyleControls } from "./ProjectionStyleControls";
 interface Props {
   open: boolean;
   tab: DrawerTab;
-  onTabChange: (tab: DrawerTab) => void;
   onClose: () => void;
   books: Book[];
   translations: Translation[];
@@ -36,17 +35,14 @@ interface Props {
   programPanel: ReactNode;
   displayPanel: ReactNode;
   onSave: () => void;
-  editorOpen: boolean;
   busy: boolean;
   notice: ReactNode;
   mediaGallery: ReactNode;
-  onAddToQueue: () => void;
 }
 
 export function ProjectionDrawer({
   open,
   tab,
-  onTabChange,
   onClose,
   books,
   translations,
@@ -63,23 +59,15 @@ export function ProjectionDrawer({
   programPanel,
   displayPanel,
   onSave,
-  editorOpen,
   busy,
   notice,
   mediaGallery,
-  onAddToQueue,
 }: Props) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const [section, setSection] = useState<"queue" | "backgrounds" | "style">("queue");
   const [displaySection, setDisplaySection] = useState<"passage" | "program">("program");
   const [bgCat, setBgCat] = useState<BgCategory | "all">("all");
 
-  const availableBooks = useMemo(() => filterBooksForTranslation(books, tr), [books, tr]);
-  const curBook = books.find((b) => b.num === book);
-  const chapterNums = useMemo(
-    () => Array.from({ length: curBook?.chapters ?? 1 }, (_, i) => i + 1),
-    [curBook?.chapters],
-  );
   const photoList = useMemo(() => {
     const cat = bgCat === "all" ? undefined : bgCat;
     return [...bibleshowBackgrounds(cat), ...exclusiveBackgrounds(cat)];
@@ -87,15 +75,14 @@ export function ProjectionDrawer({
 
   if (!open) return null;
 
-  const tabs: { id: DrawerTab; label: string }[] = [
-    { id: "display", label: t("projection.tab.display") },
-    { id: "program", label: `${t("projection.tab.queue")} (${programCount})` },
-  ];
-
   return (
-    <aside className="projection-hud fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col border-l shadow-2xl">
+    <aside className="projection-hud fixed bottom-0 right-0 top-14 z-50 flex w-full max-w-sm flex-col border-l shadow-2xl">
       <div className="flex items-center justify-between border-b border-border/30 px-4 py-3">
-        <h2 className="font-display text-lg font-semibold">{t("projection.title")}</h2>
+        <h2 className="font-display text-lg font-semibold">
+          {tab === "program"
+            ? `${t("projection.tab.queue")} (${programCount})`
+            : t("projection.tab.display")}
+        </h2>
         <Button
           variant="ghost"
           type="button"
@@ -105,21 +92,6 @@ export function ProjectionDrawer({
         >
           <X className="h-4 w-4" />
         </Button>
-      </div>
-
-      <div className="grid grid-cols-2 gap-1 border-b border-border/30 p-2 text-xs font-medium">
-        {tabs.map((item) => (
-          <Button
-            key={item.id}
-            variant="ghost"
-            aria-pressed={tab === item.id}
-            type="button"
-            onClick={() => onTabChange(item.id)}
-            className={`rounded-lg px-2 py-2 transition ${tab === item.id ? "bg-gold text-gold-foreground font-semibold" : "opacity-80 hover:opacity-100"}`}
-          >
-            {item.label}
-          </Button>
-        ))}
       </div>
 
       <div
@@ -159,91 +131,18 @@ export function ProjectionDrawer({
         {notice}
         {tab === "display" && displaySection === "program" && displayPanel}
         {tab === "display" && displaySection === "passage" && (
-          <>
-            <div className="space-y-1.5">
-              <label className="text-xs opacity-75">{t("projection.version")}</label>
-              <select
-                value={tr}
-                onChange={(e) => onChangeTr(e.target.value)}
-                className="w-full rounded-xl border border-border/40 bg-card/20 px-3 py-2 text-sm text-inherit"
-              >
-                {translations.map((item) => (
-                  <option key={item.id} value={item.id} className="bg-card text-card-foreground">
-                    {item.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="text-xs opacity-75">{t("projection.secondVersion")}</label>
-              <select
-                value={settings.secondTr}
-                onChange={(e) => onChangeSettings({ secondTr: e.target.value })}
-                className="w-full rounded-xl border border-border/40 bg-card/20 px-3 py-2 text-sm text-inherit"
-              >
-                <option value="" className="bg-card text-card-foreground">
-                  {t("projection.none")}
-                </option>
-                {translations
-                  .filter((item) => item.id !== tr)
-                  .map((item) => (
-                    <option key={item.id} value={item.id} className="bg-card text-card-foreground">
-                      {item.name}
-                    </option>
-                  ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-[1fr_5.5rem] gap-2">
-              <select
-                value={book}
-                onChange={(e) => onSelectRef(Number(e.target.value), 1, 1)}
-                className="rounded-xl border border-border/40 bg-card/20 px-3 py-2 text-sm text-inherit"
-              >
-                {availableBooks.map((b) => (
-                  <option key={b.num} value={b.num} className="bg-card text-card-foreground">
-                    {locale === "en" ? b.name_en : b.name_fr}
-                  </option>
-                ))}
-              </select>
-              <select
-                value={chapter}
-                onChange={(e) => onSelectRef(book, Number(e.target.value), 1)}
-                className="rounded-xl border border-border/40 bg-card/20 px-3 py-2 text-sm text-inherit"
-              >
-                {chapterNums.map((c) => (
-                  <option key={c} value={c} className="bg-card text-card-foreground">
-                    Ch. {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <Button
-              type="button"
-              onClick={onAddToQueue}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gold px-3 py-2.5 text-xs font-semibold text-gold-foreground"
-            >
-              <Plus className="h-4 w-4" />
-              {t("projection.addToQueue")} ({refLabel(books, book, chapter, verse, locale)})
-            </Button>
-
-            <div className="grid grid-cols-6 gap-1.5">
-              {verses.map((v) => (
-                <Button
-                  key={v.verse}
-                  type="button"
-                  onClick={() => onSelectRef(book, chapter, v.verse)}
-                  className={`rounded-lg py-2 text-xs font-semibold transition ${
-                    v.verse === verse ? "bg-gold text-gold-foreground" : "projection-btn"
-                  }`}
-                >
-                  {v.verse}
-                </Button>
-              ))}
-            </div>
-          </>
+          <ProjectionVersePicker
+            books={books}
+            translations={translations}
+            verses={verses}
+            source={{ tr, book, chapter, verse }}
+            secondTr={settings.secondTr}
+            onSource={(source) => {
+              if (source.tr !== tr) onChangeTr(source.tr);
+              onSelectRef(source.book, source.chapter, source.verse);
+            }}
+            onSecondTr={(secondTr) => onChangeSettings({ secondTr })}
+          />
         )}
 
         {tab === "program" && section === "backgrounds" && (
@@ -342,14 +241,7 @@ export function ProjectionDrawer({
       </div>
       {tab === "program" && (
         <div className="shrink-0 border-t border-border/30 p-2">
-          <Button
-            size="sm"
-            className="w-full"
-            disabled={busy}
-            type={editorOpen && section === "queue" ? "submit" : "button"}
-            form={editorOpen && section === "queue" ? "projection-text-editor" : undefined}
-            onClick={editorOpen && section === "queue" ? undefined : onSave}
-          >
+          <Button size="sm" className="w-full" disabled={busy} type="button" onClick={onSave}>
             <Save />
             {t("projection.saveDisplay")}
           </Button>

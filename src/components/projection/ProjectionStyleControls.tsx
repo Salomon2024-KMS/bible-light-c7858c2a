@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Monitor, RectangleHorizontal } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { ProjectionSettings, ProjectionFont, ProjectionAlign } from "@/lib/projection";
+import { PROJECTION_FONTS } from "@/lib/projection-fonts";
 export function ProjectionStyleControls({
   settings,
   onChangeSettings,
@@ -135,8 +136,8 @@ export function ProjectionStyleControls({
             className="h-8 w-full rounded-md border border-border bg-background px-2 text-foreground"
             onChange={(e) => onChangeSettings({ font: e.target.value as ProjectionFont })}
           >
-            {(["serif", "sans", "display"] as const).map((font) => (
-              <option key={font} value={font}>
+            {PROJECTION_FONTS.map((font) => (
+              <option key={font} value={font} className={`projection-font-${font}`}>
                 {t(`projection.font.${font}`)}
               </option>
             ))}

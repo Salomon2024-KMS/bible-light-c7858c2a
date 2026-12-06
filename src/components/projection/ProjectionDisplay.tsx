@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Play } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pencil, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 import {
@@ -14,11 +14,13 @@ export function ProjectionDisplay({
   media,
   activeId,
   onPlay,
+  onEdit,
 }: {
   program: ProjectionProgram;
   media: ProjectionMedia[];
   activeId: string;
   onPlay: (item: ProgramItem) => void;
+  onEdit: (item: ProgramItem) => void;
 }) {
   const { t } = useI18n();
   const index = program.items.findIndex((item) => item.id === activeId);
@@ -53,13 +55,13 @@ export function ProjectionDisplay({
       </div>
       <ol className="space-y-1.5">
         {program.items.map((item, index) => (
-          <li key={item.id}>
+          <li key={item.id} className="flex items-center gap-1">
             <Button
               variant="outline"
-              aria-pressed={activeId === item.id}
+              aria-label={`${t("projection.editItem")} ${item.title}`}
               disabled={!item.frame.text}
-              className={`h-auto w-full justify-start gap-2 whitespace-normal p-2 text-left ${activeId === item.id ? "border-gold bg-gold/10" : ""}`}
-              onClick={() => onPlay(item)}
+              className={`h-auto min-w-0 flex-1 justify-start gap-2 whitespace-normal p-2 text-left ${activeId === item.id ? "border-gold bg-gold/10" : ""}`}
+              onClick={() => onEdit(item)}
             >
               <span className="aspect-video w-16 shrink-0 overflow-hidden rounded-sm">
                 <ProjectionCanvas frame={resolveProgramFrame(item, media)} />
@@ -67,7 +69,18 @@ export function ProjectionDisplay({
               <span className="min-w-0 flex-1 break-words text-xs">
                 {index + 1}. {item.title}
               </span>
-              <Play className="size-4 shrink-0" />
+              <Pencil className="size-4 shrink-0" />
+            </Button>
+            <Button
+              size="icon"
+              variant="outline"
+              className="shrink-0"
+              title={t("projection.sendLive")}
+              aria-label={`${t("projection.sendLive")} ${item.title}`}
+              disabled={!item.frame.text}
+              onClick={() => onPlay(item)}
+            >
+              <Play />
             </Button>
           </li>
         ))}

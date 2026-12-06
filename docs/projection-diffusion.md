@@ -1,5 +1,14 @@
 # Projection Bible Light — incrustation vidéo
 
+## Régie compacte
+
+- Une seule barre : **Affichage**, recherche rapide, **Programme**, **Contrôle direct**, **Paramètres**. Sur mobile les commandes compactes conservent leur nom accessible ; chaque volet s’ouvre sous la barre, sans répéter Affichage/Programme.
+- **Contrôle direct** regroupe Écran noir, Fond seul, Plein écran et Envoyer en direct. Le bouton signale un écran noir ou un texte masqué ; les raccourcis B/C/F restent actifs hors de l’éditeur.
+- **Paramètres**, juste à droite, regroupe Partager le direct, Rejoindre un direct, Ouvrir la projection, Régie/Écran unique et l’état de connexion.
+- **Programme → Programmer un verset** ouvre une préparation indépendante : Bible, version comparative, livre, chapitre, verset, fond et style. Préparer ou enregistrer un nouvel élément ne change pas le verset projeté.
+- Cliquer une ligne dans Programme ou Affichage ouvre sa modification. L’icône lecture séparée projette l’élément. **Enregistrer au programme** conserve la préparation ; une correction de l’élément déjà actif actualise immédiatement sa sortie. **Enregistrer et afficher** active l’élément et revient à Affichage.
+- Dix polices embarquées : Source Serif 4, EB Garamond, Cinzel, Playfair Display, Merriweather, Work Sans, Montserrat, Inter, Oswald et Instrument Serif. Le site et les futurs paquets installés chargent les mêmes polices sans dépendre de Google Fonts pour la projection.
+
 ## Réglages
 
 - Dans **Programme → Style**, choisir **Bandeau bas** ou **Plein écran**, la police, sa taille, le flou, l’assombrissement et la couleur du texte (juste sous le flou). Le bandeau ajuste automatiquement le texte pour conserver le verset et sa référence dans la partie inférieure.
@@ -25,9 +34,9 @@ Ces réglages ont été vérifiés dans les deux fenêtres du navigateur, sans c
 
 ## Direct distant par lien ou code
 
-1. Depuis la régie, se connecter puis ouvrir **Partager le direct → Démarrer le direct**.
+1. Depuis la régie, se connecter puis ouvrir **Paramètres → Partager le direct → Démarrer le direct**.
 2. Copier le lien public, partager son QR code ou transmettre le code court `LGT-…` (six caractères après le tiret pour réduire les collisions et les devinettes).
-3. Le spectateur ouvre le lien sans compte, ou **Projection Bible Light → Rejoindre un direct** et saisit le code.
+3. Le spectateur ouvre le lien sans compte, ou **Projection Bible Light → Paramètres → Rejoindre un direct** et saisit le code.
 4. **Suivre automatiquement les versets** est activé par défaut : les changements sont envoyés au direct et à la sortie locale. Le désactiver pour préparer un passage avant **Envoyer en direct** sur le direct distant ; la sortie locale suit toujours les corrections de la régie.
 5. **Arrêter le partage** invalide immédiatement la session côté serveur ; les écrans distants cessent d’afficher le verset à leur prochaine actualisation. La sortie locale reste indépendante.
 
@@ -39,7 +48,7 @@ Internet est nécessaire des deux côtés pour ce partage. La projection locale 
 
 ## Réception dans l’application
 
-Dans **Projection Bible Light → Rejoindre un direct**, saisir le code court ou coller le lien HTTPS partagé. Le direct s’affiche dans Bible Light sur `/projection/watch`, sans ouvrir le navigateur externe. **Quitter le direct** revient à la projection sans arrêter la diffusion. La sortie `/projection/live` reste sans boutons pour les captures vidéo.
+Dans **Projection Bible Light → Paramètres → Rejoindre un direct**, saisir le code court ou coller le lien HTTPS partagé. Le direct s’affiche dans Bible Light sur `/projection/watch`, sans ouvrir le navigateur externe. **Quitter le direct** revient à la projection sans arrêter la diffusion. La sortie `/projection/live` reste sans boutons pour les captures vidéo.
 
 Deux versions affichées côte à côte sont séparées par une ligne verticale discrète, également dans le bandeau bas.
 
@@ -49,7 +58,7 @@ Le partage expose aussi un lien `app.biblelight.app://projection/live?remote=…
 
 - Les deux volets sont **Affichage** (diapositives, sélection de versets et pilotage) et **Programme** (préparation, fonds et style). Le nom reste enregistré sur cet appareil ; les versets conservent leurs deux versions et réglages, les diapositives leur **Titre + Texte + fond + style**.
 - **Programme → Fonds → Mes arrière-plans → Importer des visuels** accepte les images JPG, PNG et WebP. Les images sont optimisées à 1 920 pixels sur le plus grand côté et conservées localement ; elles ne sont pas envoyées dans le compte ni sur Internet. La capacité dépend de l’espace de stockage disponible.
-- Les flèches montent/descendent les éléments. **Enregistrer** une diapositive revient à **Affichage** et active son texte et son fond ensemble. Une correction enregistrée du texte actif ne nécessite plus de recliquer sur la diapositive ; les corrections de fond/style sont répercutées et conservées dans cet élément, sans modifier les autres diapositives.
+- Les flèches montent/descendent les éléments. **Enregistrer et afficher** revient à **Affichage** et active son texte et son fond ensemble. Une correction enregistrée du texte actif ne nécessite plus de recliquer sur la diapositive ; les corrections de fond/style sont répercutées et conservées dans cet élément, sans modifier les autres diapositives.
 - Un fond utilisé dans le programme ou la projection actuelle ne peut pas être supprimé. Retirer les éléments qui l’utilisent et choisir un autre fond avant sa suppression.
 - La sauvegarde utilise le stockage local du navigateur/de l’application. Effacer les données de l’application ou du navigateur la supprime ; les programmes ne sont pas synchronisés entre appareils. L’ancienne file de versets est conservée et son texte est résolu lorsque la Bible correspondante est disponible.
 - **Limite du direct par lien : les visuels importés restent locaux.** Le démarrage distant est désactivé avec un fond personnel ; pendant un partage existant, un élément avec ce fond apparaît sur l’écran local mais n’est pas transmis au public distant, qui conserve le dernier élément compatible. Choisir un fond de la collection ou un fond uni pour diffuser le programme à distance.

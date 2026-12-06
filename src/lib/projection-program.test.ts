@@ -6,6 +6,7 @@ import {
   resolveProgramFrame,
   snapshotItem,
   updateProgramPresentation,
+  upsertProgramItem,
 } from "./projection-program";
 import { projectionFrameSchema } from "./projection-sync";
 const frame = {
@@ -23,6 +24,53 @@ const frame = {
   },
 };
 describe("Programme de culte", () => {
+  it("saves a verse's individual font and color under its stable ID without changing other slides", () => {
+    const verse = snapshotItem("verse", "Jean 3:16", frame, {
+      tr: "s21",
+      book: 43,
+      chapter: 3,
+      verse: 16,
+    });
+    const other = snapshotItem("text", "Accueil", frame);
+    const edited = {
+      ...verse,
+      frame: {
+        ...verse.frame,
+        settings: {
+          ...verse.frame.settings,
+          font: "montserrat" as const,
+          textColor: "#fff176",
+          blur: 6,
+        },
+      },
+    };
+    const next = upsertProgramItem({ name: "Culte", items: [verse, other] }, edited);
+    expect(next.items).toHaveLength(2);
+    expect(next.items[0]?.id).toBe(verse.id);
+    expect(next.items[0]?.source).toEqual({ tr: "s21", book: 43, chapter: 3, verse: 16 });
+    expect(next.items[0]?.frame.settings.font).toBe("montserrat");
+    expect(next.items[0]?.frame.settings.textColor).toBe("#fff176");
+    expect(next.items[0]?.frame.settings.blur).toBe(6);
+    expect(next.items[1]).toBe(other);
+  });
+  it("appends a separately prepared verse without mutating the current program item", () => {
+    const live = snapshotItem("verse", "Jean 3:16", frame, {
+      tr: "s21",
+      book: 43,
+      chapter: 3,
+      verse: 16,
+    });
+    const prepared = snapshotItem(
+      "verse",
+      "Psaumes 23:1",
+      { ...frame, settings: { ...frame.settings, font: "garamond" } },
+      { tr: "lsg", book: 19, chapter: 23, verse: 1 },
+    );
+    const next = upsertProgramItem({ name: "Culte", items: [live] }, prepared);
+    expect(next.items[0]).toBe(live);
+    expect(next.items[1]?.source).toEqual({ tr: "lsg", book: 19, chapter: 23, verse: 1 });
+    expect(next.items[1]?.frame.settings.font).toBe("garamond");
+  });
   it("updates only the active item's backdrop and text color without changing its content", () => {
     const active = snapshotItem("text", "Rythme cardiaque", { ...frame, text: "Rythme cardiaque" });
     const other = snapshotItem("text", "Annonces", frame);

@@ -90,6 +90,19 @@ export async function loadProgram(): Promise<ProjectionProgram> {
 }
 export const saveProgram = (program: ProjectionProgram) =>
   write("program", programSchema.parse(program));
+/** An edit replaces one stable ID; new preparation appends without touching live items. */
+export function upsertProgramItem(
+  program: ProjectionProgram,
+  item: ProgramItem,
+): ProjectionProgram {
+  const exists = program.items.some((entry) => entry.id === item.id);
+  return {
+    ...program,
+    items: exists
+      ? program.items.map((entry) => (entry.id === item.id ? item : entry))
+      : [...program.items, item],
+  };
+}
 export async function loadProjectionMedia(): Promise<ProjectionMedia[]> {
   return (await read<ProjectionMedia[]>("media")) ?? [];
 }

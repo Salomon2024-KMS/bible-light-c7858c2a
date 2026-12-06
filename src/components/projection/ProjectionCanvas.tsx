@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { DEFAULT_PROJECTION_SETTINGS, SOLID_BACKDROPS, projectionPresentation } from "@/lib/projection";
+import {
+  DEFAULT_PROJECTION_SETTINGS,
+  SOLID_BACKDROPS,
+  projectionPresentation,
+} from "@/lib/projection";
 import type { ProjectionFrame } from "@/lib/projection-sync";
 
 /** Output-only renderer: it deliberately has no controls or interactive children. */
@@ -20,22 +24,46 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
       const paragraph = content.querySelector(".projection-text");
       if (available > 0 && content.scrollHeight > available + 1) {
         if (!paragraph) return;
-        const baseSize = settings.fontSize * (frame.secondText ? 0.72 : 1) * stage.clientWidth / 1280;
+        const baseSize =
+          (settings.fontSize * (frame.secondText ? 0.72 : 1) * stage.clientWidth) / 1280;
         const renderedScale = Number.parseFloat(getComputedStyle(paragraph).fontSize) / baseSize;
-        setScale(Math.max(0.05, renderedScale * available / content.scrollHeight * 0.97));
+        setScale(Math.max(0.05, ((renderedScale * available) / content.scrollHeight) * 0.97));
       }
     };
     const observer = new ResizeObserver(fit);
     observer.observe(stage);
     observer.observe(content);
     let active = true;
-    void document.fonts.ready.then(() => { if (active) fit(); });
+    void document.fonts.ready.then(() => {
+      if (active) fit();
+    });
     fit();
-    return () => { active = false; observer.disconnect(); };
-  }, [presentation.lowerThird, frame.text, frame.secondText, frame.reference, frame.blackout, frame.clearText, settings.fontSize, settings.font]);
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [
+    presentation.lowerThird,
+    frame.text,
+    frame.secondText,
+    frame.reference,
+    frame.blackout,
+    frame.clearText,
+    settings.fontSize,
+    settings.font,
+  ]);
   const solidBackdrop = SOLID_BACKDROPS.find((s) => s.id === settings.bgId);
-  const fontClass = settings.font === "display" ? "font-display" : settings.font === "sans" ? "font-sans" : "scripture";
-  return <div ref={stageRef} style={{ "--projection-text-color": settings.textColor ?? "var(--projection-text-default)" } as CSSProperties} className={`projection-stage projection-canvas relative h-full w-full overflow-hidden select-none [container-type:size] ${presentation.backdrop === "transparent" ? "projection-transparent" : presentation.backdrop === "chroma" ? "projection-chroma" : ""}`}>
+  const fontClass = `projection-font-${settings.font}`;
+  return (
+    <div
+      ref={stageRef}
+      style={
+        {
+          "--projection-text-color": settings.textColor ?? "var(--projection-text-default)",
+        } as CSSProperties
+      }
+      className={`projection-stage projection-canvas relative h-full w-full overflow-hidden select-none [container-type:size] ${presentation.backdrop === "transparent" ? "projection-transparent" : presentation.backdrop === "chroma" ? "projection-chroma" : ""}`}
+    >
       {/* Backdrop layer */}
       {presentation.backdrop !== "background" ? null : solidBackdrop ? (
         <div aria-hidden className="absolute inset-0" style={{ background: solidBackdrop.css }} />
@@ -59,8 +87,9 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
         style={{ opacity: presentation.overlay }}
       />
 
-      
-      <main className={`relative z-10 flex h-full justify-center ${presentation.lowerThird ? "items-end p-[2cqw]" : "items-center p-[4cqw]"}`}>
+      <main
+        className={`relative z-10 flex h-full justify-center ${presentation.lowerThird ? "items-end p-[2cqw]" : "items-center p-[4cqw]"}`}
+      >
         {!frame.blackout && !frame.clearText && (
           <div
             ref={textRef}
@@ -70,21 +99,28 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
           >
             {frame.secondText ? (
               <div className="relative grid grid-cols-2 gap-[3cqw]">
-                <div aria-hidden className="projection-version-divider absolute bottom-[1cqw] left-1/2 top-[1cqw] w-px -translate-x-1/2" />
+                <div
+                  aria-hidden
+                  className="projection-version-divider absolute bottom-[1cqw] left-1/2 top-[1cqw] w-px -translate-x-1/2"
+                />
                 <div className="space-y-[1cqw]">
-                  <p className="projection-ref text-[1cqw] font-semibold uppercase opacity-90">{frame.translation}</p>
+                  <p className="projection-ref text-[1cqw] font-semibold uppercase opacity-90">
+                    {frame.translation}
+                  </p>
                   <p
                     className={`projection-text whitespace-pre-wrap leading-snug ${fontClass}`}
-                    style={{ fontSize: `${settings.fontSize * 0.72 * scale / 12.8}cqw` }}
+                    style={{ fontSize: `${(settings.fontSize * 0.72 * scale) / 12.8}cqw` }}
                   >
                     {frame.text}
                   </p>
                 </div>
                 <div className="space-y-[1cqw]">
-                  <p className="projection-ref text-[1cqw] font-semibold uppercase opacity-90">{frame.secondTranslation}</p>
+                  <p className="projection-ref text-[1cqw] font-semibold uppercase opacity-90">
+                    {frame.secondTranslation}
+                  </p>
                   <p
                     className={`projection-text whitespace-pre-wrap leading-snug ${fontClass}`}
-                    style={{ fontSize: `${settings.fontSize * 0.72 * scale / 12.8}cqw` }}
+                    style={{ fontSize: `${(settings.fontSize * 0.72 * scale) / 12.8}cqw` }}
                   >
                     {frame.secondText}
                   </p>
@@ -93,21 +129,28 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
             ) : (
               <p
                 className={`projection-text whitespace-pre-wrap leading-snug ${fontClass}`}
-                style={{ fontSize: `${settings.fontSize * scale / 12.8}cqw` }}
+                style={{ fontSize: `${(settings.fontSize * scale) / 12.8}cqw` }}
               >
                 {frame.text}
               </p>
             )}
 
             {settings.showRef && (
-              <p className="projection-ref mt-[1cqw] font-display" style={{ fontSize: `${2.3 * scale}cqw` }}>
+              <p
+                className="projection-ref mt-[1cqw] font-display"
+                style={{ fontSize: `${2.3 * scale}cqw` }}
+              >
                 {frame.reference}
-                {!frame.secondText && frame.translation && <span className="ml-[0.6cqw] text-[1.1cqw] uppercase opacity-80">· {frame.translation}</span>}
+                {!frame.secondText && frame.translation && (
+                  <span className="ml-[0.6cqw] text-[1.1cqw] uppercase opacity-80">
+                    · {frame.translation}
+                  </span>
+                )}
               </p>
             )}
           </div>
         )}
       </main>
-
-    </div>;
+    </div>
+  );
 }

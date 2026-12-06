@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Régie compacte : barre unique, volets indépendants, menus Contrôle direct/Paramètres, préparation biblique séparée du direct et édition de chaque élément ; 34 tests et parcours réels S21/BDS, dix polices réellement chargées, double écran sans commandes, réglages, plein écran, importation, restauration et hors ligne vérifiés à 390/635/1280 px. Site à republier ; Android/Windows à reconstruire avant distribution.
+
 - [x] Régie Affichage/Programme : fonds et style regroupés, couleur sous le flou, enregistrement vers Affichage et corrections synchronisées ; 31 tests et parcours réels (textes, S21 Jean 3:16→3:17, deux fenêtres, importation, ordre, suppression, restauration et hors ligne) validés. Style sans défilement à 635×537, mobile vérifié ; site à republier et applications installées à reconstruire avant distribution.
 
 - [x] Programme de culte : versets et textes avec fonds/réglages dédiés, ordre, projection directe, importation locale des visuels ; 29 tests et parcours réels (S21 Jean 3:16→3:17, textes, deux fenêtres, restauration et hors ligne) validés sur 390/635/1280 px. Visuels personnels locaux uniquement ; site à republier et paquets Android/Windows à reconstruire avant distribution.
