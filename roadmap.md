@@ -1,7 +1,8 @@
 # Roadmap
 
 - [x] Séparateur entre versions et réception intégrée du direct : 21 tests réussis ; vrai direct reçu par code/lien sans compte, sortie sans arrêter la diffusion, changements/reconnexion et réception native simulée à chaud/à froid vérifiés ; séparateur à 390, 635 et 1280 px, plein écran et bandeau bas sur fond vert. Sortie de capture sans commandes préservée.
-- [ ] Activer l’ouverture HTTPS automatique dans Android : empreinte SHA-256 du certificat Play de `app.biblelight.app` attendue (association actuelle liée à l’ancien package), puis republier et reconstruire/signer le nouvel AAB, tester les liens depuis WhatsApp sur téléphone réel ; certificat et environnement Android absents ici.
+- [x] Préparer l’association HTTPS Android : certificat SHA-256 Google Play fourni intégré pour le package officiel `app.biblelight.app`, ancienne association remplacée ; tests de configuration et réponse JSON locale vérifiés.
+- [ ] Activer et valider l’ouverture HTTPS sur téléphone : republier le site, reconstruire/signer le nouvel AAB et l’installer depuis Google Play, tester les liens depuis WhatsApp à froid et à chaud ; environnement Android et téléphone absents ici.
 
 - [x] Masquer les détails techniques des recherches IA : réponses rédigées et références conservées, attente discrète pendant les recherches ; explication réelle de Jean 3:16 / Strong G25 vérifiée sur un compte de test avant et après rechargement, aucun bloc de code ni erreur d’exécution, huit tests réussis. Site à republier ; applications installées à reconstruire lors de leur prochaine livraison.
 
