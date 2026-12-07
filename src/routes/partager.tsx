@@ -192,7 +192,7 @@ function SharePage() {
       ctx.font = `600 ${fs}px 'Work Sans', Helvetica, sans-serif`;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
-      const label = "BIBLE LIGHT";
+      const label = t("brand.source");
       const lw = ctx.measureText(label).width;
       const ls = fs * 1.8;
       const total = (lg ? ls + fs * 0.6 : 0) + lw;

@@ -5,9 +5,12 @@ import {
   projectionPresentation,
 } from "@/lib/projection";
 import type { ProjectionFrame } from "@/lib/projection-sync";
+import { useI18n } from "@/i18n/I18nProvider";
+import logo from "@/assets/bible-light-logo.png.asset.json";
 
 /** Output-only renderer: it deliberately has no controls or interactive children. */
 export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
+  const { t } = useI18n();
   const settings = frame.settings;
   const presentation = projectionPresentation(settings, frame.blackout);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -151,6 +154,17 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
           </div>
         )}
       </main>
+
+      {!frame.blackout && !frame.clearText && (
+        <div
+          aria-hidden
+          className="projection-source pointer-events-none absolute bottom-[1.4cqw] right-[1.8cqw] z-20 flex items-center gap-[0.5cqw] opacity-80"
+          style={{ fontSize: "1.05cqw" }}
+        >
+          <img src={logo.url} alt="" className="h-[1.9cqw] w-[1.9cqw] rounded-full object-cover" />
+          <span className="font-semibold tracking-wide">{t("brand.source")}</span>
+        </div>
+      )}
     </div>
   );
 }

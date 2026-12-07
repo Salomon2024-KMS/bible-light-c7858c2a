@@ -786,3 +786,8 @@ html.dark:has(.projection-output-transparent) body {
 .projection-font-display {
   font-family: var(--projection-font-display);
 }
+
+.projection-source {
+  color: var(--projection-text-color);
+  text-shadow: 0 1px 6px oklch(0.04 0.01 265 / 0.8);
+}

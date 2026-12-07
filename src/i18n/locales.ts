@@ -1359,6 +1359,7 @@ const fr = {
   "share.align.right": "Droite",
   "share.download": "Télécharger",
   "share.saved": "Photo enregistrée sur l'appareil",
+  "brand.source": "Source : Bible Light",
   "share.failed": "Impossible d'enregistrer la photo, réessayez",
   "share.to": "Partager la photo vers",
   "share.copy_image": "Copier la photo",
