@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Loader2, Pause, Play } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
 
 type Props = { src: string | null; title: string; album: string; className?: string };
@@ -42,9 +41,10 @@ export function HymnPlayButton({ src, title, album, className = "" }: Props) {
   const active = state === "playing" || state === "loading" || state === "paused";
   return (
     <>
-      <Button type="button" variant="ghost" size="icon" onClick={toggle} aria-label={state === "playing" ? t("med.pause") : t("hymn.play")} className={`${className} ${active ? "text-gold" : ""} ${!src ? "opacity-60" : ""}`}>
-        {state === "loading" ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : state === "playing" ? <Pause className="h-[18px] w-[18px]" /> : <Play className="h-[18px] w-[18px]" />}
-      </Button>
+      <button type="button" onClick={toggle} aria-label={state === "playing" ? t("hymn.pause") : t("hymn.play")} className={`inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-gold/50 px-3 text-xs font-semibold text-gold transition-colors hover:bg-accent ${active ? "bg-gold/15" : ""} ${!src ? "opacity-70" : ""}`}>
+        {state === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : state === "playing" ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+        <span>{state === "playing" ? t("hymn.pause") : t("hymn.play")}</span>
+      </button>
       {active && time.dur > 0 ? createPortal(
         <div className="fixed inset-x-0 bottom-20 z-40 mx-auto flex w-[min(92vw,28rem)] items-center gap-3 rounded-full border border-border bg-card/95 px-4 py-2 text-xs backdrop-blur">
           <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
