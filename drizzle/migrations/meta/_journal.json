@@ -43,6 +43,13 @@
       "when": 1796541145665,
       "tag": "0005_projection_remote_sessions",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796667161701,
+      "tag": "0006_add_hymn_audio_url",
+      "breakpoints": true
     }
   ]
 }

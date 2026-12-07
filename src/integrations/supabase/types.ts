@@ -449,6 +449,7 @@ export type Database = {
       }
       manual_chapters: {
         Row: {
+          audio_url: string | null
           book_id: string
           content: string
           id: string
@@ -457,6 +458,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          audio_url?: string | null
           book_id: string
           content?: string
           id?: string
@@ -464,6 +466,7 @@ export type Database = {
           title?: string | null
         }
         Update: {
+          audio_url?: string | null
           book_id?: string
           content?: string
           id?: string

@@ -89,3 +89,4 @@ use the editor.
 - Projection uses independent Display/Program drawers and one toolbar with Direct Controls/Settings menus; a shared item editor keeps Bible preparation separate from live selection, and saved edits resolve the active item by ID before atomically refreshing output.
 - Projection font IDs share a browser-safe catalog across saved settings and frame validation; locally bundled font CSS keeps the same typefaces available to offline installed builds and audience output.
 - Projection drawer and item editor share the complete background catalog; sharing uses an explicit visually reviewed black-panel exclusion list, not a brightness threshold, so full dark photographs remain available and projection resources stay intact.
+- Hymn and song chapters show only a Play button (`HymnPlayButton`) for the recording in `manual_chapters.audio_url`; speech reading and meditation stay on study books, since a robotic voice is meaningless for a chant.

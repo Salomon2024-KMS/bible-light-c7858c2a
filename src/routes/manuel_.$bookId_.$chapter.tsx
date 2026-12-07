@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { autoCacheManualBook } from "@/lib/offline";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ImageIcon, Moon, Pause, Sun, Volume2 } from "lucide-react";
+import { HymnPlayButton } from "@/components/manual/HymnPlayButton";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { MeditationButton } from "@/components/bible/MeditationPlayer";
 import { useBibleAudio } from "@/hooks/useBibleAudio";
@@ -68,10 +69,16 @@ function LessonPage() {
         <button type="button" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="Luminosité" className={iconBtn}>
           {theme === "dark" ? <Sun className="h-[18px] w-[18px]" /> : <Moon className="h-[18px] w-[18px]" />}
         </button>
-        <button type="button" onClick={() => (audio.playing ? audio.stop() : audio.play())} disabled={!paras.length} aria-label="Lecture audio" className={`${iconBtn} ${audio.playing ? "text-gold" : ""}`}>
-          {audio.playing ? <Pause className="h-[18px] w-[18px]" /> : <Volume2 className="h-[18px] w-[18px]" />}
-        </button>
-        <MeditationButton className={iconBtn} />
+        {isHymn ? (
+          <HymnPlayButton key={ch?.id ?? "none"} src={ch?.audio_url ?? null} title={heading || `${unit} ${ch?.number ?? ""}`} album={data?.book.title ?? "Cantiques"} className={iconBtn} />
+        ) : (
+          <>
+            <button type="button" onClick={() => (audio.playing ? audio.stop() : audio.play())} disabled={!paras.length} aria-label="Lecture audio" className={`${iconBtn} ${audio.playing ? "text-gold" : ""}`}>
+              {audio.playing ? <Pause className="h-[18px] w-[18px]" /> : <Volume2 className="h-[18px] w-[18px]" />}
+            </button>
+            <MeditationButton className={iconBtn} />
+          </>
+        )}
       </div>
       {sel ? (
         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={share} className="fixed bottom-24 left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">

@@ -1,0 +1,1 @@
+ALTER TABLE public.manual_chapters ADD COLUMN IF NOT EXISTS audio_url text;

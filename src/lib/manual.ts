@@ -4,7 +4,7 @@ import { kvGet } from "@/lib/offline";
 
 /** Manuel library: books → chapters (lessons/hymns). Downloaded in the full offline sync; read from IndexedDB when offline. */
 export type ManualBook = { id: string; title: string; author: string | null; description: string | null; category?: string };
-export type ManualChapter = { id: string; number: number; title: string | null; content: string };
+export type ManualChapter = { id: string; number: number; title: string | null; content: string; audio_url?: string | null };
 type OffBook = ManualBook & { category: string; sort: number };
 type OffChapter = ManualChapter & { book_id: string };
 
@@ -29,7 +29,7 @@ async function offlineBook(id: string) {
   const b = books.find((x) => x.id === id);
   if (!b) return null;
   const chapters = (chs ?? []).filter((c) => c.book_id === id).sort((a, c) => a.number - c.number)
-    .map(({ id, number, title, content }) => ({ id, number, title, content }));
+    .map(({ id, number, title, content, audio_url }) => ({ id, number, title, content, audio_url: audio_url ?? null }));
   return { book: { id: b.id, title: b.title, author: b.author, description: b.description, category: b.category }, chapters };
 }
 
@@ -55,7 +55,7 @@ export const manualBookQuery = (id: string) =>
       if (offline()) { const o = await offlineBook(id); if (o && o.chapters.length > 0) return o; }
       const [b, c] = await Promise.all([
         supabase.from("manual_books").select("id,title,author,description,category").eq("id", id).maybeSingle(),
-        supabase.from("manual_chapters").select("id,number,title,content").eq("book_id", id).order("number"),
+        supabase.from("manual_chapters").select("id,number,title,content,audio_url").eq("book_id", id).order("number"),
       ]);
       if (b.error || c.error) {
         const o = await offlineBook(id);
