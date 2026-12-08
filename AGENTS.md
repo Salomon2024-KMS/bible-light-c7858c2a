@@ -91,3 +91,4 @@ use the editor.
 - Projection drawer and item editor share the complete background catalog; sharing uses an explicit visually reviewed black-panel exclusion list, not a brightness threshold, so full dark photographs remain available and projection resources stay intact.
 - Hymn and song chapters show only a Play button (`HymnPlayButton`) for the recording in `manual_chapters.audio_url`; speech reading and meditation stay on study books, since a robotic voice is meaningless for a chant.
 - Live rooms change only via owner-checked RPCs; codes admit instantly, notification requests await owner approval.
+- Live room codes and share links (`/live/<code>`) are generated automatically by `create_live_room` and `src/lib/live-room.ts`; the studio reuses the owner’s open room so reloads keep the same code.

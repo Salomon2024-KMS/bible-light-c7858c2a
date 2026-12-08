@@ -25,12 +25,11 @@ function ProjectionHub() {
           <h2 className="mt-4 text-xl font-semibold">{t("projhub.visual")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t("projhub.visualDesc")}</p>
         </Link>
-        <div className="rounded-2xl border border-dashed border-border bg-card p-6 opacity-80" aria-disabled="true">
+        <Link to="/projection/studio" className="group rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-primary">
           <Radio size={40} className="text-primary" strokeWidth={1.7} />
           <h2 className="mt-4 text-xl font-semibold">{t("projhub.live")}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{t("projhub.liveDesc")}</p>
-          <span className="mt-3 inline-block rounded-full bg-muted px-3 py-1 text-xs font-medium">{t("projhub.soon")}</span>
-        </div>
+        </Link>
       </div>
     </div>
   );

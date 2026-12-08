@@ -55,10 +55,12 @@ import { Route as EtudePlanRouteImport } from './routes/etude_.plan'
 import { Route as EtudeVersetRouteImport } from './routes/etude_.verset'
 import { Route as IaThreadIdRouteImport } from './routes/ia_.$threadId'
 import { Route as LieuxSlugRouteImport } from './routes/lieux_.$slug'
+import { Route as LiveCodeRouteImport } from './routes/live.$code'
 import { Route as ManuelBookIdRouteImport } from './routes/manuel_.$bookId'
 import { Route as PersonnagesSlugRouteImport } from './routes/personnages_.$slug'
 import { Route as ProjectionAccueilRouteImport } from './routes/projection_.accueil'
 import { Route as ProjectionLiveRouteImport } from './routes/projection_.live'
+import { Route as ProjectionStudioRouteImport } from './routes/projection_.studio'
 import { Route as ProjectionWatchRouteImport } from './routes/projection_.watch'
 import { Route as StrongIdRouteImport } from './routes/strong.$id'
 import { Route as EtudePlansIdRouteImport } from './routes/etude_.plans.$id'
@@ -298,6 +300,11 @@ const LieuxSlugRoute = LieuxSlugRouteImport.update({
   path: '/lieux/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LiveCodeRoute = LiveCodeRouteImport.update({
+  id: '/live/$code',
+  path: '/live/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ManuelBookIdRoute = ManuelBookIdRouteImport.update({
   id: '/manuel_/$bookId',
   path: '/manuel/$bookId',
@@ -316,6 +323,11 @@ const ProjectionAccueilRoute = ProjectionAccueilRouteImport.update({
 const ProjectionLiveRoute = ProjectionLiveRouteImport.update({
   id: '/projection_/live',
   path: '/projection/live',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjectionStudioRoute = ProjectionStudioRouteImport.update({
+  id: '/projection_/studio',
+  path: '/projection/studio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProjectionWatchRoute = ProjectionWatchRouteImport.update({
@@ -406,10 +418,12 @@ export interface FileRoutesByFullPath {
   '/etude/verset': typeof EtudeVersetRoute
   '/ia/$threadId': typeof IaThreadIdRoute
   '/lieux/$slug': typeof LieuxSlugRoute
+  '/live/$code': typeof LiveCodeRoute
   '/manuel/$bookId': typeof ManuelBookIdRoute
   '/personnages/$slug': typeof PersonnagesSlugRoute
   '/projection/accueil': typeof ProjectionAccueilRoute
   '/projection/live': typeof ProjectionLiveRoute
+  '/projection/studio': typeof ProjectionStudioRoute
   '/projection/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
@@ -466,10 +480,12 @@ export interface FileRoutesByTo {
   '/etude/verset': typeof EtudeVersetRoute
   '/ia/$threadId': typeof IaThreadIdRoute
   '/lieux/$slug': typeof LieuxSlugRoute
+  '/live/$code': typeof LiveCodeRoute
   '/manuel/$bookId': typeof ManuelBookIdRoute
   '/personnages/$slug': typeof PersonnagesSlugRoute
   '/projection/accueil': typeof ProjectionAccueilRoute
   '/projection/live': typeof ProjectionLiveRoute
+  '/projection/studio': typeof ProjectionStudioRoute
   '/projection/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
@@ -527,10 +543,12 @@ export interface FileRoutesById {
   '/etude_/verset': typeof EtudeVersetRoute
   '/ia_/$threadId': typeof IaThreadIdRoute
   '/lieux_/$slug': typeof LieuxSlugRoute
+  '/live/$code': typeof LiveCodeRoute
   '/manuel_/$bookId': typeof ManuelBookIdRoute
   '/personnages_/$slug': typeof PersonnagesSlugRoute
   '/projection_/accueil': typeof ProjectionAccueilRoute
   '/projection_/live': typeof ProjectionLiveRoute
+  '/projection_/studio': typeof ProjectionStudioRoute
   '/projection_/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
   '/etude_/plans/$id': typeof EtudePlansIdRoute
@@ -589,10 +607,12 @@ export interface FileRouteTypes {
     | '/etude/verset'
     | '/ia/$threadId'
     | '/lieux/$slug'
+    | '/live/$code'
     | '/manuel/$bookId'
     | '/personnages/$slug'
     | '/projection/accueil'
     | '/projection/live'
+    | '/projection/studio'
     | '/projection/watch'
     | '/strong/$id'
     | '/etude/plans/$id'
@@ -649,10 +669,12 @@ export interface FileRouteTypes {
     | '/etude/verset'
     | '/ia/$threadId'
     | '/lieux/$slug'
+    | '/live/$code'
     | '/manuel/$bookId'
     | '/personnages/$slug'
     | '/projection/accueil'
     | '/projection/live'
+    | '/projection/studio'
     | '/projection/watch'
     | '/strong/$id'
     | '/etude/plans/$id'
@@ -709,10 +731,12 @@ export interface FileRouteTypes {
     | '/etude_/verset'
     | '/ia_/$threadId'
     | '/lieux_/$slug'
+    | '/live/$code'
     | '/manuel_/$bookId'
     | '/personnages_/$slug'
     | '/projection_/accueil'
     | '/projection_/live'
+    | '/projection_/studio'
     | '/projection_/watch'
     | '/strong/$id'
     | '/etude_/plans/$id'
@@ -770,10 +794,12 @@ export interface RootRouteChildren {
   EtudeVersetRoute: typeof EtudeVersetRoute
   IaThreadIdRoute: typeof IaThreadIdRoute
   LieuxSlugRoute: typeof LieuxSlugRoute
+  LiveCodeRoute: typeof LiveCodeRoute
   ManuelBookIdRoute: typeof ManuelBookIdRoute
   PersonnagesSlugRoute: typeof PersonnagesSlugRoute
   ProjectionAccueilRoute: typeof ProjectionAccueilRoute
   ProjectionLiveRoute: typeof ProjectionLiveRoute
+  ProjectionStudioRoute: typeof ProjectionStudioRoute
   ProjectionWatchRoute: typeof ProjectionWatchRoute
   StrongIdRoute: typeof StrongIdRoute
   EtudePlansIdRoute: typeof EtudePlansIdRoute
@@ -1108,6 +1134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LieuxSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/live/$code': {
+      id: '/live/$code'
+      path: '/live/$code'
+      fullPath: '/live/$code'
+      preLoaderRoute: typeof LiveCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/manuel_/$bookId': {
       id: '/manuel_/$bookId'
       path: '/manuel/$bookId'
@@ -1134,6 +1167,13 @@ declare module '@tanstack/react-router' {
       path: '/projection/live'
       fullPath: '/projection/live'
       preLoaderRoute: typeof ProjectionLiveRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projection_/studio': {
+      id: '/projection_/studio'
+      path: '/projection/studio'
+      fullPath: '/projection/studio'
+      preLoaderRoute: typeof ProjectionStudioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/projection_/watch': {
@@ -1242,10 +1282,12 @@ const rootRouteChildren: RootRouteChildren = {
   EtudeVersetRoute: EtudeVersetRoute,
   IaThreadIdRoute: IaThreadIdRoute,
   LieuxSlugRoute: LieuxSlugRoute,
+  LiveCodeRoute: LiveCodeRoute,
   ManuelBookIdRoute: ManuelBookIdRoute,
   PersonnagesSlugRoute: PersonnagesSlugRoute,
   ProjectionAccueilRoute: ProjectionAccueilRoute,
   ProjectionLiveRoute: ProjectionLiveRoute,
+  ProjectionStudioRoute: ProjectionStudioRoute,
   ProjectionWatchRoute: ProjectionWatchRoute,
   StrongIdRoute: StrongIdRoute,
   EtudePlansIdRoute: EtudePlansIdRoute,
