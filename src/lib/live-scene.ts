@@ -1,0 +1,56 @@
+import { DEFAULT_PROJECTION_SETTINGS, type ProjectionSettings } from "@/lib/projection";
+import type { ProjectionFrame } from "@/lib/projection-sync";
+
+/** What a live screen shows: the camera alone, the camera with a lower third, or a full slide. */
+export type LiveSceneKind = "camera" | "lower" | "slide";
+export type LiveTransition = "fade" | "cut";
+
+export interface LiveScene {
+  kind: LiveSceneKind;
+  text: string;
+  reference: string;
+  translation: string;
+  settings: ProjectionSettings;
+}
+
+export const EMPTY_LIVE_SCENE: LiveScene = {
+  kind: "camera",
+  text: "",
+  reference: "",
+  translation: "",
+  settings: DEFAULT_PROJECTION_SETTINGS,
+};
+
+/** Camera scenes draw text over the video, so their backdrop must stay transparent. */
+export function liveSceneFrame(scene: LiveScene): ProjectionFrame {
+  const lower = scene.kind === "lower";
+  const overCamera = scene.kind !== "slide";
+  return {
+    text: scene.text,
+    secondText: "",
+    reference: scene.reference,
+    translation: scene.translation,
+    secondTranslation: "",
+    blackout: false,
+    clearText: scene.kind === "camera" || !scene.text.trim(),
+    settings: overCamera
+      ? { ...scene.settings, bgId: "transparent", layout: lower ? "lower-third" : scene.settings.layout, secondTr: "" }
+      : { ...scene.settings, secondTr: "" },
+  };
+}
+
+/**
+ * Sending the preview live copies it, so later preparation never reaches the audience
+ * until the next take. A take increments the program version used to replay the transition.
+ */
+export function takeLiveScene(
+  preview: LiveScene,
+  program: { scene: LiveScene; version: number },
+  transition: LiveTransition,
+) {
+  return {
+    scene: { ...preview, settings: { ...preview.settings } },
+    version: program.version + 1,
+    transition,
+  };
+}

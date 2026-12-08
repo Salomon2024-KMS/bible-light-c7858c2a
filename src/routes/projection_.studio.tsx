@@ -1,12 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { Camera, CameraOff, Copy, LoaderCircle, LogIn, Mic, MicOff, RefreshCw, Share2, Square } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Camera, CameraOff, Clapperboard, Copy, LoaderCircle, LogIn, Mic, MicOff, Radio, RefreshCw, Share2, Square, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/hooks/useAuth";
 import { ensureLiveRoom, endLiveRoom, liveShareUrl, type LiveRoom } from "@/lib/live-room";
+import { DEFAULT_TR, booksQuery, chapterQuery, translationsQuery } from "@/lib/bible";
+import type { ProgramVerseSource } from "@/lib/projection-program";
+import { EMPTY_LIVE_SCENE, takeLiveScene, type LiveScene, type LiveSceneKind, type LiveTransition } from "@/lib/live-scene";
+import { LiveScreen } from "@/components/live/LiveScreen";
+import { ProjectionVersePicker } from "@/components/projection/ProjectionVersePicker";
+import { ProjectionStyleControls } from "@/components/projection/ProjectionStyleControls";
 
 export const Route = createFileRoute("/projection_/studio")({
   staticData: { sitemap: false },
@@ -23,7 +30,7 @@ export const Route = createFileRoute("/projection_/studio")({
 });
 
 function LiveStudio() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { user, ready } = useAuth();
   const [room, setRoom] = useState<LiveRoom | null>(null);
   const [roomError, setRoomError] = useState(false);
@@ -35,8 +42,31 @@ function LiveStudio() {
   const [facing, setFacing] = useState<"user" | "environment">("user");
   const [micOn, setMicOn] = useState(true);
   const [camOn, setCamOn] = useState(true);
-  const [overlay, setOverlay] = useState("");
-  const video = useRef<HTMLVideoElement>(null);
+  const [preview, setPreview] = useState<LiveScene>(EMPTY_LIVE_SCENE);
+  const [program, setProgram] = useState<{ scene: LiveScene; version: number; transition: LiveTransition }>({
+    scene: EMPTY_LIVE_SCENE,
+    version: 0,
+    transition: "cut",
+  });
+  const [source, setSource] = useState<ProgramVerseSource>({ tr: DEFAULT_TR, book: 43, chapter: 3, verse: 16 });
+  const { data: books = [] } = useQuery(booksQuery);
+  const { data: translations = [] } = useQuery(translationsQuery);
+  const { data: verses = [] } = useQuery(chapterQuery(source.tr, source.book, source.chapter));
+  const pickedVerse = useRef(false);
+  useEffect(() => {
+    if (!pickedVerse.current) return;
+    const verse = verses.find((item) => item.verse === source.verse);
+    const book = books.find((item) => item.num === source.book);
+    if (!verse || !book) return;
+    setPreview((scene) => ({
+      ...scene,
+      kind: scene.kind === "camera" ? "lower" : scene.kind,
+      text: verse.text,
+      reference: `${locale === "en" ? book.name_en : book.name_fr} ${source.chapter}:${source.verse}`,
+      translation: translations.find((item) => item.id === source.tr)?.name ?? "",
+    }));
+  }, [verses, books, translations, source, locale]);
+  const take = (transition: LiveTransition) => setProgram((current) => takeLiveScene(preview, current, transition));
 
   useEffect(() => {
     if (!user || ended) return;
@@ -54,9 +84,6 @@ function LiveStudio() {
     if (url) void QRCode.toDataURL(url, { width: 180, margin: 2 }).then(setQr).catch(() => {});
   }, [url]);
 
-  useEffect(() => {
-    if (video.current) video.current.srcObject = stream;
-  }, [stream]);
   useEffect(() => () => stream?.getTracks().forEach((track) => track.stop()), [stream]);
 
   const startCamera = async (mode = facing) => {
@@ -89,25 +116,33 @@ function LiveStudio() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-5xl gap-6 px-4 pb-28 pt-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+    <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 pb-28 pt-6 xl:grid-cols-[minmax(0,1fr)_300px]">
       <section className="min-w-0">
         <h1 className="font-display text-2xl font-semibold">{t("live.studio")}</h1>
-        <div className="relative mt-4 aspect-video overflow-hidden rounded-xl bg-foreground/90">
-          <video ref={video} autoPlay playsInline muted className={`size-full object-cover ${facing === "user" ? "-scale-x-100" : ""} ${camOn ? "" : "invisible"}`} />
-          {!stream && (
-            <div className="absolute inset-0 grid place-items-center p-4">
-              <Button onClick={() => void startCamera()}><Camera />{t("live.camera")}</Button>
-            </div>
-          )}
-          {overlay.trim() && (
-            <div className="absolute inset-x-4 bottom-4 rounded-md bg-background/85 px-4 py-2 text-center font-display text-lg text-foreground">{overlay}</div>
-          )}
-          <div className="absolute right-3 top-3 flex items-center gap-1 rounded-full bg-background/80 px-2 py-1 text-xs font-medium">
-            <img src="/favicon.png" alt="" width={14} height={14} onError={(event) => { event.currentTarget.hidden = true; }} />
-            {t("brand.source")}
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="min-w-0">
+            <h2 className="mb-2 text-sm font-semibold">{t("live.previewScreen")}</h2>
+            <LiveScreen scene={preview} stream={stream} mirrored={facing === "user"} cameraOn={camOn} version={0} transition="cut" label={t("live.previewScreen")} />
+          </div>
+          <div className="min-w-0">
+            <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+              <span className="rounded-sm bg-destructive px-1.5 py-0.5 text-xs text-destructive-foreground">{t("live.onAir")}</span>
+              {t("live.programScreen")}
+            </h2>
+            <LiveScreen scene={program.scene} stream={stream} mirrored={facing === "user"} cameraOn={camOn} version={program.version} transition={program.transition} label={t("live.programScreen")} />
           </div>
         </div>
+        {!stream && (
+          <Button className="mt-3" onClick={() => void startCamera()}><Camera />{t("live.camera")}</Button>
+        )}
         {camError && <p role="alert" className="mt-2 text-sm text-destructive">{t("live.cameraError")}</p>}
+        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <Button size="lg" onClick={() => take("fade")}><Clapperboard />{t("live.takeFade")}</Button>
+          <Button size="lg" variant="secondary" onClick={() => take("cut")}><Zap />{t("live.takeCut")}</Button>
+          <Button size="lg" variant="outline" className="col-span-2 sm:col-span-1" onClick={() => setProgram((current) => takeLiveScene({ ...current.scene, kind: "camera" }, current, "fade"))}>
+            <Radio />{t("live.backToCamera")}
+          </Button>
+        </div>
         {stream && (
           <div className="mt-3 flex flex-wrap gap-2">
             <Button variant={micOn ? "secondary" : "destructive"} onClick={() => toggle("audio")}>{micOn ? <Mic /> : <MicOff />}{t("live.mic")}</Button>
@@ -115,10 +150,34 @@ function LiveStudio() {
             <Button variant="outline" onClick={() => { const next = facing === "user" ? "environment" : "user"; setFacing(next); stream.getTracks().forEach((track) => track.stop()); void startCamera(next); }}><RefreshCw />{t("live.switchCamera")}</Button>
           </div>
         )}
-        <label className="mt-4 grid gap-2 text-sm font-medium">
-          {t("live.overlay")}
-          <Input value={overlay} maxLength={160} onChange={(event) => setOverlay(event.target.value)} placeholder={t("live.overlayPlaceholder")} />
-        </label>
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
+          <div className="grid h-fit gap-3 rounded-xl border border-border bg-card p-4">
+            <h2 className="font-semibold">{t("live.prepare")}</h2>
+            <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("live.sceneType")}>
+              {(["camera", "lower", "slide"] as LiveSceneKind[]).map((kind) => (
+                <Button key={kind} type="button" variant="outline" aria-pressed={preview.kind === kind} className={`h-auto min-h-9 whitespace-normal px-2 text-xs ${preview.kind === kind ? "border-gold ring-2 ring-gold" : ""}`} onClick={() => setPreview((scene) => ({ ...scene, kind }))}>
+                  {t(`live.scene.${kind}`)}
+                </Button>
+              ))}
+            </div>
+            <label className="grid gap-1 text-sm font-medium">
+              {t("live.sceneText")}
+              <textarea value={preview.text} maxLength={600} rows={3} onChange={(event) => setPreview((scene) => ({ ...scene, text: event.target.value }))} placeholder={t("live.overlayPlaceholder")} className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
+            </label>
+            <label className="grid gap-1 text-sm font-medium">
+              {t("live.sceneReference")}
+              <Input value={preview.reference} maxLength={120} onChange={(event) => setPreview((scene) => ({ ...scene, reference: event.target.value }))} />
+            </label>
+            <div className="border-t border-border pt-3">
+              <h3 className="mb-2 text-sm font-semibold">{t("live.pickVerse")}</h3>
+              <ProjectionVersePicker books={books} translations={translations} verses={verses} source={source} secondTr="" onSource={(next) => { pickedVerse.current = true; setSource(next); }} onSecondTr={() => {}} />
+            </div>
+          </div>
+          <div className="h-fit rounded-xl border border-border bg-card p-4">
+            <h2 className="mb-3 font-semibold">{t("live.style")}</h2>
+            <ProjectionStyleControls settings={preview.settings} onChangeSettings={(patch) => setPreview((scene) => ({ ...scene, settings: { ...scene.settings, ...patch } }))} />
+          </div>
+        </div>
       </section>
       <aside className="h-fit rounded-xl border border-border bg-card p-4">
         <h2 className="flex items-center gap-2 font-semibold"><Share2 size={18} />{t("live.share")}</h2>
