@@ -57,6 +57,7 @@ import { Route as IaThreadIdRouteImport } from './routes/ia_.$threadId'
 import { Route as LieuxSlugRouteImport } from './routes/lieux_.$slug'
 import { Route as ManuelBookIdRouteImport } from './routes/manuel_.$bookId'
 import { Route as PersonnagesSlugRouteImport } from './routes/personnages_.$slug'
+import { Route as ProjectionAccueilRouteImport } from './routes/projection_.accueil'
 import { Route as ProjectionLiveRouteImport } from './routes/projection_.live'
 import { Route as ProjectionWatchRouteImport } from './routes/projection_.watch'
 import { Route as StrongIdRouteImport } from './routes/strong.$id'
@@ -307,6 +308,11 @@ const PersonnagesSlugRoute = PersonnagesSlugRouteImport.update({
   path: '/personnages/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProjectionAccueilRoute = ProjectionAccueilRouteImport.update({
+  id: '/projection_/accueil',
+  path: '/projection/accueil',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectionLiveRoute = ProjectionLiveRouteImport.update({
   id: '/projection_/live',
   path: '/projection/live',
@@ -402,6 +408,7 @@ export interface FileRoutesByFullPath {
   '/lieux/$slug': typeof LieuxSlugRoute
   '/manuel/$bookId': typeof ManuelBookIdRoute
   '/personnages/$slug': typeof PersonnagesSlugRoute
+  '/projection/accueil': typeof ProjectionAccueilRoute
   '/projection/live': typeof ProjectionLiveRoute
   '/projection/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
@@ -461,6 +468,7 @@ export interface FileRoutesByTo {
   '/lieux/$slug': typeof LieuxSlugRoute
   '/manuel/$bookId': typeof ManuelBookIdRoute
   '/personnages/$slug': typeof PersonnagesSlugRoute
+  '/projection/accueil': typeof ProjectionAccueilRoute
   '/projection/live': typeof ProjectionLiveRoute
   '/projection/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
@@ -521,6 +529,7 @@ export interface FileRoutesById {
   '/lieux_/$slug': typeof LieuxSlugRoute
   '/manuel_/$bookId': typeof ManuelBookIdRoute
   '/personnages_/$slug': typeof PersonnagesSlugRoute
+  '/projection_/accueil': typeof ProjectionAccueilRoute
   '/projection_/live': typeof ProjectionLiveRoute
   '/projection_/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
@@ -582,6 +591,7 @@ export interface FileRouteTypes {
     | '/lieux/$slug'
     | '/manuel/$bookId'
     | '/personnages/$slug'
+    | '/projection/accueil'
     | '/projection/live'
     | '/projection/watch'
     | '/strong/$id'
@@ -641,6 +651,7 @@ export interface FileRouteTypes {
     | '/lieux/$slug'
     | '/manuel/$bookId'
     | '/personnages/$slug'
+    | '/projection/accueil'
     | '/projection/live'
     | '/projection/watch'
     | '/strong/$id'
@@ -700,6 +711,7 @@ export interface FileRouteTypes {
     | '/lieux_/$slug'
     | '/manuel_/$bookId'
     | '/personnages_/$slug'
+    | '/projection_/accueil'
     | '/projection_/live'
     | '/projection_/watch'
     | '/strong/$id'
@@ -760,6 +772,7 @@ export interface RootRouteChildren {
   LieuxSlugRoute: typeof LieuxSlugRoute
   ManuelBookIdRoute: typeof ManuelBookIdRoute
   PersonnagesSlugRoute: typeof PersonnagesSlugRoute
+  ProjectionAccueilRoute: typeof ProjectionAccueilRoute
   ProjectionLiveRoute: typeof ProjectionLiveRoute
   ProjectionWatchRoute: typeof ProjectionWatchRoute
   StrongIdRoute: typeof StrongIdRoute
@@ -1109,6 +1122,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PersonnagesSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/projection_/accueil': {
+      id: '/projection_/accueil'
+      path: '/projection/accueil'
+      fullPath: '/projection/accueil'
+      preLoaderRoute: typeof ProjectionAccueilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projection_/live': {
       id: '/projection_/live'
       path: '/projection/live'
@@ -1224,6 +1244,7 @@ const rootRouteChildren: RootRouteChildren = {
   LieuxSlugRoute: LieuxSlugRoute,
   ManuelBookIdRoute: ManuelBookIdRoute,
   PersonnagesSlugRoute: PersonnagesSlugRoute,
+  ProjectionAccueilRoute: ProjectionAccueilRoute,
   ProjectionLiveRoute: ProjectionLiveRoute,
   ProjectionWatchRoute: ProjectionWatchRoute,
   StrongIdRoute: StrongIdRoute,

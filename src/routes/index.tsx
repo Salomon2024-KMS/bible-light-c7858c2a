@@ -201,7 +201,7 @@ function Index() {
           <NavigationTile to="/dictionnaire" icon={RI.dictionary} title={t("tile.dictionary")} />
           <NavigationTile to="/journal" icon={RI.journal} title={t("journal.title")} />
           <NavigationTile
-            to="/projection"
+            to="/projection/accueil"
             icon={({ size = 42 }) => <MonitorPlay size={size} className="text-primary" strokeWidth={1.7} />}
             title={t("tile.projection")}
           />
