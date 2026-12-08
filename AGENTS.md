@@ -90,4 +90,4 @@ use the editor.
 - Projection font IDs share a browser-safe catalog across saved settings and frame validation; locally bundled font CSS keeps the same typefaces available to offline installed builds and audience output.
 - Projection drawer and item editor share the complete background catalog; sharing uses an explicit visually reviewed black-panel exclusion list, not a brightness threshold, so full dark photographs remain available and projection resources stay intact.
 - Hymn and song chapters show only a Play button (`HymnPlayButton`) for the recording in `manual_chapters.audio_url`; speech reading and meditation stay on study books, since a robotic voice is meaningless for a chant.
-- Live rooms (`live_rooms`/`live_members`) are written only through owner-checked RPCs; a short code grants immediate access, notification requests stay pending until the owner approves, and listings never expose the code.
+- Live rooms change only via owner-checked RPCs; codes admit instantly, notification requests await owner approval.
