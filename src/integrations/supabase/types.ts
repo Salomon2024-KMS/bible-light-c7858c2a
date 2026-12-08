@@ -413,6 +413,79 @@ export type Database = {
         }
         Relationships: []
       }
+      live_members: {
+        Row: {
+          created_at: string
+          display_name: string
+          role: string
+          room_id: string
+          status: string
+          user_id: string
+          via: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string
+          role?: string
+          room_id: string
+          status?: string
+          user_id: string
+          via?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string
+          role?: string
+          room_id?: string
+          status?: string
+          user_id?: string
+          via?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_members_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "live_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      live_rooms: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          listed: boolean
+          owner_id: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          listed?: boolean
+          owner_id: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          listed?: boolean
+          owner_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       manual_books: {
         Row: {
           author: string | null
@@ -1217,6 +1290,19 @@ export type Database = {
     }
     Functions: {
       community_stats_summary: { Args: { period?: string }; Returns: Json }
+      create_live_room: {
+        Args: { p_listed?: boolean; p_title: string }
+        Returns: Json
+      }
+      decide_live_member: {
+        Args: {
+          p_role?: string
+          p_room: string
+          p_status: string
+          p_user: string
+        }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1230,12 +1316,32 @@ export type Database = {
           id: string
         }[]
       }
+      is_live_member: { Args: { _room: string }; Returns: boolean }
+      is_live_owner: { Args: { _room: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      join_live_by_code: {
+        Args: { p_code: string; p_name?: string }
+        Returns: string
+      }
+      list_open_lives: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          id: string
+          my_status: string
+          status: string
+          title: string
+        }[]
+      }
       publish_projection_frame: {
         Args: { p_frame: Json; p_id: string }
         Returns: boolean
       }
       read_projection_session: { Args: { p_key: string }; Returns: Json }
+      request_live_access: {
+        Args: { p_name?: string; p_room: string }
+        Returns: string
+      }
       search_verses: {
         Args: { lim?: number; q: string; tr: string }
         Returns: {
@@ -1244,6 +1350,10 @@ export type Database = {
           text: string
           verse: number
         }[]
+      }
+      set_live_status: {
+        Args: { p_room: string; p_status: string }
+        Returns: boolean
       }
       start_projection_session: { Args: { p_frame: Json }; Returns: Json }
       stop_projection_session: { Args: { p_id: string }; Returns: boolean }
