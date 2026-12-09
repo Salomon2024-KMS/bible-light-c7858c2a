@@ -64,6 +64,13 @@
       "when": 1796839094450,
       "tag": "0008_fix_live_room_random_bytes_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796839520756,
+      "tag": "0009_live_video_peer_connections",
+      "breakpoints": true
     }
   ]
 }

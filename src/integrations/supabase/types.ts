@@ -486,6 +486,42 @@ export type Database = {
         }
         Relationships: []
       }
+      live_video_peers: {
+        Row: {
+          answer: Json | null
+          created_at: string
+          id: string
+          offer: Json | null
+          room_id: string
+          viewer_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: Json | null
+          created_at?: string
+          id?: string
+          offer?: Json | null
+          room_id: string
+          viewer_id: string
+        }
+        Update: {
+          answer?: Json | null
+          created_at?: string
+          id?: string
+          offer?: Json | null
+          room_id?: string
+          viewer_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_video_peers_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "live_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       manual_books: {
         Row: {
           author: string | null
@@ -1289,6 +1325,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      begin_live_video: { Args: { p_room: string }; Returns: string }
+      close_live_video: { Args: { p_peer: string }; Returns: boolean }
       community_stats_summary: { Args: { period?: string }; Returns: Json }
       create_live_room: {
         Args: { p_listed?: boolean; p_title: string }
@@ -1372,6 +1410,10 @@ export type Database = {
         }[]
       }
       sync_activity_event: { Args: { event: Json }; Returns: boolean }
+      write_live_video: {
+        Args: { p_description: Json; p_peer: string }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role:
