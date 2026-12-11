@@ -52,7 +52,7 @@ function JoinLive() {
           {!remote && <p className="mt-3 flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} />{t("live.waitingVideo")}</p>}
         </div>
       ) : (
-        <p className="mt-6" role="status">{t(state === "joined" ? "live.joined" : "live.notFound")}</p>
+        <p className="mt-6" role="status">{t("live.notFound")}</p>
       )}
     </div>
   );
