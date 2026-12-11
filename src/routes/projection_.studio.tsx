@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/hooks/useAuth";
+import { startLiveBroadcast } from "@/lib/live-video";
 import { ensureLiveRoom, endLiveRoom, liveShareUrl, type LiveRoom } from "@/lib/live-room";
 import { DEFAULT_TR, booksQuery, chapterQuery, translationsQuery } from "@/lib/bible";
 import type { ProgramVerseSource } from "@/lib/projection-program";
@@ -83,6 +84,19 @@ function LiveStudio() {
     setQr("");
     if (url) void QRCode.toDataURL(url, { width: 180, margin: 2 }).then(setQr).catch(() => {});
   }, [url]);
+
+  const streamRef = useRef<MediaStream | null>(null);
+  const broadcast = useRef<ReturnType<typeof startLiveBroadcast> | null>(null);
+  const [viewers, setViewers] = useState(0);
+  useEffect(() => {
+    streamRef.current = stream;
+    if (stream) broadcast.current?.replaceStream(stream);
+  }, [stream]);
+  useEffect(() => {
+    if (!room) return;
+    broadcast.current = startLiveBroadcast(room.id, () => streamRef.current, setViewers);
+    return () => { broadcast.current?.stop(); broadcast.current = null; };
+  }, [room]);
 
   useEffect(() => () => stream?.getTracks().forEach((track) => track.stop()), [stream]);
 
@@ -192,6 +206,7 @@ function LiveStudio() {
             <div>
               <p className="text-xs text-muted-foreground">{t("live.code")}</p>
               <p className="text-2xl font-semibold tracking-wider" data-testid="live-code">{room.code}</p>
+              <p className="mt-1 text-sm text-muted-foreground" role="status">{stream ? t("live.viewers").replace("{n}", String(viewers)) : t("live.startCameraFirst")}</p>
             </div>
             {qr && <img src={qr} width={180} height={180} alt={t("projection.remoteQr")} className="mx-auto rounded-md" />}
             <Input value={url} readOnly aria-label={t("projection.remoteLink")} onFocus={(event) => event.target.select()} />
