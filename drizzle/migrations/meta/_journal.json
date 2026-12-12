@@ -99,6 +99,13 @@
       "when": 1797102214746,
       "tag": "0013_rename_live_room",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797102827751,
+      "tag": "0014_live_remote_regie",
+      "breakpoints": true
     }
   ]
 }

@@ -4,7 +4,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import type { LiveMember } from "@/lib/live-chat";
 
 /** YouTube-style "LIVE • N" pill; a tap lists everyone following the service. */
-export function LiveAudience({ members, onAir, hostName }: { members: LiveMember[]; onAir: boolean; hostName: string }) {
+export function LiveAudience({ members, onAir, hostName, onToggleRegie }: { members: LiveMember[]; onAir: boolean; hostName: string; onToggleRegie?: ((member: LiveMember) => void) | undefined }) {
   const { t } = useI18n();
   return (
     <Popover>
@@ -21,8 +21,12 @@ export function LiveAudience({ members, onAir, hostName }: { members: LiveMember
           <li className="flex items-center justify-between gap-2"><span className="min-w-0 truncate">🎙️ {hostName}</span><span className="shrink-0 text-xs text-muted-foreground">{t("live.role.host")}</span></li>
           {members.map((m) => (
             <li key={m.user_id} className="flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate">{m.role === "operator" ? "🎛️" : "👤"} {m.display_name || t("live.role.viewer")}</span>
-              <span className="shrink-0 text-xs text-muted-foreground">{t(m.role === "operator" ? "live.role.operator" : "live.role.viewer")}</span>
+              <span className="min-w-0 truncate">{m.role === "regie" ? "🎛️" : "👤"} {m.display_name || t("live.role.viewer")}</span>
+              {onToggleRegie ? (
+                <button type="button" className="shrink-0 rounded-sm border border-border px-1.5 py-0.5 text-xs" onClick={() => onToggleRegie(m)}>
+                  {t(m.role === "regie" ? "live.removeRegie" : "live.makeRegie")}
+                </button>
+              ) : <span className="shrink-0 text-xs text-muted-foreground">{t(m.role === "regie" ? "live.role.operator" : "live.role.viewer")}</span>}
             </li>
           ))}
           {members.length === 0 && <li className="text-muted-foreground">{t("live.audienceEmpty")}</li>}

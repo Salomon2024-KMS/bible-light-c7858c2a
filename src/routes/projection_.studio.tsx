@@ -22,9 +22,12 @@ import { LiveAudience } from "@/components/live/LiveAudience";
 import { LiveChat } from "@/components/live/LiveChat";
 import { decideLiveRequest, liveDisplayName, useLiveAudience, useLiveRequests } from "@/lib/live-chat";
 import { supabase } from "@/integrations/supabase/client";
+import { setLiveRegie, useLiveControl } from "@/lib/live-control";
 
 export const Route = createFileRoute("/projection_/studio")({
   staticData: { sitemap: false },
+  validateSearch: (search: Record<string, unknown>): { room?: string } =>
+    typeof search["room"] === "string" ? { room: search["room"] } : {},
   head: () => ({ meta: [
     { title: "Studio Live — Bible Light" },
     { name: "description", content: "Diffusez votre culte en direct avec caméra, bandeau et lien de partage automatique." },
@@ -40,6 +43,8 @@ export const Route = createFileRoute("/projection_/studio")({
 function LiveStudio() {
   const { t, locale } = useI18n();
   const { user, ready } = useAuth();
+  const { room: remoteRoom } = Route.useSearch();
+  const remote = Boolean(remoteRoom);
   const [room, setRoom] = useState<LiveRoom | null>(null);
   const [roomError, setRoomError] = useState(false);
   const [onAir, setOnAir] = useState(false);
@@ -93,17 +98,20 @@ function LiveStudio() {
       translation: translations.find((item) => item.id === source.tr)?.name ?? "",
     }));
   }, [verses, secondVerses, secondTr, books, translations, source, locale]);
+  useLiveControl(room?.id ?? null, user?.id, preview, program, (nextPreview, nextProgram) => { setPreview(nextPreview); setProgram(nextProgram); });
   const take = (transition: LiveTransition) => setProgram((current) => takeLiveScene(preview, current, transition));
 
   useEffect(() => {
     if (!user) return;
     let active = true;
     setRoomError(false);
-    ensureLiveRoom(user.id, t("live.defaultTitle"))
+    (remoteRoom
+      ? Promise.resolve(supabase.from("live_rooms").select("id, code, title").eq("id", remoteRoom).maybeSingle()).then(({ data, error }) => { if (error || !data) throw new Error("missing"); return data; })
+      : ensureLiveRoom(user.id, t("live.defaultTitle")))
       .then((r) => { if (active) setRoom(r); })
       .catch(() => { if (active) setRoomError(true); });
     return () => { active = false; };
-  }, [user, t]);
+  }, [user, t, remoteRoom]);
 
   const url = room ? liveShareUrl(room.code) : "";
   useEffect(() => {
@@ -226,9 +234,9 @@ function LiveStudio() {
           <h1 className="font-display text-2xl font-semibold">{t("live.studio")}</h1>
           <div className="flex flex-wrap items-center gap-2">
             <span role="status" className="sr-only">{t(onAir ? "live.onAir" : "live.ready")}</span>
-            <LiveAudience members={audience} onAir={onAir} hostName={hostName} />
+            <LiveAudience members={audience} onAir={onAir} hostName={hostName} onToggleRegie={remote || !room ? undefined : (m) => void setLiveRegie(room.id, m.user_id, m.role !== "regie").catch(() => {})} />
             <Button variant={focus ? "secondary" : "outline"} aria-pressed={focus} onClick={() => setFocus((v) => !v)}><Focus />{t(focus ? "live.openRegie" : "live.focusMode")}</Button>
-            <Popover>
+            {!remote && <Popover>
               <PopoverTrigger asChild><Button variant="outline"><Settings2 />{t("live.manage")}</Button></PopoverTrigger>
               <PopoverContent align="end" className="w-72 space-y-3">
                 <div className="space-y-2">
@@ -247,9 +255,10 @@ function LiveStudio() {
                   <Button asChild variant="ghost" className="w-full"><a href="/projection/studio" target="_blank" rel="noopener noreferrer"><ExternalLink />{t("live.newTab")}</a></Button>
                 </div>
               </PopoverContent>
-            </Popover>
+            </Popover>}
           </div>
         </div>
+        {remote && <p role="status" className="mt-2 rounded-md bg-muted p-2 text-sm">{t("live.remoteRegie")}</p>}
         {camError && <p role="alert" className="mt-2 text-sm text-destructive">{t("live.cameraError")}</p>}
         {outputError && <p role="alert" className="mt-2 text-sm text-destructive">{t("live.outputError")}</p>}
         <div className={`mt-4 grid items-center gap-3 ${focus ? "" : "md:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)]"}`}>
@@ -379,6 +388,7 @@ function LiveStudio() {
             <Button variant="secondary" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true)).catch(() => {})}>
               <Copy />{t(copied ? "projection.remoteCopied" : "projection.remoteCopy")}
             </Button>
+            <p className="text-xs text-muted-foreground">{t("live.inviteRegieHelp")}</p>
             <Button asChild variant="outline">
               <a href={`https://wa.me/?text=${encodeURIComponent(`${room.title} — ${t("live.code")} : ${room.code}\n${url}`)}`} target="_blank" rel="noreferrer">{t("live.whatsapp")}</a>
             </Button>

@@ -413,6 +413,42 @@ export type Database = {
         }
         Relationships: []
       }
+      live_control: {
+        Row: {
+          preview: Json | null
+          program: Json | null
+          room_id: string
+          updated_at: string
+          updated_by: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          preview?: Json | null
+          program?: Json | null
+          room_id: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Update: {
+          preview?: Json | null
+          program?: Json | null
+          room_id?: string
+          updated_at?: string
+          updated_by?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_control_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: true
+            referencedRelation: "live_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       live_members: {
         Row: {
           created_at: string
@@ -1392,6 +1428,7 @@ export type Database = {
       }
       is_live_member: { Args: { _room: string }; Returns: boolean }
       is_live_owner: { Args: { _room: string }; Returns: boolean }
+      is_live_regie: { Args: { _room: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       join_live_by_code: {
         Args: { p_code: string; p_name?: string }
@@ -1411,6 +1448,10 @@ export type Database = {
         Args: { p_frame: Json; p_id: string }
         Returns: boolean
       }
+      push_live_control: {
+        Args: { p_preview: Json; p_program: Json; p_room: string }
+        Returns: number
+      }
       read_projection_session: { Args: { p_key: string }; Returns: Json }
       rename_live_room: {
         Args: { p_room: string; p_title: string }
@@ -1428,6 +1469,10 @@ export type Database = {
           text: string
           verse: number
         }[]
+      }
+      set_live_regie: {
+        Args: { p_on: boolean; p_room: string; p_user: string }
+        Returns: boolean
       }
       set_live_status: {
         Args: { p_room: string; p_status: string }

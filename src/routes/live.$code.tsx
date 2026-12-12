@@ -34,6 +34,7 @@ function JoinLive() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const audience = useLiveAudience(roomId);
   const [room, setRoom] = useState<{ title: string; status: string } | null>(null);
+  const isRegie = audience.some((m) => m.user_id === user?.id && m.role === "regie");
   useEffect(() => {
     if (!roomId) return;
     void supabase.from("live_rooms").select("title, status").eq("id", roomId).maybeSingle().then(({ data }) => setRoom(data));
@@ -58,6 +59,9 @@ function JoinLive() {
       ) : state === "joined" ? (
         <div className="mt-6">
           <div className="mb-2 flex justify-end"><LiveAudience members={audience} onAir={room?.status === "live"} hostName={room?.title ?? ""} /></div>
+          {isRegie && roomId && (
+            <Button asChild className="mb-3 w-full"><Link to="/projection/studio" search={{ room: roomId }}>{t("live.openRemoteRegie")}</Link></Button>
+          )}
           <video ref={videoRef} autoPlay playsInline controls className="aspect-video w-full rounded-xl bg-black" data-testid="live-video" />
           {!remote && <p className="mt-3 flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} />{t("live.waitingVideo")}</p>}
           <LiveChat roomId={roomId} displayName={liveDisplayName(user)} userId={user?.id} />
