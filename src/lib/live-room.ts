@@ -30,3 +30,10 @@ export async function endLiveRoom(id: string) {
   const { error } = await supabase.rpc("set_live_status", { p_room: id, p_status: "ended" });
   if (error) throw error;
 }
+
+/** Start/pause uses the existing owner-checked RPC; pausing preserves the invitation. */
+export async function setLiveRoomOnAir(id: string, onAir: boolean) {
+  const { data, error } = await supabase.rpc("set_live_status", { p_room: id, p_status: onAir ? "live" : "preparing" });
+  if (error) throw error;
+  if (!data) throw new Error("Live status was not changed");
+}

@@ -10,6 +10,8 @@ export interface LiveScene {
   text: string;
   reference: string;
   translation: string;
+  secondText?: string;
+  secondTranslation?: string;
   settings: ProjectionSettings;
 }
 
@@ -27,16 +29,21 @@ export function liveSceneFrame(scene: LiveScene): ProjectionFrame {
   const overCamera = scene.kind !== "slide";
   return {
     text: scene.text,
-    secondText: "",
+    secondText: scene.secondText ?? "",
     reference: scene.reference,
     translation: scene.translation,
-    secondTranslation: "",
+    secondTranslation: scene.secondTranslation ?? "",
     blackout: false,
     clearText: scene.kind === "camera" || !scene.text.trim(),
     settings: overCamera
       ? { ...scene.settings, bgId: "transparent", layout: lower ? "lower-third" : scene.settings.layout, secondTr: "" }
-      : { ...scene.settings, secondTr: "" },
+      : { ...scene.settings, layout: "full" },
   };
+}
+
+/** Camera-off is a visual fallback, never a microphone mute or an edit to the program. */
+export function resolveLiveScene(scene: LiveScene, cameraOn: boolean, standby: LiveScene): LiveScene {
+  return scene.kind !== "slide" && !cameraOn ? { ...standby, kind: "slide" } : scene;
 }
 
 /**

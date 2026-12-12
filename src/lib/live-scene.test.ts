@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_LIVE_SCENE, liveSceneFrame, takeLiveScene, type LiveScene } from "./live-scene";
+import { EMPTY_LIVE_SCENE, liveSceneFrame, resolveLiveScene, takeLiveScene, type LiveScene } from "./live-scene";
 
 const verse: LiveScene = {
   ...EMPTY_LIVE_SCENE,
@@ -28,5 +28,27 @@ describe("live control room", () => {
     expect(frame.settings.bgId).toBe("transparent");
     expect(frame.settings.layout).toBe("lower-third");
     expect(frame.clearText).toBe(false);
+  });
+
+  it("keeps both Bible versions and the chosen backdrop in a full screen visual", () => {
+    const frame = liveSceneFrame({ ...verse, kind: "slide", secondText: "For God so loved the world", secondTranslation: "KJV",
+      settings: { ...verse.settings, bgId: "bs-004", secondTr: "kjv", layout: "lower-third" } });
+    expect(frame.secondText).toBe("For God so loved the world");
+    expect(frame.secondTranslation).toBe("KJV");
+    expect(frame.settings.bgId).toBe("bs-004");
+    expect(frame.settings.secondTr).toBe("kjv");
+    expect(frame.settings.layout).toBe("full");
+  });
+
+  it("uses the meeting visual when the camera is disabled without changing the program", () => {
+    const standby = { ...EMPTY_LIVE_SCENE, text: "Culte en direct" };
+    expect(resolveLiveScene(verse, false, standby)).toEqual({ ...standby, kind: "slide" });
+    expect(resolveLiveScene(verse, true, standby)).toBe(verse);
+    expect(verse.kind).toBe("lower");
+  });
+
+  it("does not replace a full-screen verse when the camera is disabled", () => {
+    const slide = { ...verse, kind: "slide" as const };
+    expect(resolveLiveScene(slide, false, EMPTY_LIVE_SCENE)).toBe(slide);
   });
 });

@@ -2,17 +2,20 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, CameraOff, Clapperboard, Copy, LoaderCircle, LogIn, Mic, MicOff, Radio, RefreshCw, Share2, Square, Zap } from "lucide-react";
+import { Camera, CameraOff, Clapperboard, Copy, LoaderCircle, LogIn, Mic, MicOff, Radio, RefreshCw, Share2, Square, Zap, Settings2, Layers, Play, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/hooks/useAuth";
 import { startLiveBroadcast } from "@/lib/live-video";
-import { ensureLiveRoom, endLiveRoom, liveShareUrl, type LiveRoom } from "@/lib/live-room";
-import { DEFAULT_TR, booksQuery, chapterQuery, translationsQuery } from "@/lib/bible";
-import type { ProgramVerseSource } from "@/lib/projection-program";
+import { ensureLiveRoom, setLiveRoomOnAir, liveShareUrl, type LiveRoom } from "@/lib/live-room";
+import { DEFAULT_TR, booksQuery, chapterQuery, translationsQuery, stripTags } from "@/lib/bible";
+import { loadProjectionMedia, type ProjectionMedia, type ProgramVerseSource } from "@/lib/projection-program";
+import { projectionBackgrounds } from "@/lib/backgrounds";
+import { SOLID_BACKDROPS } from "@/lib/projection";
+import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { EMPTY_LIVE_SCENE, takeLiveScene, type LiveScene, type LiveSceneKind, type LiveTransition } from "@/lib/live-scene";
-import { LiveScreen } from "@/components/live/LiveScreen";
+import { LiveScreen, type LiveOutputHandle } from "@/components/live/LiveScreen";
 import { ProjectionVersePicker } from "@/components/projection/ProjectionVersePicker";
 import { ProjectionStyleControls } from "@/components/projection/ProjectionStyleControls";
 
@@ -35,7 +38,13 @@ function LiveStudio() {
   const { user, ready } = useAuth();
   const [room, setRoom] = useState<LiveRoom | null>(null);
   const [roomError, setRoomError] = useState(false);
-  const [ended, setEnded] = useState(false);
+  const [onAir, setOnAir] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [outputError, setOutputError] = useState(false);
+  const output = useRef<LiveOutputHandle>(null);
+  const [media, setMedia] = useState<ProjectionMedia[]>([]);
+  const backgrounds = projectionBackgrounds();
+  useEffect(() => { void loadProjectionMedia().then(setMedia).catch(() => {}); }, []);
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
   const [stream, setStream] = useState<MediaStream | null>(null);
@@ -43,6 +52,7 @@ function LiveStudio() {
   const [facing, setFacing] = useState<"user" | "environment">("user");
   const [micOn, setMicOn] = useState(true);
   const [camOn, setCamOn] = useState(true);
+  const [standby, setStandby] = useState<LiveScene>({ ...EMPTY_LIVE_SCENE, kind: "slide", text: t("live.defaultTitle") });
   const [preview, setPreview] = useState<LiveScene>(EMPTY_LIVE_SCENE);
   const [program, setProgram] = useState<{ scene: LiveScene; version: number; transition: LiveTransition }>({
     scene: EMPTY_LIVE_SCENE,
@@ -53,6 +63,8 @@ function LiveStudio() {
   const { data: books = [] } = useQuery(booksQuery);
   const { data: translations = [] } = useQuery(translationsQuery);
   const { data: verses = [] } = useQuery(chapterQuery(source.tr, source.book, source.chapter));
+  const secondTr = preview.settings.secondTr;
+  const { data: secondVerses = [] } = useQuery({ ...chapterQuery(secondTr || source.tr, source.book, source.chapter), enabled: Boolean(secondTr) });
   const pickedVerse = useRef(false);
   useEffect(() => {
     if (!pickedVerse.current) return;
@@ -62,22 +74,24 @@ function LiveStudio() {
     setPreview((scene) => ({
       ...scene,
       kind: scene.kind === "camera" ? "lower" : scene.kind,
-      text: verse.text,
+      text: stripTags(verse.text),
+      secondText: secondTr ? stripTags(secondVerses.find((item) => item.verse === source.verse)?.text ?? "") : "",
+      secondTranslation: translations.find((item) => item.id === secondTr)?.name ?? "",
       reference: `${locale === "en" ? book.name_en : book.name_fr} ${source.chapter}:${source.verse}`,
       translation: translations.find((item) => item.id === source.tr)?.name ?? "",
     }));
-  }, [verses, books, translations, source, locale]);
+  }, [verses, secondVerses, secondTr, books, translations, source, locale]);
   const take = (transition: LiveTransition) => setProgram((current) => takeLiveScene(preview, current, transition));
 
   useEffect(() => {
-    if (!user || ended) return;
+    if (!user) return;
     let active = true;
     setRoomError(false);
     ensureLiveRoom(user.id, t("live.defaultTitle"))
       .then((r) => { if (active) setRoom(r); })
       .catch(() => { if (active) setRoomError(true); });
     return () => { active = false; };
-  }, [user, ended, t]);
+  }, [user, t]);
 
   const url = room ? liveShareUrl(room.code) : "";
   useEffect(() => {
@@ -88,17 +102,49 @@ function LiveStudio() {
   const streamRef = useRef<MediaStream | null>(null);
   const broadcast = useRef<ReturnType<typeof startLiveBroadcast> | null>(null);
   const [viewers, setViewers] = useState(0);
+
   useEffect(() => {
-    streamRef.current = stream;
-    if (stream) broadcast.current?.replaceStream(stream);
-  }, [stream]);
-  useEffect(() => {
-    if (!room) return;
+    if (!room || !onAir) return;
     broadcast.current = startLiveBroadcast(room.id, () => streamRef.current, setViewers);
     return () => { broadcast.current?.stop(); broadcast.current = null; };
-  }, [room]);
+  }, [room, onAir]);
 
-  useEffect(() => () => stream?.getTracks().forEach((track) => track.stop()), [stream]);
+  const cameraRef = useRef<MediaStream | null>(null);
+  useEffect(() => { cameraRef.current = stream; }, [stream]);
+  useEffect(() => () => cameraRef.current?.getTracks().forEach((track) => track.stop()), []);
+
+  const changeBroadcast = async () => {
+    if (!room || busy) return;
+    setBusy(true); setOutputError(false); setRoomError(false);
+    try {
+      if (onAir) {
+        await setLiveRoomOnAir(room.id, false);
+        broadcast.current?.stop(); broadcast.current = null;
+        output.current?.stop(); streamRef.current = null;
+        setOnAir(false); setViewers(0);
+      } else {
+        if (!output.current) throw new Error("Output unavailable");
+        streamRef.current = output.current.capture();
+        await setLiveRoomOnAir(room.id, true);
+        setOnAir(true);
+      }
+    } catch {
+      if (!onAir) { output.current?.stop(); streamRef.current = null; }
+      setOutputError(true);
+    } finally { setBusy(false); }
+  };
+  const changeBackground = (bgId: string, target: "preview" | "standby") => {
+    const bgUrl = media.find((item) => item.id === bgId)?.url ?? backgrounds.find((item) => item.id === bgId)?.full ?? "";
+    (target === "preview" ? setPreview : setStandby)((scene) => ({ ...scene, settings: { ...scene.settings, bgId, bgUrl } }));
+  };
+  const backgroundPicker = (target: "preview" | "standby", value: string) => (
+    <select aria-label={t(target === "preview" ? "projection.slideBackground" : "live.standbyBackground")} value={value}
+      onChange={(event) => changeBackground(event.target.value, target)} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm">
+      <optgroup label={t("projection.myBackgrounds")}>{media.map((image) => <option key={image.id} value={image.id}>{image.name}</option>)}</optgroup>
+      <optgroup label={t("projection.solids")}>{SOLID_BACKDROPS.map((solid) => <option key={solid.id} value={solid.id}>{t(`projection.${solid.id}`)}</option>)}</optgroup>
+      <optgroup label={t("projection.tab.backgrounds")}>{backgrounds.map((image) => <option key={image.id} value={image.id}>{image.id}</option>)}</optgroup>
+    </select>
+  );
 
   const startCamera = async (mode = facing) => {
     setCamError(false);
@@ -106,6 +152,8 @@ function LiveStudio() {
       const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode: mode }, audio: true });
       next.getAudioTracks().forEach((track) => { track.enabled = micOn; });
       next.getVideoTracks().forEach((track) => { track.enabled = camOn; });
+      cameraRef.current?.getTracks().forEach((track) => track.stop());
+      cameraRef.current = next;
       setStream(next);
     } catch {
       setCamError(true);
@@ -132,38 +180,50 @@ function LiveStudio() {
   return (
     <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 pb-28 pt-6 xl:grid-cols-[minmax(0,1fr)_300px]">
       <section className="min-w-0">
-        <h1 className="font-display text-2xl font-semibold">{t("live.studio")}</h1>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <div className="min-w-0">
-            <h2 className="mb-2 text-sm font-semibold">{t("live.previewScreen")}</h2>
-            <LiveScreen scene={preview} stream={stream} mirrored={facing === "user"} cameraOn={camOn} version={0} transition="cut" label={t("live.previewScreen")} />
-          </div>
-          <div className="min-w-0">
-            <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-              <span className="rounded-sm bg-destructive px-1.5 py-0.5 text-xs text-destructive-foreground">{t("live.onAir")}</span>
-              {t("live.programScreen")}
-            </h2>
-            <LiveScreen scene={program.scene} stream={stream} mirrored={facing === "user"} cameraOn={camOn} version={program.version} transition={program.transition} label={t("live.programScreen")} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-display text-2xl font-semibold">{t("live.studio")}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <span role="status" className={`rounded-md px-2 py-1 text-xs font-semibold ${onAir ? "bg-destructive text-destructive-foreground" : "bg-muted text-muted-foreground"}`}>{t(onAir ? "live.onAir" : "live.ready")}</span>
+            <Button variant={onAir ? "destructive" : "default"} disabled={!room || busy} onClick={() => void changeBroadcast()}>
+              {busy ? <LoaderCircle className="animate-spin" /> : onAir ? <Square /> : <Play />}{t(onAir ? "live.stopBroadcast" : "live.startBroadcast")}
+            </Button>
+            <Popover>
+              <PopoverTrigger asChild><Button variant="outline"><Settings2 />{t("live.devices")}</Button></PopoverTrigger>
+              <PopoverContent align="end" className="w-72 space-y-2">
+                {!stream ? <Button className="w-full" onClick={() => void startCamera()}><Camera />{t("live.camera")}</Button> : <>
+                  <Button className="w-full" variant="outline" onClick={() => toggle("video")}>{camOn ? <CameraOff /> : <Camera />}{t(camOn ? "live.disableCamera" : "live.enableCamera")}</Button>
+                  <Button className="w-full" variant="outline" onClick={() => toggle("audio")}>{micOn ? <MicOff /> : <Mic />}{t(micOn ? "live.muteMic" : "live.unmuteMic")}</Button>
+                  <Button className="w-full" variant="outline" onClick={() => { const next = facing === "user" ? "environment" : "user"; setFacing(next); void startCamera(next); }}><RefreshCw />{t("live.switchCamera")}</Button>
+                </>}
+                <Button asChild variant="ghost" className="w-full"><a href="/projection/studio" target="_blank" rel="noopener noreferrer"><ExternalLink />{t("live.newTab")}</a></Button>
+              </PopoverContent>
+            </Popover>
           </div>
         </div>
-        {!stream && (
-          <Button className="mt-3" onClick={() => void startCamera()}><Camera />{t("live.camera")}</Button>
-        )}
         {camError && <p role="alert" className="mt-2 text-sm text-destructive">{t("live.cameraError")}</p>}
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
-          <Button size="lg" onClick={() => take("fade")}><Clapperboard />{t("live.takeFade")}</Button>
-          <Button size="lg" variant="secondary" onClick={() => take("cut")}><Zap />{t("live.takeCut")}</Button>
-          <Button size="lg" variant="outline" className="col-span-2 sm:col-span-1" onClick={() => setProgram((current) => takeLiveScene({ ...current.scene, kind: "camera" }, current, "fade"))}>
-            <Radio />{t("live.backToCamera")}
-          </Button>
-        </div>
-        {stream && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            <Button variant={micOn ? "secondary" : "destructive"} onClick={() => toggle("audio")}>{micOn ? <Mic /> : <MicOff />}{t("live.mic")}</Button>
-            <Button variant={camOn ? "secondary" : "destructive"} onClick={() => toggle("video")}>{camOn ? <Camera /> : <CameraOff />}{t("live.cam")}</Button>
-            <Button variant="outline" onClick={() => { const next = facing === "user" ? "environment" : "user"; setFacing(next); stream.getTracks().forEach((track) => track.stop()); void startCamera(next); }}><RefreshCw />{t("live.switchCamera")}</Button>
+        {outputError && <p role="alert" className="mt-2 text-sm text-destructive">{t("live.outputError")}</p>}
+        <div className="mt-4 grid items-center gap-3 md:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)]">
+          <div className="min-w-0 self-start">
+            <h2 className="mb-2 text-sm font-semibold">{t("live.previewScreen")}</h2>
+            <LiveScreen scene={preview} stream={stream} standby={standby} cameraOn={camOn} version={0} transition="cut" label={t("live.previewScreen")} />
           </div>
-        )}
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 md:grid-cols-1" role="group" aria-label={t("live.transitions")}>
+            <span className="col-span-2 text-center text-xs font-semibold md:col-span-1">{t("live.transitions")}</span>
+            <Button variant="secondary" onClick={() => take("fade")}><Clapperboard />{t("live.fade")}</Button>
+            <Button variant="outline" onClick={() => take("cut")}><Zap />{t("live.cut")}</Button>
+            <span className="col-span-2 pt-1 text-center text-xs font-semibold md:col-span-1">{t("live.superpositions")}</span>
+            <Button variant={program.scene.kind === "lower" ? "secondary" : "outline"} aria-pressed={program.scene.kind === "lower"}
+              disabled={!preview.text.trim() && program.scene.kind !== "lower"} className="h-auto min-h-10 whitespace-normal px-2 text-xs"
+              onClick={() => setProgram((current) => takeLiveScene(current.scene.kind === "lower" ? { ...current.scene, kind: "camera" } : { ...preview, kind: "lower" }, current, "fade"))}>
+              <Layers />{t(program.scene.kind === "lower" ? "live.hideOverlay" : "live.showOverlay")}
+            </Button>
+            <Button variant="outline" className="h-auto min-h-10 whitespace-normal px-2 text-xs" onClick={() => setProgram((current) => takeLiveScene({ ...current.scene, kind: "camera" }, current, "fade"))}><Radio />{t("live.backToCamera")}</Button>
+          </div>
+          <div className="min-w-0 self-start">
+            <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs">{t(onAir ? "live.onAir" : "live.ready")}</span>{t("live.programScreen")}</h2>
+            <LiveScreen ref={output} scene={program.scene} stream={stream} standby={standby} cameraOn={camOn} version={program.version} transition={program.transition} label={t("live.programScreen")} />
+          </div>
+        </div>
         <div className="mt-6 grid gap-6 md:grid-cols-2">
           <div className="grid h-fit gap-3 rounded-xl border border-border bg-card p-4">
             <h2 className="font-semibold">{t("live.prepare")}</h2>
@@ -184,20 +244,27 @@ function LiveStudio() {
             </label>
             <div className="border-t border-border pt-3">
               <h3 className="mb-2 text-sm font-semibold">{t("live.pickVerse")}</h3>
-              <ProjectionVersePicker books={books} translations={translations} verses={verses} source={source} secondTr="" onSource={(next) => { pickedVerse.current = true; setSource(next); }} onSecondTr={() => {}} />
+              <ProjectionVersePicker books={books} translations={translations} verses={verses} source={source} secondTr={secondTr} onSource={(next) => { pickedVerse.current = true; setSource(next); }} onSecondTr={(secondTr) => { pickedVerse.current = true; setPreview((scene) => ({ ...scene, settings: { ...scene.settings, secondTr } })); }} />
             </div>
           </div>
           <div className="h-fit rounded-xl border border-border bg-card p-4">
             <h2 className="mb-3 font-semibold">{t("live.style")}</h2>
+            <label className="mb-3 grid gap-1 text-sm">{t("projection.slideBackground")}{backgroundPicker("preview", preview.settings.bgId)}</label>
             <ProjectionStyleControls settings={preview.settings} onChangeSettings={(patch) => setPreview((scene) => ({ ...scene, settings: { ...scene.settings, ...patch } }))} />
           </div>
         </div>
+        <details className="mt-4 rounded-xl border border-border bg-card p-4">
+          <summary className="cursor-pointer font-semibold">{t("live.standby")}</summary>
+          <p className="mt-2 text-sm text-muted-foreground">{t("live.standbyHelp")}</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1 text-sm">{t("live.standbyText")}<Input value={standby.text} maxLength={600} onChange={(event) => setStandby((scene) => ({ ...scene, text: event.target.value }))} /></label>
+            <label className="grid gap-1 text-sm">{t("live.standbyBackground")}{backgroundPicker("standby", standby.settings.bgId)}</label>
+          </div>
+        </details>
       </section>
       <aside className="h-fit rounded-xl border border-border bg-card p-4">
         <h2 className="flex items-center gap-2 font-semibold"><Share2 size={18} />{t("live.share")}</h2>
-        {ended ? (
-          <p className="mt-3 text-sm" role="status">{t("live.ended")}</p>
-        ) : roomError ? (
+        {roomError ? (
           <p className="mt-3 text-sm text-destructive" role="alert">{t("live.error")}</p>
         ) : !room ? (
           <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} />{t("live.preparing")}</p>
@@ -206,7 +273,7 @@ function LiveStudio() {
             <div>
               <p className="text-xs text-muted-foreground">{t("live.code")}</p>
               <p className="text-2xl font-semibold tracking-wider" data-testid="live-code">{room.code}</p>
-              <p className="mt-1 text-sm text-muted-foreground" role="status">{stream ? t("live.viewers").replace("{n}", String(viewers)) : t("live.startCameraFirst")}</p>
+              <p className="mt-1 text-sm text-muted-foreground" role="status">{onAir ? t("live.viewers").replace("{n}", String(viewers)) : t("live.readyHelp")}</p>
             </div>
             {qr && <img src={qr} width={180} height={180} alt={t("projection.remoteQr")} className="mx-auto rounded-md" />}
             <Input value={url} readOnly aria-label={t("projection.remoteLink")} onFocus={(event) => event.target.select()} />
@@ -216,9 +283,7 @@ function LiveStudio() {
             <Button asChild variant="outline">
               <a href={`https://wa.me/?text=${encodeURIComponent(`${room.title} — ${t("live.code")} : ${room.code}\n${url}`)}`} target="_blank" rel="noreferrer">{t("live.whatsapp")}</a>
             </Button>
-            <Button variant="destructive" onClick={() => void endLiveRoom(room.id).then(() => { setRoom(null); setEnded(true); stream?.getTracks().forEach((track) => track.stop()); setStream(null); }).catch(() => setRoomError(true))}>
-              <Square />{t("live.end")}
-            </Button>
+
           </div>
         )}
       </aside>
