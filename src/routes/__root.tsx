@@ -18,6 +18,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { HymnMiniPlayer } from "@/components/manual/HymnMiniPlayer";
 import { Toaster } from "@/components/ui/sonner";
 import { ForcePasswordChange } from "@/components/auth/ForcePasswordChange";
 import { PrayerReminders } from "@/components/prayer/PrayerReminders";
@@ -275,6 +276,7 @@ function RootComponent() {
             <Outlet />
             {!isProjectionOutput && <>
             <BottomNav />
+            <HymnMiniPlayer />
             <Toaster />
             <ForcePasswordChange />
             <PrayerReminders />
