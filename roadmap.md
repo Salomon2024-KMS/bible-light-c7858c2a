@@ -95,3 +95,5 @@
 - [ ] Confirmer l’accès public à `/confidentialite` après déploiement, puis renvoyer les modifications dans Play Console (action du propriétaire).
 
 - [x] Outils Bible Strong : Introductions des 66 livres et Index thématique Nave (5 319 sujets, domaine public, en anglais) ajoutés dans Étude ; interlinéaire, dictionnaire, chronologie et journal de notes existaient déjà. Traduction française des sujets Nave non faite.
+
+- [ ] Comprendre la Bible : intégrer les autres cours du Drive (Interprétation, Théologie, Prédication, Histoire) avec visuels — en cours ; Herméneutique de Jean Ollé fait.
