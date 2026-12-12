@@ -35,10 +35,10 @@ describe("security hardening invariants", () => {
     expect(src).toContain("if (!staffRoles?.length) return out;");
   });
 
-  it("getMeditationAudioUrl issues short 5-minute signed URLs", () => {
+  it("getMeditationAudioUrl issues short 1-minute signed URLs", () => {
     const src = readFileSync("src/lib/meditation-admin.functions.ts", "utf8");
     expect(src).not.toContain("60 * 60 * 4");
-    expect(src).toContain("createSignedUrl(data.path, 60 * 5)");
+    expect(src).toContain("createSignedUrl(data.path, 60)");
   });
 
   it("chat rate limiting uses the server-only ai_rate_events table", () => {
