@@ -11,16 +11,19 @@ export interface LiveOutputHandle { capture(): MediaStream; stop(): void }
 export const LiveScreen = forwardRef<LiveOutputHandle, {
   scene: LiveScene; stream: MediaStream | null; cameraOn: boolean; mirrored?: boolean;
   standby: LiveScene; version: number; transition: LiveTransition; label: string;
-}>(({ scene, stream, cameraOn, standby, version, transition, label }, ref) => {
+  /** Inserted local video; only the Program screen mixes its sound into the broadcast. */
+  inserted?: HTMLVideoElement | null; mixInserted?: boolean;
+}>(({ scene, stream, cameraOn, standby, version, transition, label, inserted = null, mixInserted = false }, ref) => {
   const { t } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const current = useRef({ scene, stream, cameraOn, standby, version, transition, source: t("brand.source") });
+  const current = useRef({ scene, stream, cameraOn, standby, version, transition, inserted, source: t("brand.source") });
+  const clip = useRef<MediaStreamAudioSourceNode | null>(null);
   const capture = useRef<MediaStream | null>(null);
   const audio = useRef<AudioContext | null>(null);
   const destination = useRef<MediaStreamAudioDestinationNode | null>(null);
   const microphone = useRef<MediaStreamAudioSourceNode | null>(null);
-  current.current = { scene, stream, cameraOn, standby, version, transition, source: t("brand.source") };
+  current.current = { scene, stream, cameraOn, standby, version, transition, inserted, source: t("brand.source") };
   const connectAudio = () => {
     microphone.current?.disconnect();
     microphone.current = null;
@@ -29,11 +32,20 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
       microphone.current = audio.current.createMediaStreamSource(input);
       microphone.current.connect(destination.current);
     }
+    clip.current?.disconnect(); clip.current = null;
+    const el = current.current.inserted as (HTMLVideoElement & { captureStream?: () => MediaStream }) | null;
+    if (mixInserted && audio.current && destination.current && el?.captureStream) {
+      try {
+        const tracks = el.captureStream().getAudioTracks();
+        if (tracks.length) { clip.current = audio.current.createMediaStreamSource(new MediaStream(tracks)); clip.current.connect(destination.current); }
+      } catch { /* video without sound */ }
+    }
   };
   const stop = () => {
     capture.current?.getTracks().forEach((track) => track.stop());
     capture.current = null;
     microphone.current?.disconnect(); microphone.current = null;
+    clip.current?.disconnect(); clip.current = null;
     void audio.current?.close(); audio.current = null; destination.current = null;
   };
   useImperativeHandle(ref, () => ({ capture: () => {
@@ -52,6 +64,13 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
     if (video.current) { video.current.srcObject = stream; if (stream) void video.current.play().catch(() => {}); }
     connectAudio();
   }, [stream]);
+  useEffect(() => {
+    if (!inserted) return;
+    const reconnect = () => connectAudio();
+    inserted.addEventListener("playing", reconnect);
+    connectAudio();
+    return () => inserted.removeEventListener("playing", reconnect);
+  }, [inserted]);
   useEffect(() => {
     const target = canvas.current;
     const camera = video.current;
@@ -83,7 +102,7 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
           old.clearRect(0, 0, previous.width, previous.height); old.drawImage(target, 0, 0);
           transitionAt = now; lastVersion = state.version;
         }
-        drawLiveScene(work, effective, camera, images.get(url), { ink, font, black: css.backgroundColor, source: state.source, logo: logoImage });
+        drawLiveScene(work, effective, camera, images.get(url), { ink, font, black: css.backgroundColor, source: state.source, logo: logoImage }, state.inserted);
         const fade = state.transition === "fade" && state.version > 0 ? Math.min(1, (now - transitionAt) / 500) : 1;
         ctx.clearRect(0, 0, target.width, target.height);
         if (fade < 1) ctx.drawImage(previous, 0, 0);

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, CameraOff, Clapperboard, Copy, LoaderCircle, LogIn, Mic, MicOff, Radio, RefreshCw, Share2, Square, Zap, Settings2, Layers, Play, ExternalLink, Check, X, ImagePlus, Focus, UserPlus } from "lucide-react";
+import { Camera, CameraOff, Clapperboard, Copy, LoaderCircle, LogIn, Mic, MicOff, Radio, RefreshCw, Share2, Square, Zap, Settings2, Layers, Play, ExternalLink, Check, X, ImagePlus, Focus, UserPlus, Film, Pause } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -14,7 +14,7 @@ import { importProjectionImage, saveProjectionMedia, loadProjectionMedia, type P
 import { projectionBackgrounds } from "@/lib/backgrounds";
 import { SOLID_BACKDROPS } from "@/lib/projection";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { EMPTY_LIVE_SCENE, takeLiveScene, type LiveScene, type LiveSceneKind, type LiveTransition } from "@/lib/live-scene";
+import { EMPTY_LIVE_SCENE, takeLiveScene, type LiveScene, type LiveSceneKind, type LiveVideoMode, type LiveTransition } from "@/lib/live-scene";
 import { LiveScreen, type LiveOutputHandle } from "@/components/live/LiveScreen";
 import { ProjectionVersePicker } from "@/components/projection/ProjectionVersePicker";
 import { ProjectionStyleControls } from "@/components/projection/ProjectionStyleControls";
@@ -118,6 +118,20 @@ function LiveStudio() {
   const hostName = liveDisplayName(user);
   const requests = useLiveRequests(room?.id ?? null);
   const [focus, setFocus] = useState(false);
+  const [clip, setClip] = useState<HTMLVideoElement | null>(null);
+  const [clipName, setClipName] = useState("");
+  const [clipPlaying, setClipPlaying] = useState(false);
+  const [clipVolume, setClipVolume] = useState(1);
+  const importClip = (file: File | undefined) => {
+    if (!file || !file.type.startsWith("video/")) return;
+    if (clip) { clip.pause(); URL.revokeObjectURL(clip.src); }
+    const el = document.createElement("video");
+    el.src = URL.createObjectURL(file); el.playsInline = true; el.loop = true; el.volume = clipVolume;
+    el.onplay = () => setClipPlaying(true); el.onpause = () => setClipPlaying(false);
+    setClip(el); setClipName(file.name);
+  };
+  useEffect(() => { if (clip) clip.volume = clipVolume; }, [clip, clipVolume]);
+  useEffect(() => () => { if (clip) { clip.pause(); URL.revokeObjectURL(clip.src); } }, [clip]);
   const [posterError, setPosterError] = useState(false);
   const importPoster = async (file: File | undefined) => {
     if (!file) return;
@@ -241,7 +255,7 @@ function LiveStudio() {
         <div className={`mt-4 grid items-center gap-3 ${focus ? "" : "md:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)]"}`}>
           <div className={`min-w-0 self-start ${focus ? "hidden" : ""}`}>
             <h2 className="mb-2 text-sm font-semibold">{t("live.previewScreen")}</h2>
-            <LiveScreen scene={preview} stream={stream} standby={standby} cameraOn={camOn} version={0} transition="cut" label={t("live.previewScreen")} />
+            <LiveScreen scene={preview} stream={stream} standby={standby} cameraOn={camOn} version={0} transition="cut" label={t("live.previewScreen")} inserted={clip} />
           </div>
           <div className={`grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 md:grid-cols-1 ${focus ? "hidden" : ""}`} role="group" aria-label={t("live.transitions")}>
             <span className="col-span-2 text-center text-xs font-semibold md:col-span-1">{t("live.transitions")}</span>
@@ -257,7 +271,7 @@ function LiveStudio() {
           </div>
           <div className="min-w-0 self-start">
             <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><span className={`inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs ${onAir ? "bg-live text-live-foreground" : "bg-muted"}`}>{onAir && <span className="live-blink size-1.5 rounded-full bg-live-foreground" aria-hidden="true" />}{t(onAir ? "live.onAir" : "live.ready")}</span>{t("live.programScreen")}</h2>
-            <LiveScreen ref={output} scene={program.scene} stream={stream} standby={standby} cameraOn={camOn} version={program.version} transition={program.transition} label={t("live.programScreen")} />
+            <LiveScreen ref={output} scene={program.scene} stream={stream} standby={standby} cameraOn={camOn} version={program.version} transition={program.transition} label={t("live.programScreen")} inserted={clip} mixInserted />
           </div>
         </div>
         {!focus && <><div className="mt-6 grid gap-6 md:grid-cols-2">
@@ -288,6 +302,24 @@ function LiveStudio() {
             <label className="mb-3 grid gap-1 text-sm">{t("projection.slideBackground")}{backgroundPicker("preview", preview.settings.bgId)}</label>
             <ProjectionStyleControls settings={preview.settings} onChangeSettings={(patch) => setPreview((scene) => ({ ...scene, settings: { ...scene.settings, ...patch } }))} />
           </div>
+        </div>
+        <div className="mt-4 rounded-xl border border-border bg-card p-4">
+          <h2 className="flex items-center gap-2 font-semibold"><Film size={18} />{t("live.video")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("live.videoHelp")}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline"><label className="cursor-pointer"><Film />{t("live.importVideo")}
+              <input type="file" accept="video/*" className="sr-only" onChange={(event) => { importClip(event.target.files?.[0]); event.target.value = ""; }} /></label></Button>
+            {clip && <Button variant="secondary" onClick={() => { if (clip.paused) void clip.play().catch(() => {}); else clip.pause(); }}>{clipPlaying ? <Pause /> : <Play />}{t(clipPlaying ? "live.videoPause" : "live.videoPlay")}</Button>}
+            {clipName && <span className="min-w-0 truncate text-sm text-muted-foreground">{clipName}</span>}
+          </div>
+          {clip && <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("live.videoMode")}>
+              {(["off", "pip", "full"] as LiveVideoMode[]).map((mode) => (
+                <Button key={mode} type="button" variant="outline" aria-pressed={(preview.video ?? "off") === mode} className={`h-auto min-h-9 whitespace-normal px-2 text-xs ${(preview.video ?? "off") === mode ? "border-gold ring-2 ring-gold" : ""}`} onClick={() => setPreview((scene) => ({ ...scene, video: mode }))}>{t(`live.video.${mode}`)}</Button>
+              ))}
+            </div>
+            <label className="grid gap-1 text-sm">{t("live.videoVolume")}<input type="range" min={0} max={1} step={0.05} value={clipVolume} onChange={(event) => setClipVolume(Number(event.target.value))} /></label>
+          </div>}
         </div>
         <details className="mt-4 rounded-xl border border-border bg-card p-4">
           <summary className="cursor-pointer font-semibold">{t("live.standby")}</summary>

@@ -4,6 +4,7 @@ import type { ProjectionFrame } from "@/lib/projection-sync";
 /** What a live screen shows: the camera alone, the camera with a lower third, or a full slide. */
 export type LiveSceneKind = "camera" | "lower" | "slide";
 export type LiveTransition = "fade" | "cut";
+export type LiveVideoMode = "off" | "pip" | "full";
 
 export interface LiveScene {
   kind: LiveSceneKind;
@@ -14,6 +15,8 @@ export interface LiveScene {
   secondTranslation?: string;
   /** Meeting poster: show the whole uploaded image, uncropped and without text. */
   poster?: boolean;
+  /** Inserted video: off, small window over the scene, or full screen. */
+  video?: LiveVideoMode;
   settings: ProjectionSettings;
 }
 
@@ -45,7 +48,7 @@ export function liveSceneFrame(scene: LiveScene): ProjectionFrame {
 
 /** Camera-off is a visual fallback, never a microphone mute or an edit to the program. */
 export function resolveLiveScene(scene: LiveScene, cameraOn: boolean, standby: LiveScene): LiveScene {
-  return scene.kind !== "slide" && !cameraOn ? { ...standby, kind: "slide" } : scene;
+  return scene.kind !== "slide" && !cameraOn ? (scene.video ? { ...standby, kind: "slide", video: scene.video } : { ...standby, kind: "slide" }) : scene;
 }
 
 /**

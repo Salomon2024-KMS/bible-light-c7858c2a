@@ -52,3 +52,11 @@ describe("live control room", () => {
     expect(resolveLiveScene(slide, false, EMPTY_LIVE_SCENE)).toBe(slide);
   });
 });
+
+describe("inserted video with camera off", () => {
+  it("keeps the inserted video over the meeting visual", async () => {
+    const { resolveLiveScene, EMPTY_LIVE_SCENE } = await import("./live-scene");
+    const scene = { ...EMPTY_LIVE_SCENE, video: "full" as const };
+    expect(resolveLiveScene(scene, false, { ...EMPTY_LIVE_SCENE, kind: "slide" }).video).toBe("full");
+  });
+});

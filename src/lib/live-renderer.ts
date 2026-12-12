@@ -26,6 +26,19 @@ function cover(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: num
 
 /** Shared pixels for Preview, Program and WebRTC; no operator DOM is ever captured. */
 export function drawLiveScene(ctx: CanvasRenderingContext2D, scene: LiveScene, video: HTMLVideoElement,
+  background: HTMLImageElement | undefined, tokens: { ink: string; black: string; font: string; source: string; logo: HTMLImageElement },
+  inserted?: HTMLVideoElement | null) {
+  drawBase(ctx, scene, video, background, tokens);
+  const mode = scene.video ?? "off";
+  if (mode === "off" || !inserted || inserted.readyState < 2 || !inserted.videoWidth) return;
+  const { width: w, height: h } = ctx.canvas;
+  if (mode === "full") { ctx.fillStyle = tokens.black; ctx.fillRect(0, 0, w, h); cover(ctx, inserted, inserted.videoWidth, inserted.videoHeight); return; }
+  const pw = w * 0.32, ph = pw * inserted.videoHeight / inserted.videoWidth, m = w * 0.025;
+  ctx.fillStyle = tokens.black; ctx.fillRect(w - pw - m - 3, m - 3, pw + 6, ph + 6);
+  ctx.drawImage(inserted, w - pw - m, m, pw, ph);
+}
+
+function drawBase(ctx: CanvasRenderingContext2D, scene: LiveScene, video: HTMLVideoElement,
   background: HTMLImageElement | undefined, tokens: { ink: string; black: string; font: string; source: string; logo: HTMLImageElement }) {
   const { width: w, height: h } = ctx.canvas;
   const frame = liveSceneFrame(scene);
