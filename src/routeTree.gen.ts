@@ -31,10 +31,12 @@ import { Route as GenerauxRouteImport } from './routes/generaux'
 import { Route as HorsLigneRouteImport } from './routes/hors-ligne'
 import { Route as IaRouteImport } from './routes/ia'
 import { Route as InterlineaireRouteImport } from './routes/interlineaire'
+import { Route as IntroductionsRouteImport } from './routes/introductions'
 import { Route as JournalRouteImport } from './routes/journal'
 import { Route as LieuxRouteImport } from './routes/lieux'
 import { Route as ManuelRouteImport } from './routes/manuel'
 import { Route as MemoriserRouteImport } from './routes/memoriser'
+import { Route as NaveRouteImport } from './routes/nave'
 import { Route as ParametresRouteImport } from './routes/parametres'
 import { Route as PartagerRouteImport } from './routes/partager'
 import { Route as PassageRouteImport } from './routes/passage'
@@ -185,6 +187,11 @@ const InterlineaireRoute = InterlineaireRouteImport.update({
   path: '/interlineaire',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IntroductionsRoute = IntroductionsRouteImport.update({
+  id: '/introductions',
+  path: '/introductions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JournalRoute = JournalRouteImport.update({
   id: '/journal',
   path: '/journal',
@@ -203,6 +210,11 @@ const ManuelRoute = ManuelRouteImport.update({
 const MemoriserRoute = MemoriserRouteImport.update({
   id: '/memoriser',
   path: '/memoriser',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NaveRoute = NaveRouteImport.update({
+  id: '/nave',
+  path: '/nave',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ParametresRoute = ParametresRouteImport.update({
@@ -424,10 +436,12 @@ export interface FileRoutesByFullPath {
   '/hors-ligne': typeof HorsLigneRoute
   '/ia': typeof IaRoute
   '/interlineaire': typeof InterlineaireRoute
+  '/introductions': typeof IntroductionsRoute
   '/journal': typeof JournalRoute
   '/lieux': typeof LieuxRoute
   '/manuel': typeof ManuelRoute
   '/memoriser': typeof MemoriserRoute
+  '/nave': typeof NaveRoute
   '/parametres': typeof ParametresRoute
   '/partager': typeof PartagerRoute
   '/passage': typeof PassageRoute
@@ -491,10 +505,12 @@ export interface FileRoutesByTo {
   '/hors-ligne': typeof HorsLigneRoute
   '/ia': typeof IaRoute
   '/interlineaire': typeof InterlineaireRoute
+  '/introductions': typeof IntroductionsRoute
   '/journal': typeof JournalRoute
   '/lieux': typeof LieuxRoute
   '/manuel': typeof ManuelRoute
   '/memoriser': typeof MemoriserRoute
+  '/nave': typeof NaveRoute
   '/parametres': typeof ParametresRoute
   '/partager': typeof PartagerRoute
   '/passage': typeof PassageRoute
@@ -559,10 +575,12 @@ export interface FileRoutesById {
   '/hors-ligne': typeof HorsLigneRoute
   '/ia': typeof IaRoute
   '/interlineaire': typeof InterlineaireRoute
+  '/introductions': typeof IntroductionsRoute
   '/journal': typeof JournalRoute
   '/lieux': typeof LieuxRoute
   '/manuel': typeof ManuelRoute
   '/memoriser': typeof MemoriserRoute
+  '/nave': typeof NaveRoute
   '/parametres': typeof ParametresRoute
   '/partager': typeof PartagerRoute
   '/passage': typeof PassageRoute
@@ -628,10 +646,12 @@ export interface FileRouteTypes {
     | '/hors-ligne'
     | '/ia'
     | '/interlineaire'
+    | '/introductions'
     | '/journal'
     | '/lieux'
     | '/manuel'
     | '/memoriser'
+    | '/nave'
     | '/parametres'
     | '/partager'
     | '/passage'
@@ -695,10 +715,12 @@ export interface FileRouteTypes {
     | '/hors-ligne'
     | '/ia'
     | '/interlineaire'
+    | '/introductions'
     | '/journal'
     | '/lieux'
     | '/manuel'
     | '/memoriser'
+    | '/nave'
     | '/parametres'
     | '/partager'
     | '/passage'
@@ -762,10 +784,12 @@ export interface FileRouteTypes {
     | '/hors-ligne'
     | '/ia'
     | '/interlineaire'
+    | '/introductions'
     | '/journal'
     | '/lieux'
     | '/manuel'
     | '/memoriser'
+    | '/nave'
     | '/parametres'
     | '/partager'
     | '/passage'
@@ -830,10 +854,12 @@ export interface RootRouteChildren {
   HorsLigneRoute: typeof HorsLigneRoute
   IaRoute: typeof IaRoute
   InterlineaireRoute: typeof InterlineaireRoute
+  IntroductionsRoute: typeof IntroductionsRoute
   JournalRoute: typeof JournalRoute
   LieuxRoute: typeof LieuxRoute
   ManuelRoute: typeof ManuelRoute
   MemoriserRoute: typeof MemoriserRoute
+  NaveRoute: typeof NaveRoute
   ParametresRoute: typeof ParametresRoute
   PartagerRoute: typeof PartagerRoute
   PassageRoute: typeof PassageRoute
@@ -1031,6 +1057,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InterlineaireRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/introductions': {
+      id: '/introductions'
+      path: '/introductions'
+      fullPath: '/introductions'
+      preLoaderRoute: typeof IntroductionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/journal': {
       id: '/journal'
       path: '/journal'
@@ -1057,6 +1090,13 @@ declare module '@tanstack/react-router' {
       path: '/memoriser'
       fullPath: '/memoriser'
       preLoaderRoute: typeof MemoriserRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nave': {
+      id: '/nave'
+      path: '/nave'
+      fullPath: '/nave'
+      preLoaderRoute: typeof NaveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/parametres': {
@@ -1358,10 +1398,12 @@ const rootRouteChildren: RootRouteChildren = {
   HorsLigneRoute: HorsLigneRoute,
   IaRoute: IaRoute,
   InterlineaireRoute: InterlineaireRoute,
+  IntroductionsRoute: IntroductionsRoute,
   JournalRoute: JournalRoute,
   LieuxRoute: LieuxRoute,
   ManuelRoute: ManuelRoute,
   MemoriserRoute: MemoriserRoute,
+  NaveRoute: NaveRoute,
   ParametresRoute: ParametresRoute,
   PartagerRoute: PartagerRoute,
   PassageRoute: PassageRoute,

@@ -30,6 +30,8 @@ const sections: { title: TranslationKey; items: Tool[] }[] = [
     { icon: RI.magnifier, key: "verse_study.title", to: "/etude/verset" },
     { icon: RI.dictionary, key: "interlinear.title", to: "/interlineaire" },
     { icon: RI.bible, key: "themes.title", to: "/themes" },
+    { icon: RI.openbook, key: "intro.title", to: "/introductions" },
+    { icon: RI.lamp, key: "nave.title", to: "/nave" },
     { icon: RI.names, key: "mean.title", to: "/significations" },
     { icon: RI.passage, key: "study.passage", to: "/passage" },
     { icon: RI.people, key: "study.people", to: "/personnages" },
