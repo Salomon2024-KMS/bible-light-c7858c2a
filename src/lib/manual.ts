@@ -10,7 +10,7 @@ type OffChapter = ManualChapter & { book_id: string };
 
 export const authorLabel = (a: string | null | undefined) => (a && a.trim() ? a.trim() : "Auteur inconnu");
 
-export type ManualCategory = "study" | "hymn" | "song" | "generals";
+export type ManualCategory = "study" | "hymn" | "song" | "generals" | "course";
 
 const offline = () => typeof navigator !== "undefined" && !navigator.onLine;
 

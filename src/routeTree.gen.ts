@@ -54,6 +54,7 @@ import { Route as SuppressionCompteRouteImport } from './routes/suppression-comp
 import { Route as ThemesRouteImport } from './routes/themes'
 import { Route as TrouverBibleRouteImport } from './routes/trouver-bible'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
+import { Route as ComprendrePillarRouteImport } from './routes/comprendre_.$pillar'
 import { Route as EtudeGuideRouteImport } from './routes/etude_.guide'
 import { Route as EtudeModelesRouteImport } from './routes/etude_.modeles'
 import { Route as EtudePlanRouteImport } from './routes/etude_.plan'
@@ -69,6 +70,7 @@ import { Route as ProjectionLiveRouteImport } from './routes/projection_.live'
 import { Route as ProjectionStudioRouteImport } from './routes/projection_.studio'
 import { Route as ProjectionWatchRouteImport } from './routes/projection_.watch'
 import { Route as StrongIdRouteImport } from './routes/strong.$id'
+import { Route as ComprendreDisciplineSlugRouteImport } from './routes/comprendre_.discipline.$slug'
 import { Route as EtudePlansIdRouteImport } from './routes/etude_.plans.$id'
 import { Route as ManuelBookIdChapterRouteImport } from './routes/manuel_.$bookId_.$chapter'
 import { Route as ManuelBrochureCodeRouteImport } from './routes/manuel_.brochure.$code'
@@ -302,6 +304,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
   path: '/api/chat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComprendrePillarRoute = ComprendrePillarRouteImport.update({
+  id: '/comprendre_/$pillar',
+  path: '/comprendre/$pillar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EtudeGuideRoute = EtudeGuideRouteImport.update({
   id: '/etude_/guide',
   path: '/etude/guide',
@@ -377,6 +384,12 @@ const StrongIdRoute = StrongIdRouteImport.update({
   path: '/strong/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComprendreDisciplineSlugRoute =
+  ComprendreDisciplineSlugRouteImport.update({
+    id: '/comprendre_/discipline/$slug',
+    path: '/comprendre/discipline/$slug',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const EtudePlansIdRoute = EtudePlansIdRouteImport.update({
   id: '/etude_/plans/$id',
   path: '/etude/plans/$id',
@@ -459,6 +472,7 @@ export interface FileRoutesByFullPath {
   '/themes': typeof ThemesRoute
   '/trouver-bible': typeof TrouverBibleRoute
   '/api/chat': typeof ApiChatRoute
+  '/comprendre/$pillar': typeof ComprendrePillarRoute
   '/etude/guide': typeof EtudeGuideRoute
   '/etude/modeles': typeof EtudeModelesRoute
   '/etude/plan': typeof EtudePlanRoute
@@ -474,6 +488,7 @@ export interface FileRoutesByFullPath {
   '/projection/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
   '/live/': typeof LiveIndexRoute
+  '/comprendre/discipline/$slug': typeof ComprendreDisciplineSlugRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel/brochure/$code': typeof ManuelBrochureCodeRoute
@@ -528,6 +543,7 @@ export interface FileRoutesByTo {
   '/themes': typeof ThemesRoute
   '/trouver-bible': typeof TrouverBibleRoute
   '/api/chat': typeof ApiChatRoute
+  '/comprendre/$pillar': typeof ComprendrePillarRoute
   '/etude/guide': typeof EtudeGuideRoute
   '/etude/modeles': typeof EtudeModelesRoute
   '/etude/plan': typeof EtudePlanRoute
@@ -543,6 +559,7 @@ export interface FileRoutesByTo {
   '/projection/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
   '/live': typeof LiveIndexRoute
+  '/comprendre/discipline/$slug': typeof ComprendreDisciplineSlugRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel/brochure/$code': typeof ManuelBrochureCodeRoute
@@ -598,6 +615,7 @@ export interface FileRoutesById {
   '/themes': typeof ThemesRoute
   '/trouver-bible': typeof TrouverBibleRoute
   '/api/chat': typeof ApiChatRoute
+  '/comprendre_/$pillar': typeof ComprendrePillarRoute
   '/etude_/guide': typeof EtudeGuideRoute
   '/etude_/modeles': typeof EtudeModelesRoute
   '/etude_/plan': typeof EtudePlanRoute
@@ -613,6 +631,7 @@ export interface FileRoutesById {
   '/projection_/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
   '/live/': typeof LiveIndexRoute
+  '/comprendre_/discipline/$slug': typeof ComprendreDisciplineSlugRoute
   '/etude_/plans/$id': typeof EtudePlansIdRoute
   '/manuel_/$bookId_/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel_/brochure/$code': typeof ManuelBrochureCodeRoute
@@ -669,6 +688,7 @@ export interface FileRouteTypes {
     | '/themes'
     | '/trouver-bible'
     | '/api/chat'
+    | '/comprendre/$pillar'
     | '/etude/guide'
     | '/etude/modeles'
     | '/etude/plan'
@@ -684,6 +704,7 @@ export interface FileRouteTypes {
     | '/projection/watch'
     | '/strong/$id'
     | '/live/'
+    | '/comprendre/discipline/$slug'
     | '/etude/plans/$id'
     | '/manuel/$bookId/$chapter'
     | '/manuel/brochure/$code'
@@ -738,6 +759,7 @@ export interface FileRouteTypes {
     | '/themes'
     | '/trouver-bible'
     | '/api/chat'
+    | '/comprendre/$pillar'
     | '/etude/guide'
     | '/etude/modeles'
     | '/etude/plan'
@@ -753,6 +775,7 @@ export interface FileRouteTypes {
     | '/projection/watch'
     | '/strong/$id'
     | '/live'
+    | '/comprendre/discipline/$slug'
     | '/etude/plans/$id'
     | '/manuel/$bookId/$chapter'
     | '/manuel/brochure/$code'
@@ -807,6 +830,7 @@ export interface FileRouteTypes {
     | '/themes'
     | '/trouver-bible'
     | '/api/chat'
+    | '/comprendre_/$pillar'
     | '/etude_/guide'
     | '/etude_/modeles'
     | '/etude_/plan'
@@ -822,6 +846,7 @@ export interface FileRouteTypes {
     | '/projection_/watch'
     | '/strong/$id'
     | '/live/'
+    | '/comprendre_/discipline/$slug'
     | '/etude_/plans/$id'
     | '/manuel_/$bookId_/$chapter'
     | '/manuel_/brochure/$code'
@@ -877,6 +902,7 @@ export interface RootRouteChildren {
   ThemesRoute: typeof ThemesRoute
   TrouverBibleRoute: typeof TrouverBibleRoute
   ApiChatRoute: typeof ApiChatRoute
+  ComprendrePillarRoute: typeof ComprendrePillarRoute
   EtudeGuideRoute: typeof EtudeGuideRoute
   EtudeModelesRoute: typeof EtudeModelesRoute
   EtudePlanRoute: typeof EtudePlanRoute
@@ -892,6 +918,7 @@ export interface RootRouteChildren {
   ProjectionWatchRoute: typeof ProjectionWatchRoute
   StrongIdRoute: typeof StrongIdRoute
   LiveIndexRoute: typeof LiveIndexRoute
+  ComprendreDisciplineSlugRoute: typeof ComprendreDisciplineSlugRoute
   EtudePlansIdRoute: typeof EtudePlansIdRoute
   ManuelBookIdChapterRoute: typeof ManuelBookIdChapterRoute
   ManuelBrochureCodeRoute: typeof ManuelBrochureCodeRoute
@@ -1218,6 +1245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiChatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/comprendre_/$pillar': {
+      id: '/comprendre_/$pillar'
+      path: '/comprendre/$pillar'
+      fullPath: '/comprendre/$pillar'
+      preLoaderRoute: typeof ComprendrePillarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/etude_/guide': {
       id: '/etude_/guide'
       path: '/etude/guide'
@@ -1323,6 +1357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StrongIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/comprendre_/discipline/$slug': {
+      id: '/comprendre_/discipline/$slug'
+      path: '/comprendre/discipline/$slug'
+      fullPath: '/comprendre/discipline/$slug'
+      preLoaderRoute: typeof ComprendreDisciplineSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/etude_/plans/$id': {
       id: '/etude_/plans/$id'
       path: '/etude/plans/$id'
@@ -1421,6 +1462,7 @@ const rootRouteChildren: RootRouteChildren = {
   ThemesRoute: ThemesRoute,
   TrouverBibleRoute: TrouverBibleRoute,
   ApiChatRoute: ApiChatRoute,
+  ComprendrePillarRoute: ComprendrePillarRoute,
   EtudeGuideRoute: EtudeGuideRoute,
   EtudeModelesRoute: EtudeModelesRoute,
   EtudePlanRoute: EtudePlanRoute,
@@ -1436,6 +1478,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectionWatchRoute: ProjectionWatchRoute,
   StrongIdRoute: StrongIdRoute,
   LiveIndexRoute: LiveIndexRoute,
+  ComprendreDisciplineSlugRoute: ComprendreDisciplineSlugRoute,
   EtudePlansIdRoute: EtudePlansIdRoute,
   ManuelBookIdChapterRoute: ManuelBookIdChapterRoute,
   ManuelBrochureCodeRoute: ManuelBrochureCodeRoute,
