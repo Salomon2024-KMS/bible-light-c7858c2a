@@ -31,6 +31,7 @@ use the editor.
 
 
 ## BIBLE LIGHT architecture rules
+- Hymns and meditation claim the shared browser-safe music channel before playback or resume; ownership stops the previous engine and gates floating players and MediaSession updates, preventing overlapping music without coupling imports.
 - Home and study tool links use the shared `NavigationTile` component with labels outside the bounded icon squares so medallions, compact spacing and focus states stay consistent.
 - Human chapter audio uses a separate channel from meditation with independent pause/volume; device speech and human voice are mutually exclusive, and continuation targets an explicit next chapter to avoid stale restarts.
 - UI text only via `useI18n().t(key)` (`src/i18n`); colors only via tokens in `src/styles.css`; theme toggles `.dark` in ThemeProvider.

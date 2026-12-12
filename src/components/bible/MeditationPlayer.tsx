@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Slider } from "@/components/ui/slider";
 import { Button } from "@/components/ui/button";
+import { useMusicChannel } from "@/lib/music-channel";
 import {
   meditationTracks,
   applyTrackRows,
@@ -39,6 +40,7 @@ export function MeditationButton({ className = "" }: { className?: string }) {
 export function MeditationPlayer() {
   const { t } = useI18n();
   const m = useMeditation();
+  const channel = useMusicChannel();
   useEffect(() => { initializeNativeMeditation(); }, []);
   const rows = useQuery({ queryKey: ["meditation-tracks"], staleTime: 10 * 60_000, queryFn: async () => {
     const [tracks, hidden] = await Promise.all([supabase.from("meditation_tracks").select("*"), supabase.rpc("hidden_builtin_tracks")]);
@@ -94,8 +96,8 @@ export function MeditationPlayer() {
         </SheetContent>
       </Sheet>
 
-      {m.trackId && !m.open && (
-        <div className="fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-md items-center gap-3 rounded-full border border-border bg-card/95 px-3 py-2 shadow-lg backdrop-blur">
+      {channel === "meditation" && m.trackId && !m.open && (
+        <div data-testid="meditation-mini-player" className="fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-md items-center gap-3 rounded-full border border-border bg-card/95 px-3 py-2 shadow-lg backdrop-blur">
           <Button size="icon" type="button" onClick={togglePlay} aria-label={m.playing ? t("med.pause") : t("med.play")} className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
             {m.loading ? <Loader2 className="h-4 w-4 animate-spin" /> : m.playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           </Button>

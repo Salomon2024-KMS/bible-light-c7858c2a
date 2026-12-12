@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Exclusivité musicale : méditation et cantiques se coupent mutuellement ; un seul bandeau visible. Lecture réelle dans les deux sens et pause/reprise vérifiées dans l’aperçu ; tests de changements rapides et d’arrêt asynchrone conservés. Téléphone réel et Windows non testés ; paquets installés à reconstruire lors de leur prochaine livraison.
+
 - [x] Méditation « Le feu de l'invocation » : fichier Drive hébergé pour Bible Light, ajouté aux pistes actives (61 minutes), lecture réelle et pause vérifiées dans l’aperçu. Référence audio conservée dans `docs/le-feu-de-l-invocation.mp3.asset.json`. Écran verrouillé Android/Windows non testé.
 
 - [x] Drive du 12 décembre : inventaire de 194 fichiers conservé dans `docs/hymn-drive-2026-12-12.json` ; 65 enregistrements hébergés et 72 textes raccordés (57 GAEL, 4 EJCC FR, 4 EJCC Lingala, 3 Message, 3 Chants de Victoire, 1 ECODIM), anciens audios préservés ; dix tests et écoute/pause réelles d’Apprends-moi dans l’aperçu réussis, accès aux 65 fichiers vérifié.

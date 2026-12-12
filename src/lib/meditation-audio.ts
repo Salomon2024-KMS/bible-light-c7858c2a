@@ -1,5 +1,6 @@
 /** Background meditation music: one persistent <audio> element shared by the whole app. */
 import { useSyncExternalStore } from "react";
+import { claimMusicChannel, ownsMusicChannel, registerMusicChannel, releaseMusicChannel } from "@/lib/music-channel";
 import { isBundledApp } from "@/lib/mobile-app";
 import { meditationNative, nativeMeditation, type NativeAudioState } from "@/lib/meditation-native";
 import adoration from "@/assets/audio/adoration-prophetique.mp3.asset.json";
@@ -110,6 +111,10 @@ export function initializeNativeMeditation() {
   if (!nativeMeditation || nativeReady) return;
   nativeReady = true;
   const receive = (value: NativeAudioState) => {
+    if (!ownsMusicChannel("meditation")) {
+      // Ignore late native notifications after another music has taken over.
+      if (!state.trackId) return;
+    }
     nativePosition = value.position;
     set({ trackId: value.trackId || null, title: value.title, playing: value.playing, loading: value.loading, needsUnlock: false });
     const tr = meditationTracks.find((t) => t.id === value.trackId);
@@ -165,13 +170,14 @@ function el() {
   audio.loop = true;
   audio.volume = state.volume;
   audio.addEventListener("playing", () => {
+    if (!ownsMusicChannel("meditation")) { audio?.pause(); return; }
     set({ playing: true, loading: false });
     mediaSession(state.title);
     updateMediaPosition();
   });
   audio.addEventListener("pause", () => {
     set({ playing: false });
-    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+    if (ownsMusicChannel("meditation") && "mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
   });
   audio.addEventListener("loadedmetadata", () => {
     if (audio && resumePosition !== null) {
@@ -182,7 +188,7 @@ function el() {
   });
   audio.addEventListener("timeupdate", updateMediaPosition);
   setInterval(() => { if (audio && !audio.paused && state.trackId) void logListen(state.trackId); }, 60_000);
-  audio.addEventListener("waiting", () => set({ loading: true }));
+  audio.addEventListener("waiting", () => { if (ownsMusicChannel("meditation")) set({ loading: true }); });
   audio.addEventListener("error", () => {
     // A fresh link can recover a network/source error, but cannot repair corrupt audio.
     const tr = meditationTracks.find((t) => t.id === state.trackId);
@@ -202,7 +208,7 @@ function el() {
 }
 
 function updateMediaPosition() {
-  if (!("mediaSession" in navigator) || !navigator.mediaSession.setPositionState || !audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+  if (!ownsMusicChannel("meditation") || !("mediaSession" in navigator) || !navigator.mediaSession.setPositionState || !audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
   try {
     navigator.mediaSession.setPositionState({ duration: audio.duration, playbackRate: audio.playbackRate, position: Math.min(audio.currentTime, audio.duration) });
   } catch { /* Position controls are optional on older devices. */ }
@@ -213,7 +219,7 @@ export function isMeditationActive() {
 }
 
 function mediaSession(title: string) {
-  if (nativeMeditation) return;
+  if (nativeMeditation || !ownsMusicChannel("meditation")) return;
   const artist = meditationTracks.find((t) => t.id === state.trackId)?.artist ?? "BIBLE LIGHT";
   if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
   navigator.mediaSession.metadata = new MediaMetadata({
@@ -258,6 +264,7 @@ function startTrack(id: string, title: string) {
     if (typeof window !== "undefined") window.alert("Connexion Internet requise pour écouter les musiques de méditation.");
     return;
   }
+  const claim = claimMusicChannel("meditation");
   if (nativeMeditation) { void startNativeTrack(track, title); return; }
   const a = el();
   if (state.trackId !== id) {
@@ -265,11 +272,11 @@ function startTrack(id: string, title: string) {
       set({ trackId: id, title, loading: true });
       void import("@/lib/meditation-admin.functions").then(async ({ getMeditationAudioUrl }) => {
         const { url } = await getMeditationAudioUrl({ data: { path: track.url.slice(8) } }).catch(() => ({ url: null }));
-        if (state.trackId !== id) return;
+        if (!claim.current() || state.trackId !== id) return;
         if (!url) { resumePosition = null; return set({ loading: false, playing: false }); }
         a.src = url;
         mediaSession(title);
-        void a.play().catch(() => set({ loading: false, playing: false }));
+        void a.play().catch(() => { if (claim.current()) set({ loading: false, playing: false }); });
       });
       return;
     }
@@ -277,7 +284,7 @@ function startTrack(id: string, title: string) {
     set({ trackId: id, title, loading: true });
   }
   mediaSession(title);
-  void a.play().catch(() => set({ loading: false, playing: false }));
+  void a.play().catch(() => { if (claim.current()) set({ loading: false, playing: false }); });
 }
 
 export function togglePlay() {
@@ -293,16 +300,18 @@ export function togglePlay() {
 }
 
 export function stopMeditation() {
+  const owned = ownsMusicChannel("meditation");
+  releaseMusicChannel("meditation");
   resumePosition = null;
   recoveryAttempted = false;
   if (nativeMeditation) {
     ++nativeAttempt;
     nativeUrl = ""; nativePosition = 0;
-    void meditationNative.stop().catch(() => {});
+    const stopped = meditationNative.stop().catch(() => {});
     if (sleepTimer) clearTimeout(sleepTimer);
     sleepTimer = null;
     set({ trackId: null, title: "", playing: false, loading: false, sleepEndsAt: null });
-    return;
+    return stopped;
   }
   const a = el();
   a.pause();
@@ -310,12 +319,14 @@ export function stopMeditation() {
   a.load();
   setSleep(null);
   set({ trackId: null, title: "", playing: false, loading: false });
-  if ("mediaSession" in navigator) {
+  if (owned && "mediaSession" in navigator) {
     navigator.mediaSession.metadata = null;
     navigator.mediaSession.playbackState = "none";
     if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState();
   }
+  return undefined;
 }
+registerMusicChannel("meditation", stopMeditation);
 
 export function setVolume(v: number) {
   if (nativeMeditation) void meditationNative.volume({ value: v }).catch(() => {});
