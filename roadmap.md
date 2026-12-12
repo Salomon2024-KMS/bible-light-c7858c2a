@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Méditation « Le feu de l'invocation » : fichier Drive hébergé pour Bible Light, ajouté aux pistes actives (61 minutes), lecture réelle et pause vérifiées dans l’aperçu. Référence audio conservée dans `docs/le-feu-de-l-invocation.mp3.asset.json`. Écran verrouillé Android/Windows non testé.
+
 - [x] Drive du 12 décembre : inventaire de 194 fichiers conservé dans `docs/hymn-drive-2026-12-12.json` ; 65 enregistrements hébergés et 72 textes raccordés (57 GAEL, 4 EJCC FR, 4 EJCC Lingala, 3 Message, 3 Chants de Victoire, 1 ECODIM), anciens audios préservés ; dix tests et écoute/pause réelles d’Apprends-moi dans l’aperçu réussis, accès aux 65 fichiers vérifié.
 - [ ] Livraison du lot Drive : publier le nouvel accès audio pour que les liens fonctionnent sur le site public et les applications installées ; reconstruire leurs interfaces lors de la prochaine livraison. Validation Android/Windows réelle non disponible ici.
 - [x] Complément Drive du 12 décembre : Moninga Malamu et Yesu Kumisama reçus dans le nouveau dossier fourni, fichiers AAC/M4A validés et hébergés dans `hymn-audio`, associés aux GAEL n° 41 et 72 sans modifier les paroles ; lecture et pause réelles vérifiées pour les deux chants dans l’aperçu. Le lot cumulé comprend désormais 67 enregistrements et 74 textes raccordés ; inventaire complémentaire dans `docs/hymn-drive-completion-2026-12-12.json`. Applications Android/Windows non testées ici ; accès public à vérifier après publication.
