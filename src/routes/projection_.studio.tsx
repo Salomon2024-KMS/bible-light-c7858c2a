@@ -12,7 +12,7 @@ import { ensureLiveRoom, setLiveRoomOnAir, liveShareUrl, type LiveRoom } from "@
 import { DEFAULT_TR, booksQuery, chapterQuery, translationsQuery, stripTags } from "@/lib/bible";
 import { importProjectionImage, saveProjectionMedia, loadProjectionMedia, type ProjectionMedia, type ProgramVerseSource } from "@/lib/projection-program";
 import { projectionBackgrounds } from "@/lib/backgrounds";
-import { SOLID_BACKDROPS } from "@/lib/projection";
+import { LiveBackgroundPicker } from "@/components/live/LiveBackgroundPicker";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
 import { EMPTY_LIVE_SCENE, takeLiveScene, type LiveScene, type LiveSceneKind, type LiveVideoMode, type LiveTransition } from "@/lib/live-scene";
 import { LiveScreen, type LiveOutputHandle } from "@/components/live/LiveScreen";
@@ -188,12 +188,7 @@ function LiveStudio() {
     (target === "preview" ? setPreview : setStandby)((scene) => ({ ...scene, settings: { ...scene.settings, bgId, bgUrl } }));
   };
   const backgroundPicker = (target: "preview" | "standby", value: string) => (
-    <select aria-label={t(target === "preview" ? "projection.slideBackground" : "live.standbyBackground")} value={value}
-      onChange={(event) => changeBackground(event.target.value, target)} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm">
-      <optgroup label={t("projection.myBackgrounds")}>{media.map((image) => <option key={image.id} value={image.id}>{image.name}</option>)}</optgroup>
-      <optgroup label={t("projection.solids")}>{SOLID_BACKDROPS.map((solid) => <option key={solid.id} value={solid.id}>{t(`projection.${solid.id}`)}</option>)}</optgroup>
-      <optgroup label={t("projection.tab.backgrounds")}>{backgrounds.map((image) => <option key={image.id} value={image.id}>{image.id}</option>)}</optgroup>
-    </select>
+    <LiveBackgroundPicker label={t(target === "preview" ? "projection.slideBackground" : "live.standbyBackground")} value={value} media={media} onChange={(id) => changeBackground(id, target)} />
   );
 
   const startCamera = async (mode = facing) => {
@@ -308,7 +303,7 @@ function LiveStudio() {
           </div>
           <div className="h-fit rounded-xl border border-border bg-card p-4">
             <h2 className="mb-3 font-semibold">{t("live.style")}</h2>
-            <label className="mb-3 grid gap-1 text-sm">{t("projection.slideBackground")}{backgroundPicker("preview", preview.settings.bgId)}</label>
+            <div className="mb-3">{backgroundPicker("preview", preview.settings.bgId)}</div>
             <ProjectionStyleControls settings={preview.settings} onChangeSettings={(patch) => setPreview((scene) => ({ ...scene, settings: { ...scene.settings, ...patch } }))} />
           </div>
         </div>
@@ -335,7 +330,7 @@ function LiveStudio() {
           <p className="mt-2 text-sm text-muted-foreground">{t("live.standbyHelp")}</p>
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
             <label className="grid gap-1 text-sm">{t("live.standbyText")}<Input value={standby.text} maxLength={600} onChange={(event) => setStandby((scene) => ({ ...scene, text: event.target.value }))} /></label>
-            <label className="grid gap-1 text-sm">{t("live.standbyBackground")}{backgroundPicker("standby", standby.settings.bgId)}</label>
+            {backgroundPicker("standby", standby.settings.bgId)}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Button asChild variant="outline"><label className="cursor-pointer"><ImagePlus />{t("live.importPoster")}

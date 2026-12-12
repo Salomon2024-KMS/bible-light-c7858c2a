@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Galerie visuelle Studio Live : dialogue de photos et couleurs partagé pour Préparation et Attente, avec catégories et images personnelles ; chargement réel des miniatures, filtre, sélection et indépendance des deux choix vérifiés à 1280, 635 et 390 px. Applications installées à reconstruire lors de leur prochaine livraison.
+
 - [x] Exclusivité musicale : méditation et cantiques se coupent mutuellement ; un seul bandeau visible. Lecture réelle dans les deux sens et pause/reprise vérifiées dans l’aperçu ; tests de changements rapides et d’arrêt asynchrone conservés. Téléphone réel et Windows non testés ; paquets installés à reconstruire lors de leur prochaine livraison.
 
 - [x] Méditation « Le feu de l'invocation » : fichier Drive hébergé pour Bible Light, ajouté aux pistes actives (61 minutes), lecture réelle et pause vérifiées dans l’aperçu. Référence audio conservée dans `docs/le-feu-de-l-invocation.mp3.asset.json`. Écran verrouillé Android/Windows non testé.
