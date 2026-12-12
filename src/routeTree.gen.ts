@@ -21,10 +21,12 @@ import { Route as ChronologieRouteImport } from './routes/chronologie'
 import { Route as CommentairesRouteImport } from './routes/commentaires'
 import { Route as CommunauteRouteImport } from './routes/communaute'
 import { Route as ComparerRouteImport } from './routes/comparer'
+import { Route as ComprendreRouteImport } from './routes/comprendre'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as DictionnaireRouteImport } from './routes/dictionnaire'
 import { Route as DocumentsRouteImport } from './routes/documents'
 import { Route as EtudeRouteImport } from './routes/etude'
+import { Route as FilmsRouteImport } from './routes/films'
 import { Route as GenerauxRouteImport } from './routes/generaux'
 import { Route as HorsLigneRouteImport } from './routes/hors-ligne'
 import { Route as IaRouteImport } from './routes/ia'
@@ -45,6 +47,7 @@ import { Route as RechercheRouteImport } from './routes/recherche'
 import { Route as SignificationsRouteImport } from './routes/significations'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StatistiquesRouteImport } from './routes/statistiques'
+import { Route as SuperbookRouteImport } from './routes/superbook'
 import { Route as SuppressionCompteRouteImport } from './routes/suppression-compte'
 import { Route as ThemesRouteImport } from './routes/themes'
 import { Route as TrouverBibleRouteImport } from './routes/trouver-bible'
@@ -130,6 +133,11 @@ const ComparerRoute = ComparerRouteImport.update({
   path: '/comparer',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ComprendreRoute = ComprendreRouteImport.update({
+  id: '/comprendre',
+  path: '/comprendre',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
   id: '/confidentialite',
   path: '/confidentialite',
@@ -148,6 +156,11 @@ const DocumentsRoute = DocumentsRouteImport.update({
 const EtudeRoute = EtudeRouteImport.update({
   id: '/etude',
   path: '/etude',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilmsRoute = FilmsRouteImport.update({
+  id: '/films',
+  path: '/films',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GenerauxRoute = GenerauxRouteImport.update({
@@ -248,6 +261,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const StatistiquesRoute = StatistiquesRouteImport.update({
   id: '/statistiques',
   path: '/statistiques',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuperbookRoute = SuperbookRouteImport.update({
+  id: '/superbook',
+  path: '/superbook',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SuppressionCompteRoute = SuppressionCompteRouteImport.update({
@@ -384,10 +402,12 @@ export interface FileRoutesByFullPath {
   '/commentaires': typeof CommentairesRoute
   '/communaute': typeof CommunauteRoute
   '/comparer': typeof ComparerRoute
+  '/comprendre': typeof ComprendreRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/dictionnaire': typeof DictionnaireRoute
   '/documents': typeof DocumentsRoute
   '/etude': typeof EtudeRoute
+  '/films': typeof FilmsRoute
   '/generaux': typeof GenerauxRoute
   '/hors-ligne': typeof HorsLigneRoute
   '/ia': typeof IaRoute
@@ -408,6 +428,7 @@ export interface FileRoutesByFullPath {
   '/significations': typeof SignificationsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistiques': typeof StatistiquesRoute
+  '/superbook': typeof SuperbookRoute
   '/suppression-compte': typeof SuppressionCompteRoute
   '/themes': typeof ThemesRoute
   '/trouver-bible': typeof TrouverBibleRoute
@@ -446,10 +467,12 @@ export interface FileRoutesByTo {
   '/commentaires': typeof CommentairesRoute
   '/communaute': typeof CommunauteRoute
   '/comparer': typeof ComparerRoute
+  '/comprendre': typeof ComprendreRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/dictionnaire': typeof DictionnaireRoute
   '/documents': typeof DocumentsRoute
   '/etude': typeof EtudeRoute
+  '/films': typeof FilmsRoute
   '/generaux': typeof GenerauxRoute
   '/hors-ligne': typeof HorsLigneRoute
   '/ia': typeof IaRoute
@@ -470,6 +493,7 @@ export interface FileRoutesByTo {
   '/significations': typeof SignificationsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistiques': typeof StatistiquesRoute
+  '/superbook': typeof SuperbookRoute
   '/suppression-compte': typeof SuppressionCompteRoute
   '/themes': typeof ThemesRoute
   '/trouver-bible': typeof TrouverBibleRoute
@@ -509,10 +533,12 @@ export interface FileRoutesById {
   '/commentaires': typeof CommentairesRoute
   '/communaute': typeof CommunauteRoute
   '/comparer': typeof ComparerRoute
+  '/comprendre': typeof ComprendreRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/dictionnaire': typeof DictionnaireRoute
   '/documents': typeof DocumentsRoute
   '/etude': typeof EtudeRoute
+  '/films': typeof FilmsRoute
   '/generaux': typeof GenerauxRoute
   '/hors-ligne': typeof HorsLigneRoute
   '/ia': typeof IaRoute
@@ -533,6 +559,7 @@ export interface FileRoutesById {
   '/significations': typeof SignificationsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/statistiques': typeof StatistiquesRoute
+  '/superbook': typeof SuperbookRoute
   '/suppression-compte': typeof SuppressionCompteRoute
   '/themes': typeof ThemesRoute
   '/trouver-bible': typeof TrouverBibleRoute
@@ -573,10 +600,12 @@ export interface FileRouteTypes {
     | '/commentaires'
     | '/communaute'
     | '/comparer'
+    | '/comprendre'
     | '/confidentialite'
     | '/dictionnaire'
     | '/documents'
     | '/etude'
+    | '/films'
     | '/generaux'
     | '/hors-ligne'
     | '/ia'
@@ -597,6 +626,7 @@ export interface FileRouteTypes {
     | '/significations'
     | '/sitemap.xml'
     | '/statistiques'
+    | '/superbook'
     | '/suppression-compte'
     | '/themes'
     | '/trouver-bible'
@@ -635,10 +665,12 @@ export interface FileRouteTypes {
     | '/commentaires'
     | '/communaute'
     | '/comparer'
+    | '/comprendre'
     | '/confidentialite'
     | '/dictionnaire'
     | '/documents'
     | '/etude'
+    | '/films'
     | '/generaux'
     | '/hors-ligne'
     | '/ia'
@@ -659,6 +691,7 @@ export interface FileRouteTypes {
     | '/significations'
     | '/sitemap.xml'
     | '/statistiques'
+    | '/superbook'
     | '/suppression-compte'
     | '/themes'
     | '/trouver-bible'
@@ -697,10 +730,12 @@ export interface FileRouteTypes {
     | '/commentaires'
     | '/communaute'
     | '/comparer'
+    | '/comprendre'
     | '/confidentialite'
     | '/dictionnaire'
     | '/documents'
     | '/etude'
+    | '/films'
     | '/generaux'
     | '/hors-ligne'
     | '/ia'
@@ -721,6 +756,7 @@ export interface FileRouteTypes {
     | '/significations'
     | '/sitemap.xml'
     | '/statistiques'
+    | '/superbook'
     | '/suppression-compte'
     | '/themes'
     | '/trouver-bible'
@@ -760,10 +796,12 @@ export interface RootRouteChildren {
   CommentairesRoute: typeof CommentairesRoute
   CommunauteRoute: typeof CommunauteRoute
   ComparerRoute: typeof ComparerRoute
+  ComprendreRoute: typeof ComprendreRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   DictionnaireRoute: typeof DictionnaireRoute
   DocumentsRoute: typeof DocumentsRoute
   EtudeRoute: typeof EtudeRoute
+  FilmsRoute: typeof FilmsRoute
   GenerauxRoute: typeof GenerauxRoute
   HorsLigneRoute: typeof HorsLigneRoute
   IaRoute: typeof IaRoute
@@ -784,6 +822,7 @@ export interface RootRouteChildren {
   SignificationsRoute: typeof SignificationsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StatistiquesRoute: typeof StatistiquesRoute
+  SuperbookRoute: typeof SuperbookRoute
   SuppressionCompteRoute: typeof SuppressionCompteRoute
   ThemesRoute: typeof ThemesRoute
   TrouverBibleRoute: typeof TrouverBibleRoute
@@ -896,6 +935,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ComparerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/comprendre': {
+      id: '/comprendre'
+      path: '/comprendre'
+      fullPath: '/comprendre'
+      preLoaderRoute: typeof ComprendreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/confidentialite': {
       id: '/confidentialite'
       path: '/confidentialite'
@@ -922,6 +968,13 @@ declare module '@tanstack/react-router' {
       path: '/etude'
       fullPath: '/etude'
       preLoaderRoute: typeof EtudeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/films': {
+      id: '/films'
+      path: '/films'
+      fullPath: '/films'
+      preLoaderRoute: typeof FilmsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/generaux': {
@@ -1062,6 +1115,13 @@ declare module '@tanstack/react-router' {
       path: '/statistiques'
       fullPath: '/statistiques'
       preLoaderRoute: typeof StatistiquesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/superbook': {
+      id: '/superbook'
+      path: '/superbook'
+      fullPath: '/superbook'
+      preLoaderRoute: typeof SuperbookRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/suppression-compte': {
@@ -1248,10 +1308,12 @@ const rootRouteChildren: RootRouteChildren = {
   CommentairesRoute: CommentairesRoute,
   CommunauteRoute: CommunauteRoute,
   ComparerRoute: ComparerRoute,
+  ComprendreRoute: ComprendreRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
   DictionnaireRoute: DictionnaireRoute,
   DocumentsRoute: DocumentsRoute,
   EtudeRoute: EtudeRoute,
+  FilmsRoute: FilmsRoute,
   GenerauxRoute: GenerauxRoute,
   HorsLigneRoute: HorsLigneRoute,
   IaRoute: IaRoute,
@@ -1272,6 +1334,7 @@ const rootRouteChildren: RootRouteChildren = {
   SignificationsRoute: SignificationsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   StatistiquesRoute: StatistiquesRoute,
+  SuperbookRoute: SuperbookRoute,
   SuppressionCompteRoute: SuppressionCompteRoute,
   ThemesRoute: ThemesRoute,
   TrouverBibleRoute: TrouverBibleRoute,

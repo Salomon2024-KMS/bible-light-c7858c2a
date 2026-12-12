@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { ArrowRight, MonitorPlay, Moon, Search, Sun } from "lucide-react";
+import { ArrowRight, Clapperboard, MonitorPlay, Sparkles, Moon, Search, Sun } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import logo from "@/assets/bible-light-logo.png.asset.json";
@@ -210,6 +210,17 @@ function Index() {
           <NavigationTile to="/generaux" icon={RI.people} title={t("tile.generals")} />
           <NavigationTile to="/themes" icon={RI.bible} title={t("themes.title")} />
           <NavigationTile to="/prieres" icon={RI.prayer} title={t("home.prayers")} />
+          <NavigationTile to="/comprendre" icon={RI.academy} title={t("tile.understand")} />
+          <NavigationTile
+            to="/films"
+            icon={({ size = 42 }) => <Clapperboard size={size} className="text-primary" strokeWidth={1.7} />}
+            title={t("tile.film")}
+          />
+          <NavigationTile
+            to="/superbook"
+            icon={({ size = 42 }) => <Sparkles size={size} className="text-primary" strokeWidth={1.7} />}
+            title={t("tile.superbook")}
+          />
         </div>
       </div>
     </div>
