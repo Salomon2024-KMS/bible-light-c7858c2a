@@ -12,6 +12,8 @@ export interface LiveScene {
   translation: string;
   secondText?: string;
   secondTranslation?: string;
+  /** Meeting poster: show the whole uploaded image, uncropped and without text. */
+  poster?: boolean;
   settings: ProjectionSettings;
 }
 

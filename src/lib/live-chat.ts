@@ -58,3 +58,28 @@ export function useLiveChat(roomId: string | null) {
   };
   return { messages, send };
 }
+
+export type LiveRequest = { user_id: string; display_name: string };
+
+/** Pending access requests of a room, visible to its owner only (RLS). */
+export function useLiveRequests(roomId: string | null) {
+  const [requests, setRequests] = useState<LiveRequest[]>([]);
+  useEffect(() => {
+    if (!roomId) return;
+    let active = true;
+    const load = () => void supabase.from("live_members").select("user_id, display_name")
+      .eq("room_id", roomId).eq("status", "pending").order("created_at")
+      .then(({ data }) => { if (active && data) setRequests(data); });
+    load();
+    const channel = supabase.channel(`live-requests-${roomId}-${Math.random().toString(36).slice(2)}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "live_members", filter: `room_id=eq.${roomId}` }, load)
+      .subscribe();
+    return () => { active = false; void supabase.removeChannel(channel); };
+  }, [roomId]);
+  return requests;
+}
+
+export async function decideLiveRequest(roomId: string, userId: string, approve: boolean) {
+  const { error } = await supabase.rpc("decide_live_member", { p_room: roomId, p_user: userId, p_status: approve ? "approved" : "denied" });
+  if (error) throw error;
+}

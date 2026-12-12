@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, CameraOff, Clapperboard, Copy, LoaderCircle, LogIn, Mic, MicOff, Radio, RefreshCw, Share2, Square, Zap, Settings2, Layers, Play, ExternalLink } from "lucide-react";
+import { Camera, CameraOff, Clapperboard, Copy, LoaderCircle, LogIn, Mic, MicOff, Radio, RefreshCw, Share2, Square, Zap, Settings2, Layers, Play, ExternalLink, Check, X, ImagePlus, Focus, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -10,7 +10,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { startLiveBroadcast } from "@/lib/live-video";
 import { ensureLiveRoom, setLiveRoomOnAir, liveShareUrl, type LiveRoom } from "@/lib/live-room";
 import { DEFAULT_TR, booksQuery, chapterQuery, translationsQuery, stripTags } from "@/lib/bible";
-import { loadProjectionMedia, type ProjectionMedia, type ProgramVerseSource } from "@/lib/projection-program";
+import { importProjectionImage, saveProjectionMedia, loadProjectionMedia, type ProjectionMedia, type ProgramVerseSource } from "@/lib/projection-program";
 import { projectionBackgrounds } from "@/lib/backgrounds";
 import { SOLID_BACKDROPS } from "@/lib/projection";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
@@ -20,7 +20,7 @@ import { ProjectionVersePicker } from "@/components/projection/ProjectionVersePi
 import { ProjectionStyleControls } from "@/components/projection/ProjectionStyleControls";
 import { LiveAudience } from "@/components/live/LiveAudience";
 import { LiveChat } from "@/components/live/LiveChat";
-import { liveDisplayName, useLiveAudience } from "@/lib/live-chat";
+import { decideLiveRequest, liveDisplayName, useLiveAudience, useLiveRequests } from "@/lib/live-chat";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/projection_/studio")({
@@ -116,6 +116,20 @@ function LiveStudio() {
   const [viewers, setViewers] = useState(0);
   const audience = useLiveAudience(room?.id ?? null);
   const hostName = liveDisplayName(user);
+  const requests = useLiveRequests(room?.id ?? null);
+  const [focus, setFocus] = useState(false);
+  const [posterError, setPosterError] = useState(false);
+  const importPoster = async (file: File | undefined) => {
+    if (!file) return;
+    setPosterError(false);
+    try {
+      const image = await importProjectionImage(file);
+      const next = [...media, image];
+      await saveProjectionMedia(next);
+      setMedia(next);
+      setStandby((scene) => ({ ...scene, poster: true, settings: { ...scene.settings, bgId: image.id, bgUrl: image.url } }));
+    } catch { setPosterError(true); }
+  };
 
   useEffect(() => {
     if (!room || !onAir) return;
@@ -199,6 +213,7 @@ function LiveStudio() {
           <div className="flex flex-wrap items-center gap-2">
             <span role="status" className="sr-only">{t(onAir ? "live.onAir" : "live.ready")}</span>
             <LiveAudience members={audience} onAir={onAir} hostName={hostName} />
+            <Button variant={focus ? "secondary" : "outline"} aria-pressed={focus} onClick={() => setFocus((v) => !v)}><Focus />{t(focus ? "live.openRegie" : "live.focusMode")}</Button>
             <Popover>
               <PopoverTrigger asChild><Button variant="outline"><Settings2 />{t("live.manage")}</Button></PopoverTrigger>
               <PopoverContent align="end" className="w-72 space-y-3">
@@ -223,12 +238,12 @@ function LiveStudio() {
         </div>
         {camError && <p role="alert" className="mt-2 text-sm text-destructive">{t("live.cameraError")}</p>}
         {outputError && <p role="alert" className="mt-2 text-sm text-destructive">{t("live.outputError")}</p>}
-        <div className="mt-4 grid items-center gap-3 md:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)]">
-          <div className="min-w-0 self-start">
+        <div className={`mt-4 grid items-center gap-3 ${focus ? "" : "md:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)]"}`}>
+          <div className={`min-w-0 self-start ${focus ? "hidden" : ""}`}>
             <h2 className="mb-2 text-sm font-semibold">{t("live.previewScreen")}</h2>
             <LiveScreen scene={preview} stream={stream} standby={standby} cameraOn={camOn} version={0} transition="cut" label={t("live.previewScreen")} />
           </div>
-          <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 md:grid-cols-1" role="group" aria-label={t("live.transitions")}>
+          <div className={`grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 md:grid-cols-1 ${focus ? "hidden" : ""}`} role="group" aria-label={t("live.transitions")}>
             <span className="col-span-2 text-center text-xs font-semibold md:col-span-1">{t("live.transitions")}</span>
             <Button variant="secondary" onClick={() => take("fade")}><Clapperboard />{t("live.fade")}</Button>
             <Button variant="outline" onClick={() => take("cut")}><Zap />{t("live.cut")}</Button>
@@ -245,7 +260,7 @@ function LiveStudio() {
             <LiveScreen ref={output} scene={program.scene} stream={stream} standby={standby} cameraOn={camOn} version={program.version} transition={program.transition} label={t("live.programScreen")} />
           </div>
         </div>
-        <div className="mt-6 grid gap-6 md:grid-cols-2">
+        {!focus && <><div className="mt-6 grid gap-6 md:grid-cols-2">
           <div className="grid h-fit gap-3 rounded-xl border border-border bg-card p-4">
             <h2 className="font-semibold">{t("live.prepare")}</h2>
             <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("live.sceneType")}>
@@ -281,9 +296,32 @@ function LiveStudio() {
             <label className="grid gap-1 text-sm">{t("live.standbyText")}<Input value={standby.text} maxLength={600} onChange={(event) => setStandby((scene) => ({ ...scene, text: event.target.value }))} /></label>
             <label className="grid gap-1 text-sm">{t("live.standbyBackground")}{backgroundPicker("standby", standby.settings.bgId)}</label>
           </div>
-        </details>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <Button asChild variant="outline"><label className="cursor-pointer"><ImagePlus />{t("live.importPoster")}
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(event) => { void importPoster(event.target.files?.[0]); event.target.value = ""; }} /></label></Button>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(standby.poster)} onChange={(event) => setStandby((scene) => ({ ...scene, poster: event.target.checked }))} />{t("live.posterWhole")}</label>
+          </div>
+          {posterError && <p role="alert" className="mt-2 text-sm text-destructive">{t("live.posterError")}</p>}
+        </details></>}
       </section>
-      <aside className="h-fit rounded-xl border border-border bg-card p-4">
+      <aside className={`h-fit space-y-4 ${focus ? "hidden xl:block" : ""}`}>
+      {requests.length > 0 && room && (
+        <div className="rounded-xl border border-gold bg-card p-4">
+          <h2 className="flex items-center gap-2 font-semibold"><UserPlus size={18} />{t("live.requests")} ({requests.length})</h2>
+          <ul className="mt-3 grid gap-2">
+            {requests.map((r) => (
+              <li key={r.user_id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                <span className="truncate text-sm">{r.display_name || t("live.anonymous")}</span>
+                <span className="flex shrink-0 gap-1">
+                  <Button size="sm" aria-label={t("live.accept")} onClick={() => void decideLiveRequest(room.id, r.user_id, true).catch(() => {})}><Check /></Button>
+                  <Button size="sm" variant="outline" aria-label={t("live.refuse")} onClick={() => void decideLiveRequest(room.id, r.user_id, false).catch(() => {})}><X /></Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <div className="rounded-xl border border-border bg-card p-4">
         <h2 className="flex items-center gap-2 font-semibold"><Share2 size={18} />{t("live.share")}</h2>
         {roomError ? (
           <p className="mt-3 text-sm text-destructive" role="alert">{t("live.error")}</p>
@@ -315,6 +353,7 @@ function LiveStudio() {
 
           </div>
         )}
+      </div>
       </aside>
       <LiveChat roomId={room?.id ?? null} displayName={hostName} userId={user?.id} />
     </div>

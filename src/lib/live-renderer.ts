@@ -33,6 +33,12 @@ export function drawLiveScene(ctx: CanvasRenderingContext2D, scene: LiveScene, v
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = tokens.black;
   ctx.fillRect(0, 0, w, h);
+  if (scene.kind === "slide" && scene.poster && background?.complete && background.naturalWidth) {
+    const scale = Math.min(w / background.naturalWidth, h / background.naturalHeight);
+    const pw = background.naturalWidth * scale, ph = background.naturalHeight * scale;
+    ctx.drawImage(background, (w - pw) / 2, (h - ph) / 2, pw, ph);
+    return;
+  }
   if (scene.kind !== "slide" && video.readyState >= 2 && video.videoWidth) {
     cover(ctx, video, video.videoWidth, video.videoHeight);
   } else if (scene.kind === "slide") {
