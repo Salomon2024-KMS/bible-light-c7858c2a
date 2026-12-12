@@ -58,6 +58,7 @@ import { Route as EtudePlanRouteImport } from './routes/etude_.plan'
 import { Route as EtudeVersetRouteImport } from './routes/etude_.verset'
 import { Route as IaThreadIdRouteImport } from './routes/ia_.$threadId'
 import { Route as LieuxSlugRouteImport } from './routes/lieux_.$slug'
+import { Route as LiveIndexRouteImport } from './routes/live.index'
 import { Route as LiveCodeRouteImport } from './routes/live.$code'
 import { Route as ManuelBookIdRouteImport } from './routes/manuel_.$bookId'
 import { Route as PersonnagesSlugRouteImport } from './routes/personnages_.$slug'
@@ -319,6 +320,11 @@ const LieuxSlugRoute = LieuxSlugRouteImport.update({
   path: '/lieux/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LiveIndexRoute = LiveIndexRouteImport.update({
+  id: '/live/',
+  path: '/live/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LiveCodeRoute = LiveCodeRouteImport.update({
   id: '/live/$code',
   path: '/live/$code',
@@ -453,6 +459,7 @@ export interface FileRoutesByFullPath {
   '/projection/studio': typeof ProjectionStudioRoute
   '/projection/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
+  '/live/': typeof LiveIndexRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel/brochure/$code': typeof ManuelBrochureCodeRoute
@@ -519,6 +526,7 @@ export interface FileRoutesByTo {
   '/projection/studio': typeof ProjectionStudioRoute
   '/projection/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
+  '/live': typeof LiveIndexRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel/brochure/$code': typeof ManuelBrochureCodeRoute
@@ -586,6 +594,7 @@ export interface FileRoutesById {
   '/projection_/studio': typeof ProjectionStudioRoute
   '/projection_/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
+  '/live/': typeof LiveIndexRoute
   '/etude_/plans/$id': typeof EtudePlansIdRoute
   '/manuel_/$bookId_/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel_/brochure/$code': typeof ManuelBrochureCodeRoute
@@ -654,6 +663,7 @@ export interface FileRouteTypes {
     | '/projection/studio'
     | '/projection/watch'
     | '/strong/$id'
+    | '/live/'
     | '/etude/plans/$id'
     | '/manuel/$bookId/$chapter'
     | '/manuel/brochure/$code'
@@ -720,6 +730,7 @@ export interface FileRouteTypes {
     | '/projection/studio'
     | '/projection/watch'
     | '/strong/$id'
+    | '/live'
     | '/etude/plans/$id'
     | '/manuel/$bookId/$chapter'
     | '/manuel/brochure/$code'
@@ -786,6 +797,7 @@ export interface FileRouteTypes {
     | '/projection_/studio'
     | '/projection_/watch'
     | '/strong/$id'
+    | '/live/'
     | '/etude_/plans/$id'
     | '/manuel_/$bookId_/$chapter'
     | '/manuel_/brochure/$code'
@@ -853,6 +865,7 @@ export interface RootRouteChildren {
   ProjectionStudioRoute: typeof ProjectionStudioRoute
   ProjectionWatchRoute: typeof ProjectionWatchRoute
   StrongIdRoute: typeof StrongIdRoute
+  LiveIndexRoute: typeof LiveIndexRoute
   EtudePlansIdRoute: typeof EtudePlansIdRoute
   ManuelBookIdChapterRoute: typeof ManuelBookIdChapterRoute
   ManuelBrochureCodeRoute: typeof ManuelBrochureCodeRoute
@@ -1207,6 +1220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LieuxSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/live/': {
+      id: '/live/'
+      path: '/live'
+      fullPath: '/live/'
+      preLoaderRoute: typeof LiveIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/live/$code': {
       id: '/live/$code'
       path: '/live/$code'
@@ -1373,6 +1393,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectionStudioRoute: ProjectionStudioRoute,
   ProjectionWatchRoute: ProjectionWatchRoute,
   StrongIdRoute: StrongIdRoute,
+  LiveIndexRoute: LiveIndexRoute,
   EtudePlansIdRoute: EtudePlansIdRoute,
   ManuelBookIdChapterRoute: ManuelBookIdChapterRoute,
   ManuelBrochureCodeRoute: ManuelBrochureCodeRoute,

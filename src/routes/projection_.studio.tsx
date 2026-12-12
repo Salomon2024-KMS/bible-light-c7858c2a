@@ -21,6 +21,7 @@ import { ProjectionStyleControls } from "@/components/projection/ProjectionStyle
 import { LiveAudience } from "@/components/live/LiveAudience";
 import { LiveChat } from "@/components/live/LiveChat";
 import { liveDisplayName, useLiveAudience } from "@/lib/live-chat";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/projection_/studio")({
   staticData: { sitemap: false },
@@ -50,6 +51,14 @@ function LiveStudio() {
   useEffect(() => { void loadProjectionMedia().then(setMedia).catch(() => {}); }, []);
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
+  const [spaceName, setSpaceName] = useState("");
+  const [spaceSaved, setSpaceSaved] = useState(false);
+  useEffect(() => { if (room) setSpaceName(room.title); }, [room?.id]);
+  const saveSpace = async () => {
+    if (!room || !spaceName.trim()) return;
+    const { data } = await supabase.rpc("rename_live_room", { p_room: room.id, p_title: spaceName });
+    if (data) { setRoom({ ...room, title: spaceName.trim() }); setSpaceSaved(true); }
+  };
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [camError, setCamError] = useState(false);
   const [facing, setFacing] = useState<"user" | "environment">("user");
@@ -282,6 +291,14 @@ function LiveStudio() {
           <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} />{t("live.preparing")}</p>
         ) : (
           <div className="mt-3 grid gap-3">
+            <form className="grid gap-1" onSubmit={(e) => { e.preventDefault(); void saveSpace(); }}>
+              <label htmlFor="space-name" className="text-xs text-muted-foreground">{t("live.spaceName")}</label>
+              <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                <Input id="space-name" value={spaceName} maxLength={80} onChange={(e) => { setSpaceName(e.target.value); setSpaceSaved(false); }} />
+                <Button type="submit" size="sm" variant="outline" disabled={!spaceName.trim() || spaceName.trim() === room.title}>{t("live.save")}</Button>
+              </div>
+              <p className="text-xs text-muted-foreground" role="status">{spaceSaved ? t("live.spaceSaved") : t("live.spaceHelp")}</p>
+            </form>
             <div>
               <p className="text-xs text-muted-foreground">{t("live.code")}</p>
               <p className="text-2xl font-semibold tracking-wider" data-testid="live-code">{room.code}</p>

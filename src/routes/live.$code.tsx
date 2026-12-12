@@ -47,7 +47,7 @@ function JoinLive() {
   }, [user, code]);
   return (
     <div className="mx-auto max-w-md px-4 pb-28 pt-10 text-center">
-      <h1 className="font-display text-2xl font-semibold">{t("live.join")}</h1>
+      <h1 className="font-display text-2xl font-semibold">{room?.title ? t("live.welcome").replace("{name}", room.title) : t("live.join")}</h1>
       <p className="mt-2 font-semibold tracking-wider">{code.toUpperCase()}</p>
       {ready && !user ? (
         <Button asChild className="mt-6">

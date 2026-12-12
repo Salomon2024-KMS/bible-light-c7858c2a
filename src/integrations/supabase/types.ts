@@ -1412,6 +1412,10 @@ export type Database = {
         Returns: boolean
       }
       read_projection_session: { Args: { p_key: string }; Returns: Json }
+      rename_live_room: {
+        Args: { p_room: string; p_title: string }
+        Returns: boolean
+      }
       request_live_access: {
         Args: { p_name?: string; p_room: string }
         Returns: string

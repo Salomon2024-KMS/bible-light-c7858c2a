@@ -92,6 +92,13 @@
       "when": 1797088229704,
       "tag": "0012_live_access_revocation",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797102214746,
+      "tag": "0013_rename_live_room",
+      "breakpoints": true
     }
   ]
 }
