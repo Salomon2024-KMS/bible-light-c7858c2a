@@ -18,6 +18,9 @@ import { EMPTY_LIVE_SCENE, takeLiveScene, type LiveScene, type LiveSceneKind, ty
 import { LiveScreen, type LiveOutputHandle } from "@/components/live/LiveScreen";
 import { ProjectionVersePicker } from "@/components/projection/ProjectionVersePicker";
 import { ProjectionStyleControls } from "@/components/projection/ProjectionStyleControls";
+import { LiveAudience } from "@/components/live/LiveAudience";
+import { LiveChat } from "@/components/live/LiveChat";
+import { liveDisplayName, useLiveAudience } from "@/lib/live-chat";
 
 export const Route = createFileRoute("/projection_/studio")({
   staticData: { sitemap: false },
@@ -102,6 +105,8 @@ function LiveStudio() {
   const streamRef = useRef<MediaStream | null>(null);
   const broadcast = useRef<ReturnType<typeof startLiveBroadcast> | null>(null);
   const [viewers, setViewers] = useState(0);
+  const audience = useLiveAudience(room?.id ?? null);
+  const hostName = liveDisplayName(user);
 
   useEffect(() => {
     if (!room || !onAir) return;
@@ -183,19 +188,26 @@ function LiveStudio() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-2xl font-semibold">{t("live.studio")}</h1>
           <div className="flex flex-wrap items-center gap-2">
-            <span role="status" className={`rounded-md px-2 py-1 text-xs font-semibold ${onAir ? "bg-destructive text-destructive-foreground" : "bg-muted text-muted-foreground"}`}>{t(onAir ? "live.onAir" : "live.ready")}</span>
-            <Button variant={onAir ? "destructive" : "default"} disabled={!room || busy} onClick={() => void changeBroadcast()}>
-              {busy ? <LoaderCircle className="animate-spin" /> : onAir ? <Square /> : <Play />}{t(onAir ? "live.stopBroadcast" : "live.startBroadcast")}
-            </Button>
+            <span role="status" className="sr-only">{t(onAir ? "live.onAir" : "live.ready")}</span>
+            <LiveAudience members={audience} onAir={onAir} hostName={hostName} />
             <Popover>
-              <PopoverTrigger asChild><Button variant="outline"><Settings2 />{t("live.devices")}</Button></PopoverTrigger>
-              <PopoverContent align="end" className="w-72 space-y-2">
-                {!stream ? <Button className="w-full" onClick={() => void startCamera()}><Camera />{t("live.camera")}</Button> : <>
-                  <Button className="w-full" variant="outline" onClick={() => toggle("video")}>{camOn ? <CameraOff /> : <Camera />}{t(camOn ? "live.disableCamera" : "live.enableCamera")}</Button>
-                  <Button className="w-full" variant="outline" onClick={() => toggle("audio")}>{micOn ? <MicOff /> : <Mic />}{t(micOn ? "live.muteMic" : "live.unmuteMic")}</Button>
-                  <Button className="w-full" variant="outline" onClick={() => { const next = facing === "user" ? "environment" : "user"; setFacing(next); void startCamera(next); }}><RefreshCw />{t("live.switchCamera")}</Button>
-                </>}
-                <Button asChild variant="ghost" className="w-full"><a href="/projection/studio" target="_blank" rel="noopener noreferrer"><ExternalLink />{t("live.newTab")}</a></Button>
+              <PopoverTrigger asChild><Button variant="outline"><Settings2 />{t("live.manage")}</Button></PopoverTrigger>
+              <PopoverContent align="end" className="w-72 space-y-3">
+                <div className="space-y-2">
+                  <h2 className="text-xs font-semibold uppercase text-muted-foreground">{t("live.broadcastState")}</h2>
+                  <Button className={`w-full ${onAir ? "bg-live text-live-foreground hover:bg-live/90" : ""}`} disabled={!room || busy} onClick={() => void changeBroadcast()}>
+                    {busy ? <LoaderCircle className="animate-spin" /> : onAir ? <Square /> : <Play />}{t(onAir ? "live.stopBroadcast" : "live.startBroadcast")}
+                  </Button>
+                </div>
+                <div className="space-y-2">
+                  <h2 className="text-xs font-semibold uppercase text-muted-foreground">{t("live.hardware")}</h2>
+                  {!stream ? <Button className="w-full" variant="outline" onClick={() => void startCamera()}><Camera />{t("live.camera")}</Button> : <>
+                    <Button className="w-full" variant="outline" onClick={() => toggle("video")}>{camOn ? <CameraOff /> : <Camera />}{t(camOn ? "live.disableCamera" : "live.enableCamera")}</Button>
+                    <Button className="w-full" variant="outline" onClick={() => toggle("audio")}>{micOn ? <MicOff /> : <Mic />}{t(micOn ? "live.muteMic" : "live.unmuteMic")}</Button>
+                    <Button className="w-full" variant="outline" onClick={() => { const next = facing === "user" ? "environment" : "user"; setFacing(next); void startCamera(next); }}><RefreshCw />{t("live.switchCamera")}</Button>
+                  </>}
+                  <Button asChild variant="ghost" className="w-full"><a href="/projection/studio" target="_blank" rel="noopener noreferrer"><ExternalLink />{t("live.newTab")}</a></Button>
+                </div>
               </PopoverContent>
             </Popover>
           </div>
@@ -220,7 +232,7 @@ function LiveStudio() {
             <Button variant="outline" className="h-auto min-h-10 whitespace-normal px-2 text-xs" onClick={() => setProgram((current) => takeLiveScene({ ...current.scene, kind: "camera" }, current, "fade"))}><Radio />{t("live.backToCamera")}</Button>
           </div>
           <div className="min-w-0 self-start">
-            <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><span className="rounded-sm bg-muted px-1.5 py-0.5 text-xs">{t(onAir ? "live.onAir" : "live.ready")}</span>{t("live.programScreen")}</h2>
+            <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><span className={`inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs ${onAir ? "bg-live text-live-foreground" : "bg-muted"}`}>{onAir && <span className="live-blink size-1.5 rounded-full bg-live-foreground" aria-hidden="true" />}{t(onAir ? "live.onAir" : "live.ready")}</span>{t("live.programScreen")}</h2>
             <LiveScreen ref={output} scene={program.scene} stream={stream} standby={standby} cameraOn={camOn} version={program.version} transition={program.transition} label={t("live.programScreen")} />
           </div>
         </div>
@@ -287,6 +299,7 @@ function LiveStudio() {
           </div>
         )}
       </aside>
+      <LiveChat roomId={room?.id ?? null} displayName={hostName} userId={user?.id} />
     </div>
   );
 }

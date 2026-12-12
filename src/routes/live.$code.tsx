@@ -1,4 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { LiveAudience } from "@/components/live/LiveAudience";
+import { LiveChat } from "@/components/live/LiveChat";
+import { liveDisplayName, useLiveAudience } from "@/lib/live-chat";
 import { useEffect, useRef, useState } from "react";
 import { watchLiveVideo } from "@/lib/live-video";
 import { LoaderCircle, LogIn } from "lucide-react";
@@ -29,11 +32,17 @@ function JoinLive() {
   const [roomId, setRoomId] = useState<string | null>(null);
   const [remote, setRemote] = useState<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const audience = useLiveAudience(roomId);
+  const [room, setRoom] = useState<{ title: string; status: string } | null>(null);
+  useEffect(() => {
+    if (!roomId) return;
+    void supabase.from("live_rooms").select("title, status").eq("id", roomId).maybeSingle().then(({ data }) => setRoom(data));
+  }, [roomId]);
   useEffect(() => (roomId ? watchLiveVideo(roomId, setRemote) : undefined), [roomId]);
   useEffect(() => { if (videoRef.current) videoRef.current.srcObject = remote; }, [remote]);
   useEffect(() => {
     if (!user) return;
-    void supabase.rpc("join_live_by_code", { p_code: code, p_name: user.email ?? "" })
+    void supabase.rpc("join_live_by_code", { p_code: code, p_name: liveDisplayName(user) })
       .then(({ data, error }) => { setState(!error && data ? "joined" : "missing"); if (!error && data) setRoomId(data as string); });
   }, [user, code]);
   return (
@@ -48,8 +57,10 @@ function JoinLive() {
         <LoaderCircle className="mx-auto mt-6 animate-spin" />
       ) : state === "joined" ? (
         <div className="mt-6">
+          <div className="mb-2 flex justify-end"><LiveAudience members={audience} onAir={room?.status === "live"} hostName={room?.title ?? ""} /></div>
           <video ref={videoRef} autoPlay playsInline controls className="aspect-video w-full rounded-xl bg-black" data-testid="live-video" />
           {!remote && <p className="mt-3 flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} />{t("live.waitingVideo")}</p>}
+          <LiveChat roomId={roomId} displayName={liveDisplayName(user)} userId={user?.id} />
         </div>
       ) : (
         <p className="mt-6" role="status">{t("live.notFound")}</p>

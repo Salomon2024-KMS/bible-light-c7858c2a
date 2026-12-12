@@ -70,6 +70,8 @@ input[type="search"]::-webkit-search-results-decoration {
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
   --color-destructive: var(--destructive);
+  --color-live: var(--live);
+  --color-live-foreground: var(--live-foreground);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -112,6 +114,8 @@ input[type="search"]::-webkit-search-results-decoration {
   --gold: oklch(0.76 0.115 82);
   --gold-foreground: oklch(0.22 0.05 265);
   --destructive: oklch(0.577 0.245 27.325);
+  --live: oklch(0.58 0.24 29);
+  --live-foreground: oklch(1 0 0);
   --destructive-foreground: oklch(0.985 0.008 85);
   --border: oklch(0.9 0.014 85);
   --input: oklch(0.9 0.014 85);
@@ -158,6 +162,8 @@ input[type="search"]::-webkit-search-results-decoration {
   --gold: oklch(0.82 0.11 84);
   --gold-foreground: oklch(0.19 0.045 267);
   --destructive: oklch(0.704 0.191 22.216);
+  --live: oklch(0.6 0.24 29);
+  --live-foreground: oklch(1 0 0);
   --destructive-foreground: oklch(0.96 0.012 85);
   --border: oklch(0.96 0.012 85 / 12%);
   --input: oklch(0.96 0.012 85 / 16%);
@@ -791,3 +797,7 @@ html.dark:has(.projection-output-transparent) body {
   color: var(--projection-text-color);
   text-shadow: 0 1px 6px oklch(0.04 0.01 265 / 0.8);
 }
+
+@keyframes live-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
+@utility live-blink { animation: live-blink 1s steps(2, jump-none) infinite; }
+@media (prefers-reduced-motion: reduce) { .live-blink { animation: none; } }

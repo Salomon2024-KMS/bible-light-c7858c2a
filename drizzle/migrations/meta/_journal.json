@@ -71,6 +71,13 @@
       "when": 1796839520756,
       "tag": "0009_live_video_peer_connections",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797087038255,
+      "tag": "0010_live_chat_and_audience",
+      "breakpoints": true
     }
   ]
 }
