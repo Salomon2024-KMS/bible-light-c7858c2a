@@ -17,7 +17,12 @@ export const fetchYouVersionChapter = createServerFn({ method: "GET" })
   .inputValidator((input) => chapterInputSchema.parse(input))
   .handler(async ({ data }): Promise<Verse[]> => {
     const meta = getYouVersionTranslation(data.translationId);
-    const yvId = meta?.youversionId ?? data.youversionId;
+    let yvId = meta?.youversionId;
+    if (!yvId && data.youversionId) {
+      // Only editions listed in the official catalogue may be requested with the app's key.
+      const rows = await loadYouVersionCatalog();
+      if (rows.some((row) => row.youversionId === data.youversionId)) yvId = data.youversionId;
+    }
     if (!yvId) return [];
 
     const bookCode = BOOK_NUM_TO_HELLOAO[data.book];
@@ -70,11 +75,14 @@ let catalogCache: { expires: number; rows: YouVersionCatalogRow[] } | undefined;
 export const fetchYouVersionCatalog = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => catalogLangSchema.parse(input ?? {}))
   .handler(async ({ data }): Promise<YouVersionCatalogRow[]> => {
+    const rows = await loadYouVersionCatalog();
+    return data.languages ? rows.filter((row) => data.languages?.includes(row.language)) : rows;
+  });
+
+async function loadYouVersionCatalog(): Promise<YouVersionCatalogRow[]> {
     const token = process.env["YOUVERSION_DEVELOPER_TOKEN"];
     if (!token) return [];
-    if (catalogCache && catalogCache.expires > Date.now()) {
-      return data.languages ? catalogCache.rows.filter((row) => data.languages?.includes(row.language)) : catalogCache.rows;
-    }
+    if (catalogCache && catalogCache.expires > Date.now()) return catalogCache.rows;
     const rows: YouVersionCatalogRow[] = [];
     const seen = new Set<number>();
     let pageToken = "";
@@ -110,5 +118,5 @@ export const fetchYouVersionCatalog = createServerFn({ method: "GET" })
       visited.add(pageToken);
     } while (pageToken);
     catalogCache = { expires: Date.now() + 30 * 60_000, rows };
-    return data.languages ? rows.filter((row) => data.languages?.includes(row.language)) : rows;
-  });
+    return rows;
+}

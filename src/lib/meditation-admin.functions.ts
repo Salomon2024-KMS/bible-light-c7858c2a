@@ -50,6 +50,6 @@ export const getMeditationAudioUrl = createServerFn({ method: "POST" })
     const { data: row } = await supabaseAdmin.from("meditation_tracks").select("id").eq("url", `storage:${data.path}`).eq("active", true).maybeSingle();
     if (!row) return { url: null as string | null };
     // Short 5-minute signed URL so deactivated or removed tracks expire promptly; the player refreshes on demand while active.
-    const { data: signed } = await supabaseAdmin.storage.from("meditation-audio").createSignedUrl(data.path, 60 * 5);
+    const { data: signed } = await supabaseAdmin.storage.from("meditation-audio").createSignedUrl(data.path, 60);
     return { url: signed?.signedUrl ?? null };
   });

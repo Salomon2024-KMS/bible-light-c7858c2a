@@ -190,7 +190,7 @@ export function useCommentary(args: {
           const batch = batches[idx];
           if (!batch) return;
           try {
-            const res = await translateBatch({ data: { items: batch, locale } });
+            const res = await translateBatch({ data: { id, book, chapter, items: batch, locale } });
             if (cancelled) return;
             if (res.translated && res.items.length) {
               translatedAny = true;

@@ -20,7 +20,18 @@
     });
   }
   function like(x, pat, ci) {
-    return new RegExp("^" + pat.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/[*%]/g, ".*") + "$", ci ? "i" : "").test(String(x || ""));
+    // Linear wildcard matcher (no regex) so crafted patterns can't freeze the app.
+    var s = String(x || ""), p = String(pat || "");
+    if (ci) { s = s.toLowerCase(); p = p.toLowerCase(); }
+    var si = 0, pi = 0, star = -1, mark = 0;
+    while (si < s.length) {
+      if (pi < p.length && p[pi] !== "*" && p[pi] !== "%" && p[pi] === s[si]) { si++; pi++; }
+      else if (pi < p.length && (p[pi] === "*" || p[pi] === "%")) { star = pi++; mark = si; }
+      else if (star >= 0) { pi = star + 1; si = ++mark; }
+      else return false;
+    }
+    while (pi < p.length && (p[pi] === "*" || p[pi] === "%")) pi++;
+    return pi === p.length;
   }
   function filt(rows, q) {
     var out = rows;
@@ -46,7 +57,7 @@
         if (m[1] === "eq") return String(x) === val;
         if (m[1] === "neq") return String(x) !== val;
         if (m[1] === "is") return val === "null" ? x == null : x != null;
-        if (m[1] === "ilike") return new RegExp("^" + val.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/[*%]/g, ".*") + "$", "i").test(String(x || ""));
+        if (m[1] === "ilike") return like(x, val, true);
         if (m[1] === "like") return like(x, val, false);
         if (m[1] === "in") return val.replace(/[()"]/g, "").split(",").indexOf(String(x)) >= 0;
         return true;

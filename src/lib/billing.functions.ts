@@ -28,6 +28,9 @@ export const verifyPlayPurchase = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: other } = await subsTable(supabaseAdmin).select("user_id").eq("purchase_token", data.token).neq("user_id", context.userId).maybeSingle();
     if (other) throw new Error("Cet achat appartient déjà à un autre compte.");
+    const { getPlaySubscription } = await import("./play-billing.server");
+    const check = await getPlaySubscription(data.token);
+    if (!check.accountId || check.accountId !== context.userId) throw new Error("Cet achat n'est pas lié à votre compte.");
     const s = await applyPlay(context.userId, data.token);
     return { status: s.status, expiry: s.expiry };
   });
@@ -68,6 +71,7 @@ export const adminSubscriptionAction = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const staff = await requirePerm(context, "users");
+    const selfTarget = (id: string | undefined) => id === context.userId;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let userId = data.userId;
     if (!userId && data.email) {
@@ -78,6 +82,7 @@ export const adminSubscriptionAction = createServerFn({ method: "POST" })
       }
     }
     if (!userId) throw new Error("Utilisateur introuvable.");
+    if ((data.action === "grant" || data.action === "lifetime") && selfTarget(userId)) throw new Error("Vous ne pouvez pas vous attribuer Premium vous-même.");
     const { data: row } = (await subsTable(supabaseAdmin).select("*").eq("user_id", userId).maybeSingle()) as { data: SubRow | null };
     const play = await import("./play-billing.server");
     const now = new Date().toISOString();

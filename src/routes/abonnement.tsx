@@ -43,7 +43,7 @@ function SubscribePage() {
   };
   const run = async (fn: typeof buyPremium) => {
     setBusy(true);
-    try { await fn(onToken); } catch (e) { toast.error((e as Error).message || t("sub.failed")); } finally { setBusy(false); }
+    try { await fn(onToken, user?.id); } catch (e) { toast.error((e as Error).message || t("sub.failed")); } finally { setBusy(false); }
   };
 
   const s = sub.data;

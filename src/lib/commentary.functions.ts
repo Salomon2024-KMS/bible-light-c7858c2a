@@ -88,6 +88,9 @@ async function translateChunk(apiKey: string, items: CommentaryItem[], locale: C
 export const translateCommentaryBatch = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z.object({
+      id: z.enum(ALL_COMMENTARY_IDS),
+      book: z.number().int().min(1).max(66),
+      chapter: z.number().int().min(1).max(150),
       items: z
         .array(z.object({ verse: z.number().int(), text: z.string().min(1).max(6000) }))
         .min(1)
@@ -98,6 +101,17 @@ export const translateCommentaryBatch = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) return { items: data.items, translated: false };
+    // Only translate text that really belongs to this commentary chapter, so the endpoint can't be used as a free translator.
+    const { fetchCommentary } = await import("./ai/bible-tools.server");
+    const commentary = await fetchCommentary(data.id, data.book, data.chapter);
+    if (!commentary) return { items: data.items, translated: false };
+    const source = [
+      ...(commentary.introduction ? [{ verse: 0, text: commentary.introduction }] : []),
+      ...commentary.items,
+    ];
+    const allowed = new Set(buildTranslationBatches(source, MAX_CHUNK_CHARS).segments.map((seg) => seg.text));
+    for (const item of commentary.items) allowed.add(item.text);
+    if (!data.items.every((item) => allowed.has(item.text))) return { items: data.items, translated: false };
     const translated = await translateChunk(apiKey, data.items, data.locale);
     if (!translated) return { items: data.items, translated: false };
     return { items: translated, translated: true };

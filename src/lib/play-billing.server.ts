@@ -31,12 +31,12 @@ async function accessToken(): Promise<string> {
 
 const base = `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${PLAY_PACKAGE}/purchases`;
 
-export type PlayState = { status: "active" | "canceled" | "expired" | "pending" | "on_hold"; expiry: string | null; autoRenewing: boolean; productId: string | null; acknowledged: boolean };
+export type PlayState = { status: "active" | "canceled" | "expired" | "pending" | "on_hold"; expiry: string | null; autoRenewing: boolean; productId: string | null; acknowledged: boolean; accountId: string | null };
 
 export async function getPlaySubscription(token: string): Promise<PlayState> {
   const res = await fetch(`${base}/subscriptionsv2/tokens/${encodeURIComponent(token)}`, { headers: { authorization: `Bearer ${await accessToken()}` } });
   if (!res.ok) throw new Error(`Google Play ${res.status}`);
-  const j = (await res.json()) as { subscriptionState?: string; acknowledgementState?: string; lineItems?: { productId?: string; expiryTime?: string; autoRenewingPlan?: { autoRenewEnabled?: boolean } }[] };
+  const j = (await res.json()) as { externalAccountIdentifiers?: { obfuscatedExternalAccountId?: string }; subscriptionState?: string; acknowledgementState?: string; lineItems?: { productId?: string; expiryTime?: string; autoRenewingPlan?: { autoRenewEnabled?: boolean } }[] };
   const li = j.lineItems?.[0];
   const expiry = li?.expiryTime ?? null;
   const st = j.subscriptionState ?? "";
@@ -47,7 +47,7 @@ export async function getPlaySubscription(token: string): Promise<PlayState> {
     : st === "SUBSCRIPTION_STATE_PENDING" ? "pending"
     : st === "SUBSCRIPTION_STATE_ON_HOLD" || st === "SUBSCRIPTION_STATE_PAUSED" ? "on_hold"
     : "expired";
-  return { status, expiry, autoRenewing: !!li?.autoRenewingPlan?.autoRenewEnabled, productId: li?.productId ?? null, acknowledged: j.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED" };
+  return { status, expiry, autoRenewing: !!li?.autoRenewingPlan?.autoRenewEnabled, productId: li?.productId ?? null, acknowledged: j.acknowledgementState === "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED", accountId: j.externalAccountIdentifiers?.obfuscatedExternalAccountId ?? null };
 }
 
 async function call(path: string) {

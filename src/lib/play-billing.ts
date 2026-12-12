@@ -29,15 +29,18 @@ export function initPlay(onToken: (token: string) => Promise<void>) {
   return ready;
 }
 
-export async function buyPremium(onToken: (token: string) => Promise<void>) {
+/** accountId ties the purchase to the signed-in account (Play obfuscatedAccountId), checked server-side. */
+export async function buyPremium(onToken: (token: string) => Promise<void>, accountId?: string) {
   const store = await initPlay(onToken);
+  if (accountId) store.applicationUsername = accountId;
   const offer = store.get(PLAY_PRODUCT_ID)?.getOffer();
   if (!offer) throw new Error("Abonnement introuvable sur Google Play.");
   const err = await offer.order();
   if (err && err.code !== window.CdvPurchase.ErrorCode.PAYMENT_CANCELLED) throw new Error(err.message);
 }
 
-export async function restorePremium(onToken: (token: string) => Promise<void>) {
+export async function restorePremium(onToken: (token: string) => Promise<void>, accountId?: string) {
   const store = await initPlay(onToken);
+  if (accountId) store.applicationUsername = accountId;
   await store.restorePurchases();
 }
