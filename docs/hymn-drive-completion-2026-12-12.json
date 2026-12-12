@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-12",
+  "source_folder": "1JXa8x561MSzdipwwPlOVtlf6QjiaxSa3",
+  "supplements": "hymn-drive-2026-12-12.json",
+  "uploaded_recordings": 2,
+  "linked_texts": 2,
+  "cumulative_uploaded_recordings": 67,
+  "cumulative_linked_texts": 74,
+  "recordings": [
+    {
+      "drive_id": "12Uz3bJUeHX3ad_72G2i31wuT4TfqJw36",
+      "source_name": "Moninga Malamu(M4A_128K).m4a",
+      "bytes": 6566946,
+      "duration_seconds": 405.606168,
+      "codec": "aac",
+      "storage_path": "drive-20261212/12Uz3bJUeHX3ad_72G2i31wuT4TfqJw36.m4a",
+      "chapter_id": "2c743cdd-6456-568d-98fe-c5e731e3041d",
+      "chapter_number": 41,
+      "chapter_title": "Molingami malamu (Moninga Malamu)",
+      "status": "uploaded_and_linked",
+      "preview_playback_and_pause": "passed"
+    },
+    {
+      "drive_id": "1kDWXKIbRltSAkDyyYZfkBTBbwAzkMKGJ",
+      "source_name": "Adorons l_Eternal - Yesu Kumisama(M4A_128K).m4a",
+      "bytes": 11895992,
+      "duration_seconds": 734.981224,
+      "codec": "aac",
+      "storage_path": "drive-20261212/1kDWXKIbRltSAkDyyYZfkBTBbwAzkMKGJ.m4a",
+      "chapter_id": "f15c2f73-e4f6-5c79-a3b2-801392d75b0a",
+      "chapter_number": 72,
+      "chapter_title": "Yesu Kumisama",
+      "status": "uploaded_and_linked",
+      "preview_playback_and_pause": "passed"
+    }
+  ],
+  "note": "Original recordings preserved without transcoding. Lyrics unchanged. Both published playback endpoints returned 404 before publication; preview playback and pause passed for both. Installed Android/Windows playback not verified."
+}
