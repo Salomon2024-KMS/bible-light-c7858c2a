@@ -6,7 +6,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 const IMG = /^\[\[img:([^|\]]+)\|?([^\]]*)\]\]$/;
 
 export function lessonSpeechParagraphs(content: string): string[] {
-  return content.split(/\n+/).map((x) => x.trim()).filter((x) => x && !IMG.test(x));
+  return content.split(/\n+/).map((x) => x.trim().replace(/^## /, "")).filter((x) => x && !IMG.test(x));
 }
 
 export function RichLesson({ content }: { content: string }) {
@@ -17,6 +17,7 @@ export function RichLesson({ content }: { content: string }) {
     <div className="mt-6 break-words text-[17px] leading-8">
       {blocks.map((b, i) => {
         const m = IMG.exec(b);
+        if (!m && b.startsWith("## ")) return <h3 key={i} className="mb-3 mt-8 text-lg font-semibold text-primary">{b.slice(3)}</h3>;
         if (!m) return <p key={i} className="mb-4 whitespace-pre-line">{b}</p>;
         const src = m[1]!; const alt = m[2] ?? "";
         return (

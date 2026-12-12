@@ -9,9 +9,9 @@ const d = (num: number, slug: string, pillar: PillarId, title: string, definitio
 
 export const DISCIPLINES: Discipline[] = [
   d(1, "semantique", "interpretation", "Sémantique", "Étude du sens des mots, des expressions et des phrases dans leur contexte biblique.", "Néhémie 8:8"),
-  d(2, "exegese", "interpretation", "Exégèse biblique", "Analyse rigoureuse d’un texte pour en dégager le sens voulu par l’auteur et compris par ses premiers lecteurs.", "Luc 24:27"),
-  d(3, "hermeneutique", "interpretation", "Herméneutique biblique", "Science des principes et des méthodes qui permettent d’interpréter correctement la Bible et de l’appliquer aujourd’hui.", "2 Timothée 2:15", ["88b9660b-c17c-4fe2-b2fa-fec024e05f92"]),
-  d(4, "critique-textuelle", "interpretation", "Critique textuelle", "Comparaison des manuscrits anciens pour retrouver la forme la plus fidèle du texte original.", "Psaumes 12:7"),
+  d(2, "exegese", "interpretation", "Exégèse biblique", "Analyse rigoureuse d’un texte pour en dégager le sens voulu par l’auteur et compris par ses premiers lecteurs.", "Luc 24:27", ["756dc892-9f4b-45bf-9e28-129305894d3f"]),
+  d(3, "hermeneutique", "interpretation", "Herméneutique biblique", "Science des principes et des méthodes qui permettent d’interpréter correctement la Bible et de l’appliquer aujourd’hui.", "2 Timothée 2:15", ["88b9660b-c17c-4fe2-b2fa-fec024e05f92", "55d1d049-4de3-4e88-ba00-5d1a1e76b0e2", "625785eb-0030-458f-9635-1f7c9d3b62c2"]),
+  d(4, "critique-textuelle", "interpretation", "Critique textuelle", "Comparaison des manuscrits anciens pour retrouver la forme la plus fidèle du texte original.", "Psaumes 12:7", ["e00a4142-978f-4a70-86e7-28dee12ee8ed"]),
   d(5, "philologie", "interpretation", "Philologie biblique", "Étude des langues originales de la Bible — hébreu, araméen et grec — et de leurs textes.", "Jean 19:20"),
   d(6, "linguistique", "interpretation", "Linguistique", "Étude du fonctionnement des langues bibliques : sons, formes, structures et communication.", "Actes 2:8"),
   d(7, "syntaxe", "interpretation", "Syntaxe", "Étude de l’ordre et des relations des mots dans la phrase, qui orientent le sens du texte.", "Galates 3:16"),
