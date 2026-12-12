@@ -95,4 +95,4 @@ use the editor.
 - Remote live control room: Preview/Program sync through owner-or-regie RPC `push_live_control` with per-room versions; the preacher's device alone renders and broadcasts, so a remote operator never needs camera access.
 - Comprendre la Bible: disciplines in `src/lib/disciplines.ts`; `course` manual_books show only there.
 - Course visuals: `[[img:URL|alt]]` lines (`RichLesson`), skipped by speech; no PDFs.
-- Light film/Superbook: YouTube embeds only (`films.ts`, `superbook.ts`).
+- Light film/Superbook: YouTube or owner Drive preview embeds (`films.ts`, `superbook.ts`).

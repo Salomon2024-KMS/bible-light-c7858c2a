@@ -35,7 +35,7 @@ function FilmsPage() {
           </div>
           <div className="flex flex-1 items-center justify-center">
             <iframe
-              src={filmEmbed(playing.id)}
+              src={filmEmbed(playing.id, playing.drive)}
               title={playing.title}
               className="aspect-video w-full max-h-full"
               allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
@@ -58,7 +58,7 @@ function FilmsPage() {
                 className="card-premium overflow-hidden text-left"
               >
                 <span className="relative block aspect-video bg-muted">
-                  <img src={filmThumb(film.id)} alt="" loading="lazy" className="size-full object-cover" />
+                  <img src={filmThumb(film.id, film.drive)} alt="" loading="lazy" className="size-full object-cover" />
                   <span className="absolute inset-0 flex items-center justify-center">
                     <span className="rounded-full bg-black/60 p-3 text-white"><Play className="size-5 fill-current" /></span>
                   </span>

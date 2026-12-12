@@ -1,6 +1,6 @@
-/** Free Bible films published by their rights holders' official channels (embedded, never re-hosted). */
+/** Free Bible films (YouTube, or `drive` files from the owner's shared Drive folder) published by their rights holders' official channels (embedded, never re-hosted). */
 export type FilmSection = "jesus" | "ot" | "nt" | "kids" | "series";
-export type Film = { id: string; title: string; duration: string; source: string; section: FilmSection };
+export type Film = { id: string; title: string; duration: string; source: string; section: FilmSection; drive?: boolean };
 
 export const FILMS: Film[] = [
   { id: "FReVxyoucNU", title: "JÉSUS — Le film", duration: "2 h 07", source: "Jesus Film Project", section: "jesus" },
@@ -11,6 +11,12 @@ export const FILMS: Film[] = [
   { id: "PRhDjB8twnA", title: "La Vie de Jésus — Film officiel HD", duration: "Film complet", source: "La Vie de Jésus", section: "jesus" },
   { id: "j9Ux5hyz0K4", title: "Jésus de Nazareth (Zeffirelli)", duration: "6 h 15", source: "YouTube", section: "jesus" },
   { id: "ECnaE1J47yw", title: "Magdalena — Un regard de femme sur Jésus", duration: "Film complet", source: "YouTube", section: "jesus" },
+  { id: "11OdVM6N1g1eWU9bSXtGGOKAh8dtewYO5", title: "Marcher avec Jésus — La Nouvelle Naissance en Christ", duration: "Film complet", source: "Bible Light", section: "jesus", drive: true },
+  { id: "1p2lmDwlN926EGnQJaM76mD1XivxiEv5L", title: "La Marche avec Jésus — Épisode 1", duration: "Film complet", source: "Bible Light", section: "jesus", drive: true },
+  { id: "1HL1E7YkqAy7I4m-lFU9IxNor5Aw94i9U", title: "La Marche avec Jésus — Épisode 2", duration: "Film complet", source: "Bible Light", section: "jesus", drive: true },
+  { id: "1mJvTwsMubwjdv_5QWdzd_aI8nYuAmi68", title: "La Marche avec Jésus — Épisode 3", duration: "Film complet", source: "Bible Light", section: "jesus", drive: true },
+  { id: "1Rr6MyS6pU6Jq_TP1Nql_6jE053e4S-XW", title: "La Marche avec Jésus — Épisode 4", duration: "Film complet", source: "Bible Light", section: "jesus", drive: true },
+  { id: "18aQ54MHQZYW4IOW7SNh0UQxXcDep4c-C", title: "La Marche avec Jésus — Épisode 5 (fin)", duration: "Film complet", source: "Bible Light", section: "jesus", drive: true },
   { id: "7QQRXZPuelg", title: "Les Dix Commandements — 1re partie", duration: "Film complet", source: "YouTube", section: "ot" },
   { id: "FdbIPTSx520", title: "Les Dix Commandements — 2e partie", duration: "Film complet", source: "YouTube", section: "ot" },
   { id: "jVF641B4q0w", title: "Abraham", duration: "Film complet", source: "YouTube", section: "ot" },
@@ -26,5 +32,7 @@ export const FILMS: Film[] = [
 ];
 
 export const FILM_SECTIONS: FilmSection[] = ["jesus", "ot", "nt", "kids", "series"];
-export const filmThumb = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-export const filmEmbed = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
+export const filmThumb = (id: string, drive?: boolean) =>
+  drive ? `https://drive.google.com/thumbnail?id=${id}&sz=w640` : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+export const filmEmbed = (id: string, drive?: boolean) =>
+  drive ? `https://drive.google.com/file/d/${id}/preview` : `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;
