@@ -95,4 +95,4 @@ use the editor.
 - Remote live control room: Preview/Program sync through owner-or-regie RPC `push_live_control` with per-room versions; the preacher's device alone renders and broadcasts, so a remote operator never needs camera access.
 - Comprendre la Bible: disciplines in `src/lib/disciplines.ts`; `course` manual_books show only there.
 - Course visuals: PDF crops as `[[img:URL|alt]]` lines in chapter text (`RichLesson`), skipped by speech; never store PDFs.
-- Light film lists free films only from rights holders' official channels in `src/lib/films.ts`, embedded via youtube-nocookie and never re-hosted, to respect copyrights.
+- Light film: official-channel embeds only (`src/lib/films.ts`), never re-hosted.
