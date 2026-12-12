@@ -89,3 +89,4 @@ use the editor.
 - Hymn and song chapters show only a Play button (`HymnPlayButton`) for the recording in `manual_chapters.audio_url`; speech reading and meditation stay on study books, since a robotic voice is meaningless for a chant.
 - Live rooms change only via owner-checked RPCs; codes and links are auto-generated and reused per open room; codes admit instantly, notification requests await approval.
 - Live audience/chat: owner + approved members only (RLS); names never show full e-mails, for privacy.
+- New Drive hymn imports use stable playback URLs resolved only for published manual chapters into short-lived private-storage redirects; web uses its current origin and installed shells keep the hosted URL, so preview playback works without expiring catalog addresses.

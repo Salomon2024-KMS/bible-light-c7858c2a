@@ -1,5 +1,9 @@
 # Roadmap
 
+- [x] Drive du 12 décembre : inventaire de 194 fichiers conservé dans `docs/hymn-drive-2026-12-12.json` ; 65 enregistrements hébergés et 72 textes raccordés (57 GAEL, 4 EJCC FR, 4 EJCC Lingala, 3 Message, 3 Chants de Victoire, 1 ECODIM), anciens audios préservés ; dix tests et écoute/pause réelles d’Apprends-moi dans l’aperçu réussis, accès aux 65 fichiers vérifié.
+- [ ] Livraison du lot Drive : publier le nouvel accès audio pour que les liens fonctionnent sur le site public et les applications installées ; reconstruire leurs interfaces lors de la prochaine livraison. Validation Android/Windows réelle non disponible ici.
+- [ ] Suite du rapprochement Drive : obtenir des fichiers non vides pour Moninga Malamu et Yesu Kumisama ; valider les paroles de Sanjola/Quel ami et fournir les paroles originales des titres sans correspondance fiable. Ne pas déclarer absents les fichiers non sélectionnés (doublons, compilations et audios déjà actifs possibles).
+
 - [ ] Studio Live : transmettre caméra/micro aux spectateurs connectés, partager uniquement la scène Direct, tester entre deux comptes et sur écran mobile ; publier pour essai sur téléphone. Relais TURN et validation sur téléphone réel non disponibles ici.
 
 - [x] Fonds : 298 images dans Projection et l’éditeur, Tous (287) dans Partager après 11 exclusions ; 27 tests et sélection réelle S21, deux fenêtres, restauration, export JPEG et tailles 390/635/1280 vérifiés. Les anciens paquets Android manquent des 174 fonds BibleShow ; reconstruire Android/Windows avant livraison. Le web nécessite le chargement préalable des images pour le hors ligne.

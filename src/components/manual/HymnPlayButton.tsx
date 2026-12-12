@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { toast } from "sonner";
 import { Loader2, Pause, Play } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
+import { hymnPlaybackSource } from "@/lib/hymn-audio-delivery";
+import { isBundledApp } from "@/lib/mobile-app";
 
 type Props = { src: string | null; title: string; album: string; className?: string };
 
@@ -19,7 +21,7 @@ export function HymnPlayButton({ src, title, album, className = "" }: Props) {
     if (!src?.trim()) { toast(t("hymn.unavailable"), { id: "hymn-audio", position: "top-center", className: "mt-14", duration: 4000 }); return; }
     let a = ref.current;
     if (!a) {
-      a = new Audio(src);
+      a = new Audio(hymnPlaybackSource(src, isBundledApp));
       const player = a;
       a.preload = "auto";
       a.addEventListener("playing", () => setState("playing"));

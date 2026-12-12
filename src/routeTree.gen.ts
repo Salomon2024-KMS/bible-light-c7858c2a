@@ -70,6 +70,7 @@ import { Route as EtudePlansIdRouteImport } from './routes/etude_.plans.$id'
 import { Route as ManuelBookIdChapterRouteImport } from './routes/manuel_.$bookId_.$chapter'
 import { Route as ManuelBrochureCodeRouteImport } from './routes/manuel_.brochure.$code'
 import { Route as ManuelSectionCategoryRouteImport } from './routes/manuel_.section.$category'
+import { Route as ApiPublicHymnAudioFileRouteImport } from './routes/api/public/hymn-audio/$file'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
 import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 
@@ -378,6 +379,11 @@ const ManuelSectionCategoryRoute = ManuelSectionCategoryRouteImport.update({
   path: '/manuel/section/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHymnAudioFileRoute = ApiPublicHymnAudioFileRouteImport.update({
+  id: '/api/public/hymn-audio/$file',
+  path: '/api/public/hymn-audio/$file',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
   id: '/lovable/email/auth/preview',
   path: '/lovable/email/auth/preview',
@@ -451,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel/brochure/$code': typeof ManuelBrochureCodeRoute
   '/manuel/section/$category': typeof ManuelSectionCategoryRoute
+  '/api/public/hymn-audio/$file': typeof ApiPublicHymnAudioFileRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
@@ -516,6 +523,7 @@ export interface FileRoutesByTo {
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel/brochure/$code': typeof ManuelBrochureCodeRoute
   '/manuel/section/$category': typeof ManuelSectionCategoryRoute
+  '/api/public/hymn-audio/$file': typeof ApiPublicHymnAudioFileRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
@@ -582,6 +590,7 @@ export interface FileRoutesById {
   '/manuel_/$bookId_/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel_/brochure/$code': typeof ManuelBrochureCodeRoute
   '/manuel_/section/$category': typeof ManuelSectionCategoryRoute
+  '/api/public/hymn-audio/$file': typeof ApiPublicHymnAudioFileRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
   '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
 }
@@ -649,6 +658,7 @@ export interface FileRouteTypes {
     | '/manuel/$bookId/$chapter'
     | '/manuel/brochure/$code'
     | '/manuel/section/$category'
+    | '/api/public/hymn-audio/$file'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -714,6 +724,7 @@ export interface FileRouteTypes {
     | '/manuel/$bookId/$chapter'
     | '/manuel/brochure/$code'
     | '/manuel/section/$category'
+    | '/api/public/hymn-audio/$file'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
   id:
@@ -779,6 +790,7 @@ export interface FileRouteTypes {
     | '/manuel_/$bookId_/$chapter'
     | '/manuel_/brochure/$code'
     | '/manuel_/section/$category'
+    | '/api/public/hymn-audio/$file'
     | '/lovable/email/auth/preview'
     | '/lovable/email/auth/webhook'
   fileRoutesById: FileRoutesById
@@ -845,6 +857,7 @@ export interface RootRouteChildren {
   ManuelBookIdChapterRoute: typeof ManuelBookIdChapterRoute
   ManuelBrochureCodeRoute: typeof ManuelBrochureCodeRoute
   ManuelSectionCategoryRoute: typeof ManuelSectionCategoryRoute
+  ApiPublicHymnAudioFileRoute: typeof ApiPublicHymnAudioFileRoute
   LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
   LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
 }
@@ -1278,6 +1291,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManuelSectionCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/hymn-audio/$file': {
+      id: '/api/public/hymn-audio/$file'
+      path: '/api/public/hymn-audio/$file'
+      fullPath: '/api/public/hymn-audio/$file'
+      preLoaderRoute: typeof ApiPublicHymnAudioFileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/auth/preview': {
       id: '/lovable/email/auth/preview'
       path: '/lovable/email/auth/preview'
@@ -1357,6 +1377,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManuelBookIdChapterRoute: ManuelBookIdChapterRoute,
   ManuelBrochureCodeRoute: ManuelBrochureCodeRoute,
   ManuelSectionCategoryRoute: ManuelSectionCategoryRoute,
+  ApiPublicHymnAudioFileRoute: ApiPublicHymnAudioFileRoute,
   LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
   LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
 }
