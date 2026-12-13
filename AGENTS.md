@@ -47,7 +47,7 @@ use the editor.
 - Personal data = per-user RLS tables; audio = speechSynthesis; offline = IndexedDB, only for permitted licences.
 - Bible audio continuation targets an explicit chapter id and waits for its verses; canceled playback clears that target to prevent stale chapter restarts. Navigation boundaries are tested in the shared browser-safe reading policy.
 - Admin: roles map to perms in `src/lib/admin-auth.server.ts`; all admin writes go through `admin-ops.server.ts` (audited in `admin_audit_log`, shared with AI assistant); verse edits kept in `verse_revisions`; imports are `documents` (draft→review→published).
-- Light AI has one global draggable launcher in the root shell; its viewport-safe position is stored locally so every route shares it.
+- Light AI: one draggable root launcher, hidden in projection and Studio; position stored locally.
 - Strong explanatory fields are translated and cached per UI locale; original lemmas, transliterations, pronunciations, and Strong IDs remain unchanged for accuracy.
 - Account signup uses native six-digit email OTP verification; sign-in remains password or Google and the public app stays accessible without an account.
 - Auth return paths use the shared browser-safe auth-return policy: the root captures entry into /auth, explicit local destinations override session-scoped OAuth persistence, and successful web/native authentication restores that destination; projection links carry the prepared passage so sign-in never drops the operator into a previous Bible reading.

@@ -223,7 +223,7 @@ function LiveStudio() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 pb-28 pt-6 xl:grid-cols-[minmax(0,1fr)_300px]">
+    <div className={`mx-auto grid w-full max-w-7xl gap-6 px-4 pb-28 pt-6 ${requests.length > 0 && room ? "xl:grid-cols-[minmax(0,1fr)_300px]" : ""}`}>
       <section className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h1 className="font-display text-2xl font-semibold">{t("live.studio")}</h1>
@@ -233,12 +233,49 @@ function LiveStudio() {
             <Button variant={focus ? "secondary" : "outline"} aria-pressed={focus} onClick={() => setFocus((v) => !v)}><Focus />{t(focus ? "live.openRegie" : "live.focusMode")}</Button>
             {!remote && <Popover>
               <PopoverTrigger asChild><Button variant="outline"><Settings2 />{t("live.manage")}</Button></PopoverTrigger>
-              <PopoverContent align="end" className="w-72 space-y-3">
+              <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-3">
                 <div className="space-y-2">
                   <h2 className="text-xs font-semibold uppercase text-muted-foreground">{t("live.broadcastState")}</h2>
                   <Button className={`w-full ${onAir ? "bg-live text-live-foreground hover:bg-live/90" : ""}`} disabled={!room || busy} onClick={() => void changeBroadcast()}>
                     {busy ? <LoaderCircle className="animate-spin" /> : onAir ? <Square /> : <Play />}{t(onAir ? "live.stopBroadcast" : "live.startBroadcast")}
                   </Button>
+                  {room && (
+                    <form className="grid gap-1" onSubmit={(e) => { e.preventDefault(); void saveSpace(); }}>
+                      <label htmlFor="space-name" className="text-xs text-muted-foreground">{t("live.spaceName")}</label>
+                      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                        <Input id="space-name" value={spaceName} maxLength={80} onChange={(e) => { setSpaceName(e.target.value); setSpaceSaved(false); }} />
+                        <Button type="submit" size="sm" variant="outline" disabled={!spaceName.trim() || spaceName.trim() === room.title}>{t("live.save")}</Button>
+                      </div>
+                      <p className="text-xs text-muted-foreground" role="status">{spaceSaved ? t("live.spaceSaved") : t("live.spaceHelp")}</p>
+                    </form>
+                  )}
+                </div>
+                <div className="rounded-xl border border-border bg-card p-4">
+                  <h2 className="flex items-center gap-2 font-semibold"><Share2 size={18} />{t("live.share")}</h2>
+                  {roomError ? (
+                    <p className="mt-3 text-sm text-destructive" role="alert">{t("live.error")}</p>
+                  ) : !room ? (
+                    <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} />{t("live.preparing")}</p>
+                  ) : (
+                    <div className="mt-3 grid gap-3">
+
+                      <div>
+                        <p className="text-xs text-muted-foreground">{t("live.code")}</p>
+                        <p className="text-2xl font-semibold tracking-wider" data-testid="live-code">{room.code}</p>
+                        <p className="mt-1 text-sm text-muted-foreground" role="status">{onAir ? t("live.viewers").replace("{n}", String(viewers)) : t("live.readyHelp")}</p>
+                      </div>
+                      {qr && <img src={qr} width={180} height={180} alt={t("projection.remoteQr")} className="mx-auto rounded-md" />}
+                      <Input value={url} readOnly aria-label={t("projection.remoteLink")} onFocus={(event) => event.target.select()} />
+                      <Button variant="secondary" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true)).catch(() => {})}>
+                        <Copy />{t(copied ? "projection.remoteCopied" : "projection.remoteCopy")}
+                      </Button>
+                      <p className="text-xs text-muted-foreground">{t("live.inviteRegieHelp")}</p>
+                      <Button asChild variant="outline">
+                        <a href={`https://wa.me/?text=${encodeURIComponent(`${room.title} — ${t("live.code")} : ${room.code}\n${url}`)}`} target="_blank" rel="noreferrer">{t("live.whatsapp")}</a>
+                      </Button>
+
+                    </div>
+                  )}
                 </div>
                 <div className="space-y-2">
                   <h2 className="text-xs font-semibold uppercase text-muted-foreground">{t("live.hardware")}</h2>
@@ -340,7 +377,7 @@ function LiveStudio() {
           {posterError && <p role="alert" className="mt-2 text-sm text-destructive">{t("live.posterError")}</p>}
         </details></>}
       </section>
-      <aside className={`h-fit space-y-4 ${focus ? "hidden xl:block" : ""}`}>
+      {requests.length > 0 && room && <aside className={`h-fit space-y-4 ${focus ? "hidden xl:block" : ""}`}>
       {requests.length > 0 && room && (
         <div className="rounded-xl border border-gold bg-card p-4">
           <h2 className="flex items-center gap-2 font-semibold"><UserPlus size={18} />{t("live.requests")} ({requests.length})</h2>
@@ -357,41 +394,8 @@ function LiveStudio() {
           </ul>
         </div>
       )}
-      <div className="rounded-xl border border-border bg-card p-4">
-        <h2 className="flex items-center gap-2 font-semibold"><Share2 size={18} />{t("live.share")}</h2>
-        {roomError ? (
-          <p className="mt-3 text-sm text-destructive" role="alert">{t("live.error")}</p>
-        ) : !room ? (
-          <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} />{t("live.preparing")}</p>
-        ) : (
-          <div className="mt-3 grid gap-3">
-            <form className="grid gap-1" onSubmit={(e) => { e.preventDefault(); void saveSpace(); }}>
-              <label htmlFor="space-name" className="text-xs text-muted-foreground">{t("live.spaceName")}</label>
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-                <Input id="space-name" value={spaceName} maxLength={80} onChange={(e) => { setSpaceName(e.target.value); setSpaceSaved(false); }} />
-                <Button type="submit" size="sm" variant="outline" disabled={!spaceName.trim() || spaceName.trim() === room.title}>{t("live.save")}</Button>
-              </div>
-              <p className="text-xs text-muted-foreground" role="status">{spaceSaved ? t("live.spaceSaved") : t("live.spaceHelp")}</p>
-            </form>
-            <div>
-              <p className="text-xs text-muted-foreground">{t("live.code")}</p>
-              <p className="text-2xl font-semibold tracking-wider" data-testid="live-code">{room.code}</p>
-              <p className="mt-1 text-sm text-muted-foreground" role="status">{onAir ? t("live.viewers").replace("{n}", String(viewers)) : t("live.readyHelp")}</p>
-            </div>
-            {qr && <img src={qr} width={180} height={180} alt={t("projection.remoteQr")} className="mx-auto rounded-md" />}
-            <Input value={url} readOnly aria-label={t("projection.remoteLink")} onFocus={(event) => event.target.select()} />
-            <Button variant="secondary" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true)).catch(() => {})}>
-              <Copy />{t(copied ? "projection.remoteCopied" : "projection.remoteCopy")}
-            </Button>
-            <p className="text-xs text-muted-foreground">{t("live.inviteRegieHelp")}</p>
-            <Button asChild variant="outline">
-              <a href={`https://wa.me/?text=${encodeURIComponent(`${room.title} — ${t("live.code")} : ${room.code}\n${url}`)}`} target="_blank" rel="noreferrer">{t("live.whatsapp")}</a>
-            </Button>
 
-          </div>
-        )}
-      </div>
-      </aside>
+      </aside>}
       <LiveChat roomId={room?.id ?? null} displayName={hostName} userId={user?.id} />
     </div>
   );

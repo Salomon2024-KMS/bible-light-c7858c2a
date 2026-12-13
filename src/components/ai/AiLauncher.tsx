@@ -50,7 +50,7 @@ export function AiLauncher() {
     return () => window.removeEventListener("resize", keepInView);
   }, []);
 
-  if (!position || location.pathname.startsWith("/ia") || location.pathname === "/projection") return null;
+  if (!position || location.pathname.startsWith("/ia") || location.pathname === "/projection" || location.pathname === "/projection/studio") return null;
 
   return (
     <motion.div
