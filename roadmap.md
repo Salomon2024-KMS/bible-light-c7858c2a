@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Visuels : boutons Embarqués/En ligne communs à Live (Préparation et Attente), Projection, éditeur et Partager ; collections conservées (188 intégrés + 110 en ligne, exclusions Partage inchangées). Cinq tests réussis ; séparation, choix, chargement réel d’une photo en ligne et message hors connexion vérifiés à 1280×1800 et 635×537. Site à republier ; Android/Windows non reconstruits ni testés.
+
 - [x] Direct : arrêt terminal, lien expiré et discussion masquée hors antenne (RLS + écran). Sept tests réussis ; envoi réel sur session temporaire, clôture, refus de reprise, actualisation sans vidéo/chat et retour à Accueil vérifiés. Ancien lien LGT-AD6305 clôturé et vérifié à 635×537. Applications installées non reconstruites ni testées ; site à republier.
 - [x] Ouverture : pause/reprise retirées ; lecture automatique complète, 100 %, sortie et absence après rechargement vérifiés à 635×537. Un toucher reste proposé uniquement si le navigateur refuse le son ; applications installées non reconstruites.
 

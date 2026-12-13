@@ -7,7 +7,9 @@ import {
   BG_CATEGORIES,
   projectionBackgrounds,
   type BgCategory,
+  type BackgroundSource,
 } from "@/lib/backgrounds";
+import { VisualSourceButtons } from "@/components/VisualSourceButtons";
 import type { Book, Translation, Verse } from "@/lib/bible";
 import { ProjectionVersePicker } from "./ProjectionVersePicker";
 import { SOLID_BACKDROPS, type ProjectionSettings } from "@/lib/projection";
@@ -65,12 +67,13 @@ export function ProjectionDrawer({
   const { t } = useI18n();
   const [section, setSection] = useState<"queue" | "backgrounds" | "style">("queue");
   const [displaySection, setDisplaySection] = useState<"passage" | "program">("program");
+  const [bgSource, setBgSource] = useState<BackgroundSource>("embedded");
   const [bgCat, setBgCat] = useState<BgCategory | "all">("all");
 
   const photoList = useMemo(() => {
     const cat = bgCat === "all" ? undefined : bgCat;
-    return projectionBackgrounds(cat);
-  }, [bgCat]);
+    return projectionBackgrounds(cat, bgSource);
+  }, [bgCat, bgSource]);
 
   if (!open) return null;
 
@@ -146,47 +149,51 @@ export function ProjectionDrawer({
 
         {tab === "program" && section === "backgrounds" && (
           <>
-            {mediaGallery}
-            <div className="grid grid-cols-2 gap-2">
-              {(["transparent", "chroma-green"] as const).map((id) => (
-                <Button
-                  key={id}
-                  variant="outline"
-                  aria-pressed={settings.bgId === id}
-                  onClick={() => onChangeSettings({ bgId: id, bgUrl: "" })}
-                  className={settings.bgId === id ? "border-gold ring-2 ring-gold" : ""}
-                >
-                  {id === "transparent" ? (
-                    <Scan />
-                  ) : (
-                    <Square className="projection-chroma-swatch" />
-                  )}
-                  {t(id === "transparent" ? "projection.transparent" : "projection.chroma")}
-                </Button>
-              ))}
-            </div>
-            <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-70">
-                {t("projection.solids")}
-              </p>
+            <VisualSourceButtons value={bgSource} onChange={setBgSource} />
+            {bgSource === "embedded" && (<>
+              {mediaGallery}
               <div className="grid grid-cols-2 gap-2">
-                {SOLID_BACKDROPS.map((solid) => (
+                {(["transparent", "chroma-green"] as const).map((id) => (
                   <Button
-                    key={solid.id}
-                    type="button"
-                    onClick={() => onChangeSettings({ bgId: solid.id, bgUrl: "" })}
-                    style={{ background: solid.css }}
-                    className={`h-12 rounded-xl border text-xs font-semibold transition ${
-                      settings.bgId === solid.id
-                        ? "border-gold ring-2 ring-gold"
-                        : "border-border/30"
-                    }`}
+                    key={id}
+                    variant="outline"
+                    aria-pressed={settings.bgId === id}
+                    onClick={() => onChangeSettings({ bgId: id, bgUrl: "" })}
+                    className={settings.bgId === id ? "border-gold ring-2 ring-gold" : ""}
                   >
-                    {t(`projection.${solid.id}`)}
+                    {id === "transparent" ? (
+                      <Scan />
+                    ) : (
+                      <Square className="projection-chroma-swatch" />
+                    )}
+                    {t(id === "transparent" ? "projection.transparent" : "projection.chroma")}
                   </Button>
                 ))}
               </div>
-            </div>
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider opacity-70">
+                  {t("projection.solids")}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  {SOLID_BACKDROPS.map((solid) => (
+                    <Button
+                      key={solid.id}
+                      type="button"
+                      onClick={() => onChangeSettings({ bgId: solid.id, bgUrl: "" })}
+                      style={{ background: solid.css }}
+                      className={`h-12 rounded-xl border text-xs font-semibold transition ${
+                        settings.bgId === solid.id
+                          ? "border-gold ring-2 ring-gold"
+                          : "border-border/30"
+                      }`}
+                    >
+                      {t(`projection.${solid.id}`)}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+
+            </>)}
 
             <div className="flex flex-wrap gap-1.5">
               <Button
@@ -194,7 +201,7 @@ export function ProjectionDrawer({
                 onClick={() => setBgCat("all")}
                 className={`rounded-full px-2.5 py-1 text-xs ${bgCat === "all" ? "bg-gold text-gold-foreground font-semibold" : "projection-btn"}`}
               >
-                {t("projection.all")} ({projectionBackgrounds().length})
+                {t("projection.all")} ({projectionBackgrounds(undefined, bgSource).length})
               </Button>
               {BG_CATEGORIES.map((c) => (
                 <Button

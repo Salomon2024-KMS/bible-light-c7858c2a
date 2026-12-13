@@ -31,4 +31,28 @@ describe("existing background catalog", () => {
     expect(shareBackgrounds("light").some((image) => image.id === "bs-157")).toBe(false);
     expect(shareBackgrounds("light").some((image) => image.id === "bl-light")).toBe(true);
   });
+
+  it("separates embedded and online images without losing any projection resource", () => {
+    const embedded = projectionBackgrounds(undefined, "embedded");
+    const online = projectionBackgrounds(undefined, "online");
+    expect(embedded).toHaveLength(188);
+    expect(online).toHaveLength(110);
+    expect(online.map((image) => image.id).sort()).toEqual(collection.map((image) => image.id).sort());
+    expect(new Set([...embedded, ...online].map((image) => image.id)).size).toBe(298);
+    expect(embedded.every((image) => !online.some((other) => other.id === image.id))).toBe(true);
+  });
+
+  it("retains source separation and sharing exclusions in every category", () => {
+    for (const source of ["embedded", "online"] as const) {
+      const categorized = BG_CATEGORIES.flatMap((category) => projectionBackgrounds(category.id, source));
+      expect(categorized.map((image) => image.id).sort()).toEqual(projectionBackgrounds(undefined, source).map((image) => image.id).sort());
+      for (const image of shareBackgrounds(undefined, source)) {
+        expect(projectionBackgrounds(undefined, source).some((candidate) => candidate.id === image.id)).toBe(true);
+        expect(SHARE_BLACK_PANEL_IDS).not.toContain(image.id);
+      }
+    }
+    expect(shareBackgrounds(undefined, "embedded")).toHaveLength(177);
+    expect(shareBackgrounds(undefined, "online")).toHaveLength(110);
+  });
+
 });

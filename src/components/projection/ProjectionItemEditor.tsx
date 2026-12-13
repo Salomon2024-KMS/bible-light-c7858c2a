@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useI18n } from "@/i18n/I18nProvider";
 import { chapterQuery, refLabel, stripTags, type Book, type Translation } from "@/lib/bible";
 import { projectionBackgrounds } from "@/lib/backgrounds";
-import { SOLID_BACKDROPS, type ProjectionSettings } from "@/lib/projection";
+import type { ProjectionSettings } from "@/lib/projection";
 import {
   snapshotItem,
   resolveProgramFrame,
@@ -17,6 +17,7 @@ import {
 import type { ProjectionFrame } from "@/lib/projection-sync";
 import { ProjectionCanvas } from "./ProjectionCanvas";
 import { ProjectionStyleControls } from "./ProjectionStyleControls";
+import { LiveBackgroundPicker } from "@/components/live/LiveBackgroundPicker";
 import { ProjectionVersePicker } from "./ProjectionVersePicker";
 
 export function ProjectionItemEditor({
@@ -176,49 +177,18 @@ export function ProjectionItemEditor({
               </>
             ))}
           {section === "backgrounds" && (
-            <label className="grid gap-1 text-sm">
-              {t("projection.slideBackground")}
-              <select
-                aria-label={t("projection.slideBackground")}
-                value={settings.bgId}
-                onChange={(event) => {
-                  const bgId = event.target.value;
-                  setSettings((prev) => ({
-                    ...prev,
-                    bgId,
-                    bgUrl:
-                      media.find((image) => image.id === bgId)?.url ??
-                      backgrounds.find((image) => image.id === bgId)?.full ??
-                      "",
-                  }));
-                }}
-                className="h-9 w-full rounded-md border border-border bg-background px-2 text-foreground"
-              >
-                <optgroup label={t("projection.myBackgrounds")}>
-                  {media.map((image) => (
-                    <option key={image.id} value={image.id}>
-                      {image.name}
-                    </option>
-                  ))}
-                </optgroup>
-                <optgroup label={t("projection.solids")}>
-                  {SOLID_BACKDROPS.map((solid) => (
-                    <option key={solid.id} value={solid.id}>
-                      {t(`projection.${solid.id}`)}
-                    </option>
-                  ))}
-                  <option value="transparent">{t("projection.transparent")}</option>
-                  <option value="chroma-green">{t("projection.chroma")}</option>
-                </optgroup>
-                <optgroup label={t("projection.tab.backgrounds")}>
-                  {backgrounds.map((image) => (
-                    <option key={image.id} value={image.id}>
-                      {image.id}
-                    </option>
-                  ))}
-                </optgroup>
-              </select>
-            </label>
+            <LiveBackgroundPicker
+              label={t("projection.slideBackground")}
+              value={settings.bgId}
+              media={media}
+              includeKeying
+              onChange={(bgId) => setSettings((prev) => ({
+                ...prev,
+                bgId,
+                bgUrl: media.find((image) => image.id === bgId)?.url ??
+                  backgrounds.find((image) => image.id === bgId)?.full ?? "",
+              }))}
+            />
           )}
           {section === "style" && (
             <div className="grid items-center gap-3 min-[480px]:grid-cols-[minmax(0,1fr)_8rem]">

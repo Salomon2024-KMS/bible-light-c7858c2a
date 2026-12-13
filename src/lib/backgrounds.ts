@@ -37,6 +37,8 @@ export const BG_CATEGORIES: { id: BgCategory; emoji: string; q: string }[] = [
   { id: "prayer", emoji: "🙏", q: "praying hands light" },
 ];
 
+export type BackgroundSource = "embedded" | "online";
+
 export type Background = {
   id: string;
   thumb: string;
@@ -59,6 +61,12 @@ export const exclusiveBackgrounds = (cat?: BgCategory): Background[] =>
 
 /** Curated BIBLE LIGHT photo collection (cleaned, deduplicated, HD-compressed). */
 const COLLECTION = collection as { id: string; cat: BgCategory; full: string; thumb: string }[];
+const ONLINE_IDS = new Set(COLLECTION.map((image) => image.id));
+
+/** Source is catalog provenance, independent of installed-shell cache availability. */
+export const backgroundSource = (id: string): BackgroundSource =>
+  ONLINE_IDS.has(id) || id.startsWith("px-") || id.startsWith("us-") ? "online" : "embedded";
+
 const BIBLESHOW = bibleshowCollection as { id: string; cat: BgCategory; full: string; thumb: string }[];
 
 /** Official BibleShow theme background collection (174 text-free HD backgrounds). */
@@ -89,13 +97,13 @@ export const SHARE_BLACK_PANEL_IDS = [
 const BLACK_PANELS = new Set<string>(SHARE_BLACK_PANEL_IDS);
 
 /** One complete catalog for both the live drawer and program item editor. */
-export const projectionBackgrounds = (cat?: BgCategory): Background[] => {
+export const projectionBackgrounds = (cat?: BgCategory, source?: BackgroundSource): Background[] => {
   const seen = new Set<string>();
   return [...collectionBackgrounds(cat), ...exclusiveBackgrounds(cat)].filter(
-    (image) => !seen.has(image.id) && Boolean(seen.add(image.id)),
+    (image) => (!source || backgroundSource(image.id) === source) && !seen.has(image.id) && Boolean(seen.add(image.id)),
   );
 };
 
 /** Sharing excludes black-panel compositions without removing projection resources. */
-export const shareBackgrounds = (cat?: BgCategory): Background[] =>
-  projectionBackgrounds(cat).filter((image) => !BLACK_PANELS.has(image.id));
+export const shareBackgrounds = (cat?: BgCategory, source?: BackgroundSource): Background[] =>
+  projectionBackgrounds(cat, source).filter((image) => !BLACK_PANELS.has(image.id));

@@ -12,8 +12,9 @@ import { meta } from "@/components/layout/SignInGate";
 import { useI18n } from "@/i18n/I18nProvider";
 import { booksQuery, refLabel, stripTags, translationsQuery, verseQuery } from "@/lib/bible";
 import { usePreferredTranslation } from "@/lib/preferred-translation";
-import { BG_CATEGORIES, shareBackgrounds, exclusiveBackgrounds, type Background, type BgCategory } from "@/lib/backgrounds";
+import { BG_CATEGORIES, shareBackgrounds, exclusiveBackgrounds, type Background, type BgCategory, type BackgroundSource } from "@/lib/backgrounds";
 import { searchBackgrounds, trackUnsplash } from "@/lib/backgrounds.functions";
+import { VisualSourceButtons } from "@/components/VisualSourceButtons";
 import logo from "@/assets/bible-light-logo.png.asset.json";
 
 export const Route = createFileRoute("/partager")({
@@ -77,6 +78,7 @@ function SharePage() {
   const search = useServerFn(searchBackgrounds);
   const track = useServerFn(trackUnsplash);
 
+  const [bgSource, setBgSource] = useState<BackgroundSource>("embedded");
   const [cat, setCat] = useState<BgCategory | "all">("all");
   const [bg, setBg] = useState<Background>(() => {
     const first = exclusiveBackgrounds("light")[0];
@@ -102,7 +104,7 @@ function SharePage() {
 
   const q = BG_CATEGORIES.find((c) => c.id === cat)?.q ?? "";
   const stock = useInfiniteQuery({
-    enabled: cat !== "all",
+    enabled: bgSource === "online" && cat !== "all",
     queryKey: ["bg", q],
     queryFn: ({ pageParam }) => search({ data: { q, page: pageParam } }),
     initialPageParam: 1,
@@ -111,8 +113,8 @@ function SharePage() {
   });
   const library = useMemo(() => {
     const seen = new Set<string>();
-    return [...shareBackgrounds(cat === "all" ? undefined : cat), ...(cat === "all" ? [] : stock.data?.pages.flat() ?? [])].filter((b) => !seen.has(b.id) && seen.add(b.id));
-  }, [cat, stock.data]);
+    return [...shareBackgrounds(cat === "all" ? undefined : cat, bgSource), ...(bgSource === "embedded" || cat === "all" ? [] : stock.data?.pages.flat() ?? [])].filter((b) => !seen.has(b.id) && seen.add(b.id));
+  }, [cat, bgSource, stock.data]);
 
   useEffect(() => {
     const cv = canvas.current;
@@ -320,9 +322,10 @@ function SharePage() {
 
           <section>
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">{t("studio.background")}</p>
+            <div className="mb-3"><VisualSourceButtons value={bgSource} onChange={setBgSource} /></div>
             <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
               <Button type="button" variant="ghost" onClick={() => setCat("all")} aria-pressed={cat === "all"} className={chip(cat === "all")}>
-                {t("projection.all")} ({shareBackgrounds().length})
+                {t("projection.all")} ({shareBackgrounds(undefined, bgSource).length})
               </Button>
               {BG_CATEGORIES.map((c) => (
                 <Button key={c.id} variant="ghost" type="button" onClick={() => setCat(c.id)} aria-pressed={cat === c.id} className={chip(cat === c.id)}>{c.emoji} {t(`studio.cat.${c.id}`)}</Button>
@@ -335,13 +338,13 @@ function SharePage() {
                   {b.source === "bible-light" ? <span className="absolute left-1 top-1 rounded bg-gold px-1 text-[9px] font-semibold text-gold-foreground">BL</span> : null}
                 </Button>
               ))}
-              {cat !== "all" && stock.hasNextPage ? (
+              {bgSource === "online" && cat !== "all" && stock.hasNextPage ? (
                 <button type="button" onClick={() => stock.fetchNextPage()} disabled={stock.isFetchingNextPage} className="col-span-4 rounded-lg border border-border py-2 text-xs text-muted-foreground">
                   {stock.isFetchingNextPage ? t("common.loading") : t("mean.more")}
                 </button>
               ) : null}
             </div>
-            {cat !== "all" && stock.isFetched && !stock.data?.pages.flat().length ? <p className="mt-2 text-[11px] text-muted-foreground">{t("studio.exclusive_only")}</p> : null}
+            {bgSource === "online" && cat !== "all" && stock.isFetched && !stock.data?.pages.flat().length ? <p className="mt-2 text-[11px] text-muted-foreground">{t("studio.exclusive_only")}</p> : null}
           </section>
 
           <section className="space-y-3">
