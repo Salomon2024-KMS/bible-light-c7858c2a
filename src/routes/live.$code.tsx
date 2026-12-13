@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LiveAudience } from "@/components/live/LiveAudience";
 import { LiveChat } from "@/components/live/LiveChat";
 import { liveDisplayName, useLiveAudience, useLiveMembers, useLivePresence, useLiveRoomStatus } from "@/lib/live-chat";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
+import { LiveVideoPlayer } from "@/components/live/LiveVideoPlayer";
 import { watchLiveVideo } from "@/lib/live-video";
 import { LoaderCircle, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,6 @@ function JoinLive() {
   const [state, setState] = useState<"joining" | "joined" | "missing">("joining");
   const [roomId, setRoomId] = useState<string | null>(null);
   const [remote, setRemote] = useState<MediaStream | null>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const audience = useLiveAudience(roomId);
   const members = useLiveMembers(roomId);
   const status = useLiveRoomStatus(roomId);
@@ -44,7 +44,6 @@ function JoinLive() {
     void supabase.from("live_rooms").select("title, status").eq("id", roomId).maybeSingle().then(({ data }) => setRoom(data));
   }, [roomId]);
   useEffect(() => (roomId && onAir ? watchLiveVideo(roomId, setRemote) : undefined), [roomId, onAir]);
-  useEffect(() => { if (videoRef.current) videoRef.current.srcObject = remote; }, [remote]);
   useEffect(() => {
     if (!user) return;
     void supabase.rpc("join_live_by_code", { p_code: code, p_name: liveDisplayName(user) })
@@ -71,7 +70,7 @@ function JoinLive() {
           {isRegie && roomId && (
             <Button asChild className="mb-3 w-full"><Link to="/projection/studio" search={{ room: roomId }}>{t("live.openRemoteRegie")}</Link></Button>
           )}
-          <video ref={videoRef} autoPlay playsInline controls className="aspect-video w-full rounded-xl bg-black" data-testid="live-video" />
+          <LiveVideoPlayer stream={remote} />
           {!remote && <p className="mt-3 flex items-center justify-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} />{t("live.waitingVideo")}</p>}
           <LiveChat roomId={roomId} displayName={liveDisplayName(user)} userId={user?.id} />
         </div>
