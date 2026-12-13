@@ -23,7 +23,7 @@ import { ProjectionVersePicker } from "@/components/projection/ProjectionVersePi
 import { ProjectionStyleControls } from "@/components/projection/ProjectionStyleControls";
 import { LiveAudience } from "@/components/live/LiveAudience";
 import { LiveChat } from "@/components/live/LiveChat";
-import { decideLiveRequest, liveDisplayName, useLiveAudience, useLiveRequests } from "@/lib/live-chat";
+import { decideLiveRequest, liveDisplayName, useLiveAudience, useLiveRequests, useLivePresence, useLiveRoomOnAir } from "@/lib/live-chat";
 import { supabase } from "@/integrations/supabase/client";
 import { setLiveRegie, useLiveControl } from "@/lib/live-control";
 
@@ -134,6 +134,8 @@ function LiveStudio() {
   const broadcast = useRef<ReturnType<typeof startLiveBroadcast> | null>(null);
   const [viewers, setViewers] = useState(0);
   const audience = useLiveAudience(room?.id ?? null);
+  const remoteOnAir = useLiveRoomOnAir(remote ? room?.id ?? null : null);
+  useLivePresence(room?.id ?? null, user?.id, remote);
   const hostName = liveDisplayName(user);
   const requests = useLiveRequests(room?.id ?? null);
   const [focus, setFocus] = useState(false);
@@ -217,7 +219,7 @@ function LiveStudio() {
           <h1 className="font-display text-2xl font-semibold">{t("live.studio")}</h1>
           <div className="flex flex-wrap items-center gap-2">
             <span role="status" className="sr-only">{t(onAir ? "live.onAir" : "live.ready")}</span>
-            <LiveAudience members={audience} onAir={onAir} hostName={hostName} onToggleRegie={remote || !room ? undefined : (m) => void setLiveRegie(room.id, m.user_id, m.role !== "regie").catch(() => {})} />
+            <LiveAudience members={audience} onAir={remote ? remoteOnAir : onAir} hostName={hostName} onToggleRegie={remote || !room ? undefined : (m) => void setLiveRegie(room.id, m.user_id, m.role !== "regie").catch(() => {})} />
             <Button variant={focus ? "secondary" : "outline"} aria-pressed={focus} onClick={() => setFocus((v) => !v)}><Focus />{t(focus ? "live.openRegie" : "live.focusMode")}</Button>
             {!remote && <Popover>
               <PopoverTrigger asChild><Button variant="outline"><Settings2 />{t("live.manage")}</Button></PopoverTrigger>

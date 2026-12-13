@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { LiveAudience } from "@/components/live/LiveAudience";
 import { LiveChat } from "@/components/live/LiveChat";
-import { liveDisplayName, useLiveAudience } from "@/lib/live-chat";
+import { liveDisplayName, useLiveAudience, useLiveMembers, useLivePresence, useLiveRoomOnAir } from "@/lib/live-chat";
 import { useEffect, useRef, useState } from "react";
 import { watchLiveVideo } from "@/lib/live-video";
 import { LoaderCircle, LogIn } from "lucide-react";
@@ -33,8 +33,11 @@ function JoinLive() {
   const [remote, setRemote] = useState<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const audience = useLiveAudience(roomId);
+  const members = useLiveMembers(roomId);
+  const onAir = useLiveRoomOnAir(roomId);
+  useLivePresence(roomId, user?.id, state === "joined");
   const [room, setRoom] = useState<{ title: string; status: string } | null>(null);
-  const isRegie = audience.some((m) => m.user_id === user?.id && m.role === "regie");
+  const isRegie = members.some((m) => m.user_id === user?.id && m.role === "regie");
   useEffect(() => {
     if (!roomId) return;
     void supabase.from("live_rooms").select("title, status").eq("id", roomId).maybeSingle().then(({ data }) => setRoom(data));
@@ -58,7 +61,7 @@ function JoinLive() {
         <LoaderCircle className="mx-auto mt-6 animate-spin" />
       ) : state === "joined" ? (
         <div className="mt-6">
-          <div className="mb-2 flex justify-end"><LiveAudience members={audience} onAir={room?.status === "live"} hostName={room?.title ?? ""} /></div>
+          <div className="mb-2 flex justify-end"><LiveAudience members={audience} onAir={onAir} hostName={room?.title ?? ""} /></div>
           {isRegie && roomId && (
             <Button asChild className="mb-3 w-full"><Link to="/projection/studio" search={{ room: roomId }}>{t("live.openRemoteRegie")}</Link></Button>
           )}

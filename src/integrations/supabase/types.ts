@@ -524,6 +524,36 @@ export type Database = {
           },
         ]
       }
+      live_presence: {
+        Row: {
+          room_id: string
+          seen_at: string
+          session_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          room_id: string
+          seen_at?: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          room_id?: string
+          seen_at?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_presence_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "live_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       live_rooms: {
         Row: {
           code: string
@@ -1407,6 +1437,14 @@ export type Database = {
         Args: { p_listed?: boolean; p_title: string }
         Returns: Json
       }
+      current_live_audience: {
+        Args: { p_room: string }
+        Returns: {
+          display_name: string
+          role: string
+          user_id: string
+        }[]
+      }
       decide_live_member: {
         Args: {
           p_role?: string
@@ -1502,6 +1540,10 @@ export type Database = {
         }[]
       }
       sync_activity_event: { Args: { event: Json }; Returns: boolean }
+      touch_live_presence: {
+        Args: { p_leave?: boolean; p_room: string; p_session: string }
+        Returns: boolean
+      }
       write_live_video: {
         Args: { p_description: Json; p_peer: string }
         Returns: boolean

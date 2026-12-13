@@ -113,6 +113,13 @@
       "when": 1797161352344,
       "tag": "0015_persist_live_standby",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797162187300,
+      "tag": "0016_live_active_audience",
+      "breakpoints": true
     }
   ]
 }

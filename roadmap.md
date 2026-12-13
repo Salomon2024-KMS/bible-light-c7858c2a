@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Studio Live : compteur de présence réelle par appareil, zéro hors antenne, personnes dédoublonnées et connexions interrompues expirant après 30 s ; autorisations historiques conservées mais exclues du compteur. 17 tests réussis ; zéro réel sur les deux écrans, arrivée/départ et dédoublonnage vérifiés via le serveur, liste simulée vérifiée à 1280×1800 et 635×537. Site à republier ; Android/Windows non reconstruits, diffusion multi-appareils physiques non testée.
+
 - [x] Studio Live : visuel de caméra coupée sauvegardé avec la salle, images importées privées, titre lié au nom de l’espace ou texte personnalisé ; 21 tests réussis. Sauvegarde réelle, restauration après rechargement, fonds, renommage, micro indépendant et refus des écritures anonymes vérifiés à 1280×1800 et 635×537 avec appareils simulés. Site à republier ; Android/Windows non reconstruits, appareils réels non testés.
 
 - [x] Studio Live : caméra/micro automatiques du diffuseur, commandes conservées dans Gestion de la diffusion ; cinq tests réussis, démarrage avec appareils simulés, coupure/rétablissement indépendants, sortie et refus des autorisations vérifiés à 1280×1800 et 635×537. Régisseur distant exclu ; diffusion toujours manuelle. Site à republier ; Android/Windows non reconstruits, appareils réels non testés.

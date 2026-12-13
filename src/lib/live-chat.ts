@@ -13,7 +13,7 @@ export function liveDisplayName(user: Pick<User, "email" | "user_metadata"> | nu
 }
 
 /** Approved participants of a room, refreshed whenever someone joins or is admitted. */
-export function useLiveAudience(roomId: string | null) {
+export function useLiveMembers(roomId: string | null) {
   const [members, setMembers] = useState<LiveMember[]>([]);
   useEffect(() => {
     if (!roomId) return;
@@ -28,6 +28,69 @@ export function useLiveAudience(roomId: string | null) {
     return () => { active = false; void supabase.removeChannel(channel); };
   }, [roomId]);
   return members;
+}
+
+/** Active devices are separate from durable invitations; the server deduplicates users. */
+export function useLiveAudience(roomId: string | null) {
+  const [result, setResult] = useState<{ roomId: string; members: LiveMember[] } | null>(null);
+  useEffect(() => {
+    if (!roomId) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const load = async () => {
+      const { data, error } = await supabase.rpc("current_live_audience", { p_room: roomId });
+      if (!active) return;
+      setResult({ roomId, members: error ? [] : data ?? [] });
+      timer = setTimeout(() => void load(), 5000);
+    };
+    void load();
+    return () => { active = false; clearTimeout(timer); };
+  }, [roomId]);
+  return result?.roomId === roomId ? result.members : [];
+}
+
+/** One lease per page: closing one tab must not disconnect another tab. */
+export function useLivePresence(roomId: string | null, userId: string | undefined, enabled: boolean) {
+  useEffect(() => {
+    if (!roomId || !userId || !enabled) return;
+    const session = crypto.randomUUID();
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const leave = () => supabase.rpc("touch_live_presence", { p_room: roomId, p_session: session, p_leave: true });
+    const touch = async () => {
+      await supabase.rpc("touch_live_presence", { p_room: roomId, p_session: session, p_leave: false });
+      if (!active) { await leave(); return; }
+      timer = setTimeout(() => void touch(), 10000);
+    };
+    const exit = () => { active = false; clearTimeout(timer); void leave(); };
+    const restore = () => { if (!active) { active = true; void touch(); } };
+    window.addEventListener("pagehide", exit);
+    window.addEventListener("pageshow", restore);
+    void touch();
+    return () => {
+      window.removeEventListener("pagehide", exit);
+      window.removeEventListener("pageshow", restore);
+      exit();
+    };
+  }, [roomId, userId, enabled]);
+}
+
+export function useLiveRoomOnAir(roomId: string | null) {
+  const [result, setResult] = useState<{ roomId: string; onAir: boolean } | null>(null);
+  useEffect(() => {
+    if (!roomId) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const load = async () => {
+      const { data } = await supabase.from("live_rooms").select("status").eq("id", roomId).maybeSingle();
+      if (!active) return;
+      setResult({ roomId, onAir: data?.status === "live" });
+      timer = setTimeout(() => void load(), 5000);
+    };
+    void load();
+    return () => { active = false; clearTimeout(timer); };
+  }, [roomId]);
+  return result?.roomId === roomId && result.onAir;
 }
 
 /** Live chat messages of a room (latest 200), with instant arrivals. */
