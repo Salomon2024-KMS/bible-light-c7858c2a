@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/hooks/useAuth";
 import { useStudioMedia } from "@/hooks/useStudioMedia";
+import { useLiveStandby } from "@/hooks/useLiveStandby";
 import { isMobileApp } from "@/lib/mobile-app";
 import { startLiveBroadcast } from "@/lib/live-video";
 import { ensureLiveRoom, setLiveRoomOnAir, liveShareUrl, type LiveRoom } from "@/lib/live-room";
@@ -71,7 +72,15 @@ function LiveStudio() {
   const { stream, camError, camOn, micOn, startCamera: acquireCamera, toggle } = useStudioMedia(ready && Boolean(user) && !remote);
   const [facing, setFacing] = useState<"user" | "environment">("user");
   const startCamera = (mode = facing) => acquireCamera(mode);
-  const [standby, setStandby] = useState<LiveScene>({ ...EMPTY_LIVE_SCENE, kind: "slide", text: t("live.defaultTitle") });
+  const standbyState = useLiveStandby(room?.id ?? null, user?.id, room?.title ?? "", !remote && Boolean(user));
+  const standby = standbyState.scene;
+  const setStandby = standbyState.setScene;
+  useEffect(() => {
+    if (!standby.settings.bgId.startsWith("custom-") || !standby.settings.bgUrl) return;
+    setMedia((previous) => previous.some((image) => image.id === standby.settings.bgId) ? previous : [
+      ...previous, { id: standby.settings.bgId, name: t("live.standbyBackground"), url: standby.settings.bgUrl },
+    ]);
+  }, [standby.settings.bgId, standby.settings.bgUrl, t]);
   const [preview, setPreview] = useState<LiveScene>(EMPTY_LIVE_SCENE);
   const [program, setProgram] = useState<{ scene: LiveScene; version: number; transition: LiveTransition }>({
     scene: EMPTY_LIVE_SCENE,
@@ -183,7 +192,7 @@ function LiveStudio() {
   };
   const changeBackground = (bgId: string, target: "preview" | "standby") => {
     const bgUrl = media.find((item) => item.id === bgId)?.url ?? backgrounds.find((item) => item.id === bgId)?.full ?? "";
-    (target === "preview" ? setPreview : setStandby)((scene) => ({ ...scene, settings: { ...scene.settings, bgId, bgUrl } }));
+    (target === "preview" ? setPreview : setStandby)((scene) => ({ ...scene, ...(target === "standby" ? { poster: false } : {}), settings: { ...scene.settings, bgId, bgUrl } }));
   };
   const backgroundPicker = (target: "preview" | "standby", value: string) => (
     <LiveBackgroundPicker label={t(target === "preview" ? "projection.slideBackground" : "live.standbyBackground")} value={value} media={media} onChange={(id) => changeBackground(id, target)} />
@@ -349,15 +358,18 @@ function LiveStudio() {
         <details className="mt-4 rounded-xl border border-border bg-card p-4">
           <summary className="cursor-pointer font-semibold">{t("live.standby")}</summary>
           <p className="mt-2 text-sm text-muted-foreground">{t("live.standbyHelp")}</p>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1 text-sm">{t("live.standbyText")}<Input value={standby.text} maxLength={600} onChange={(event) => setStandby((scene) => ({ ...scene, text: event.target.value }))} /></label>
+          <fieldset disabled={!standbyState.canEdit} className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="grid gap-1 text-sm">{t("live.standbyText")}<Input value={standby.text} maxLength={600} onChange={(event) => standbyState.setText(event.target.value)} /></label>
             {backgroundPicker("standby", standby.settings.bgId)}
-          </div>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
+          </fieldset>
+          <fieldset disabled={!standbyState.canEdit} className="mt-3 flex flex-wrap items-center gap-3">
             <Button asChild variant="outline"><label className="cursor-pointer"><ImagePlus />{t("live.importPoster")}
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(event) => { void importPoster(event.target.files?.[0]); event.target.value = ""; }} /></label></Button>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={Boolean(standby.poster)} onChange={(event) => setStandby((scene) => ({ ...scene, poster: event.target.checked }))} />{t("live.posterWhole")}</label>
-          </div>
+            <Button variant="ghost" size="sm" onClick={standbyState.useTitle}>{t("live.standbyUseTitle")}</Button>
+          </fieldset>
+          <p role="status" className="mt-2 text-xs text-muted-foreground">{t(standbyState.loading ? "live.standbyLoading" : standbyState.error ? "live.standbySaveError" : standbyState.saving ? "live.standbySaving" : standbyState.saved ? "live.standbySaved" : "live.standbyAutoSave")}</p>
+          {standbyState.error && <Button variant="outline" size="sm" onClick={standbyState.retry}>{t("live.standbyRetry")}</Button>}
           {posterError && <p role="alert" className="mt-2 text-sm text-destructive">{t("live.posterError")}</p>}
         </details></>}
       </section>

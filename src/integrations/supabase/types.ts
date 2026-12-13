@@ -531,6 +531,7 @@ export type Database = {
           id: string
           listed: boolean
           owner_id: string
+          standby: Json | null
           status: string
           title: string
           updated_at: string
@@ -542,6 +543,7 @@ export type Database = {
           id?: string
           listed?: boolean
           owner_id: string
+          standby?: Json | null
           status?: string
           title: string
           updated_at?: string
@@ -552,6 +554,7 @@ export type Database = {
           id?: string
           listed?: boolean
           owner_id?: string
+          standby?: Json | null
           status?: string
           title?: string
           updated_at?: string
@@ -1460,6 +1463,10 @@ export type Database = {
       request_live_access: {
         Args: { p_name?: string; p_room: string }
         Returns: string
+      }
+      save_live_standby: {
+        Args: { p_room: string; p_standby: Json }
+        Returns: boolean
       }
       search_verses: {
         Args: { lim?: number; q: string; tr: string }
