@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Quiz : confirmation neutre de 300 ms et passage automatique, corrections uniquement au bilan ; neuf tests réussis, deux parties perdues de dix questions sans répétition et annulation à la sortie vérifiées dans l’aperçu à 1280×1800 et 635×537. Historique par catégorie/héros limité à la session ouverte ; réserve épuisée, priorité aux questions les moins récentes. Site à republier ; applications installées non mises à jour ni testées.
+
 - [x] Couvertures Light film : miniatures Drive en couleur sélectionnées pour The Chosen et La Marche avec Jésus, cartes et couverture de playlist vérifiées dans l’aperçu sur ordinateur et petit écran ; six tests réussis, épisodes et ordre conservés. Site à republier ; applications installées non testées.
 
 - [x] Cartes de playlists Light film : sept cartes, vues dédiées des 33 vidéos, retour, ouverture du lecteur et commandes précédent/suivant vérifiés à 1280×1800 et 507×537 ; miniatures Drive corrigées et chargées (certaines images fournies par Drive sont noires). Les 34 vidéos du catalogue conservées, dont le film enfants dans Superbook. Lecture complète externe et applications installées non testées ; site à republier.

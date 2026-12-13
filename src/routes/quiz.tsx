@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, BookOpen, CheckCircle2, Trophy, Users, XCircle } from "lucide-react";
+import { ArrowLeft, BookOpen, CheckCircle2, Trophy, Users } from "lucide-react";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { Button } from "@/components/ui/button";
 import { meta } from "@/components/layout/SignInGate";
@@ -26,6 +26,8 @@ function QuizPage() {
   const [selected, setSelected] = useState<number | null>(null);
   const [reveal, setReveal] = useState<number | null>(null);
   const [score, setScore] = useState(0);
+  const histories = useRef(new Map<string, string[]>());
+  const answerLocked = useRef(false);
   const q = qs[i];
   const done = cat !== null && qs.length > 0 && i >= qs.length;
 
@@ -37,14 +39,29 @@ function QuizPage() {
     } catch { /* The round stays playable when browser storage is unavailable. */ }
   }, [done, cat, score]);
 
+  useEffect(() => {
+    if (selected === null) return;
+    const timer = window.setTimeout(() => {
+      setI((n) => n + 1);
+      setSelected(null);
+      answerLocked.current = false;
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [selected]);
+
   const start = (category: QuizCategory, chosenHero: HeroId = hero) => {
     setCat(category); setHero(chosenHero);
-    setQs(buildQuizRound(category, chosenHero));
+    const key = category === "heroes" ? `${category}:${chosenHero}` : category;
+    setQs(buildQuizRound(category, chosenHero, Math.random, histories.current.get(key) ?? []));
+    answerLocked.current = false;
     setI(0); setScore(0); setPicks([]); setSelected(null); setReveal(null);
   };
-  const exit = () => { setCat(null); setQs([]); setSelected(null); };
+  const exit = () => { setCat(null); setQs([]); setSelected(null); answerLocked.current = false; };
   const choose = (choice: number) => {
-    if (!q || selected !== null) return;
+    if (!q || !cat || answerLocked.current) return;
+    answerLocked.current = true;
+    const key = cat === "heroes" ? `${cat}:${hero}` : cat;
+    histories.current.set(key, [...(histories.current.get(key) ?? []).filter((text) => text !== q.q), q.q]);
     setSelected(choice);
     setPicks((prev) => [...prev, choice]);
     if (isQuizAnswerCorrect(q, choice)) setScore((s) => s + 1);
@@ -107,21 +124,11 @@ function QuizPage() {
           <p className="text-base font-semibold leading-relaxed">{q.q}</p>
           <div className={cat === "truefalse" ? "grid grid-cols-2 gap-3" : "space-y-2"}>
             {q.options.map((option, choice) => (
-              <Button key={choice} variant="outline" disabled={selected !== null} onClick={() => choose(choice)} className={`h-auto min-h-12 w-full justify-start whitespace-normal px-4 py-3 text-left shadow-none disabled:opacity-100 ${selected !== null && isQuizAnswerCorrect(q, choice) ? "border-primary bg-primary/10" : selected === choice ? "border-destructive bg-destructive/10" : "border-border"}`}>
+              <Button key={choice} variant="outline" disabled={selected !== null} onClick={() => choose(choice)} className={`h-auto min-h-12 w-full justify-start whitespace-normal px-4 py-3 text-left shadow-none disabled:opacity-100 ${selected === choice ? "border-gold bg-gold/10" : "border-border"}`}>
                 {option}
               </Button>
             ))}
           </div>
-          {selected !== null && (
-            <div className="space-y-3 border-t border-border pt-4">
-              <p className="flex items-center gap-2 font-semibold">
-                {isQuizAnswerCorrect(q, selected) ? <CheckCircle2 className="size-4 text-primary" /> : <XCircle className="size-4 text-destructive" />}
-                {t("acad.answer")} : {q.answers.map((a) => q.options[a]).join(" / ")}
-              </p>
-              {q.explanation && <p className="whitespace-pre-line text-sm text-muted-foreground">{q.explanation}</p>}
-              <Button className="w-full" onClick={() => { setI((n) => n + 1); setSelected(null); }}>{i + 1 >= qs.length ? t("games.see_results") : t("quiz.next")}</Button>
-            </div>
-          )}
         </div>
       ) : null}
       <p className="pt-3 text-[11px] text-muted-foreground">{cat === "mcreveil" ? t("quiz.mcreveil.source") : cat === "jesus" ? t("quiz.gospels.source") : t("quiz.sources")}</p>

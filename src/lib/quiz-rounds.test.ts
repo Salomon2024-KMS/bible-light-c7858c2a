@@ -5,6 +5,26 @@ import gospels from "@/data/quiz-gospels.json";
 import { HERO_QUESTIONS, TRUE_FALSE_QUESTIONS, type HeroId } from "@/data/bible-games-data";
 
 describe("French-only curated quiz pools", () => {
+  it("does not repeat the previous failed round when unseen questions remain", () => {
+    const first = buildQuizRound("mcreveil", "jesus", () => 0.42);
+    const seen = first.map((q) => q.q);
+    const second = buildQuizRound("mcreveil", "jesus", () => 0.42, seen);
+    expect(second).toHaveLength(10);
+    expect(second.every((q) => !seen.includes(q.q))).toBe(true);
+  });
+  it("prioritizes remaining unseen questions before reusing a small exhausted pool", () => {
+    const pool = quizPool("heroes", "jesus");
+    const seen = pool.slice(0, 10).map((q) => q.q);
+    const next = buildQuizRound("heroes", "jesus", () => 0.42, seen);
+    const unseen = pool.filter((q) => !seen.includes(q.q));
+    expect(next.slice(0, unseen.length).map((q) => q.q).sort()).toEqual(unseen.map((q) => q.q).sort());
+    expect(new Set(next.map((q) => q.q)).size).toBe(next.length);
+  });
+  it("reuses least recently seen questions when the pool is exhausted", () => {
+    const seen = quizPool("heroes", "jesus").map((q) => q.q);
+    const next = buildQuizRound("heroes", "jesus", () => 0.42, seen);
+    expect(next.map((q) => q.q)).toEqual(seen.slice(0, 10));
+  });
   it("keeps all 450 MC Réveil questions and their answer positions", () => {
     expect(quizPool("mcreveil")).toEqual(bank);
     expect(quizPool("mcreveil")).toHaveLength(450);

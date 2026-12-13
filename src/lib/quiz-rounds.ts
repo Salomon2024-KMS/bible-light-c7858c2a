@@ -59,8 +59,14 @@ export function quizPool(category: QuizCategory, hero: HeroId = "jesus"): QuizQu
   });
 }
 
-export function buildQuizRound(category: QuizCategory, hero: HeroId = "jesus", rng = Math.random): QuizQuestion[] {
-  return shuffle(quizPool(category, hero), rng).slice(0, 10).map((item) => {
+export function buildQuizRound(category: QuizCategory, hero: HeroId = "jesus", rng = Math.random, seen: readonly string[] = []): QuizQuestion[] {
+  const pool = quizPool(category, hero);
+  const history = new Map(seen.map((text, index) => [text, index]));
+  const fresh = shuffle(pool.filter((item) => !history.has(item.q)), rng);
+  // Small pools must eventually reuse questions: prefer the least recently seen,
+  // but always exhaust unseen questions first and never duplicate within a round.
+  const previous = pool.filter((item) => history.has(item.q)).sort((a, b) => (history.get(a.q) ?? 0) - (history.get(b.q) ?? 0));
+  return [...fresh, ...previous].slice(0, 10).map((item) => {
     // Keep MC Réveil untouched, including the position of “Aucune bonne réponse”.
     if (category === "mcreveil" || category === "truefalse") return item;
     const indices = shuffle(item.options.map((_, i) => i), rng);
