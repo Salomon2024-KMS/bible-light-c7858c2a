@@ -40,6 +40,16 @@ export const FILMS: Film[] = [
 ];
 
 export const FILM_SECTIONS: FilmSection[] = ["chosen1", "marche", "rivka", "commandments", "ot", "jesus", "nt"];
+/** Existing, visually checked thumbnails; covers never change playback order. */
+const PLAYLIST_COVER_IDS: Partial<Record<FilmSection, string>> = {
+  chosen1: "1CFT1p85swjlKI8mg9IvoR6QfzLjoEQm8",
+  marche: "18aQ54MHQZYW4IOW7SNh0UQxXcDep4c-C",
+};
+export function playlistCover(items: readonly Film[]): Film | undefined {
+  const first = items[0];
+  if (!first) return undefined;
+  return items.find((film) => film.id === PLAYLIST_COVER_IDS[first.section]) ?? first;
+}
 export const filmThumb = (id: string, drive?: boolean) =>
   drive ? `https://lh3.googleusercontent.com/d/${id}=w640` : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 export const filmEmbed = (id: string, drive?: boolean) =>

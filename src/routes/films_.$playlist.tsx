@@ -4,7 +4,7 @@ import { ArrowLeft, Play } from "lucide-react";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { FilmPlaylistPlayer } from "@/components/FilmPlaylistPlayer";
 import { useI18n } from "@/i18n/I18nProvider";
-import { FILMS, FILM_SECTIONS, filmThumb, type Film } from "@/lib/films";
+import { FILMS, FILM_SECTIONS, filmThumb, playlistCover, type Film } from "@/lib/films";
 
 export const Route = createFileRoute("/films_/$playlist")({
   staticData: { sitemap: false },
@@ -36,7 +36,7 @@ function PlaylistPage() {
   const { t } = useI18n();
   const { section, items } = Route.useLoaderData();
   const [playing, setPlaying] = useState<Film | null>(null);
-  const cover = items[0];
+  const cover = playlistCover(items);
   const title = t(`films.section.${section}`);
   return (
     <AppScreen title={title} subtitle={`${items.length} ${t("films.videos")}`}>
@@ -49,7 +49,7 @@ function PlaylistPage() {
         <div className="space-y-3 p-4">
           <h2 className="font-display text-xl font-semibold">{title}</h2>
           <p className="text-xs text-muted-foreground">{t("films.online")}</p>
-          <button type="button" onClick={() => setPlaying(cover)} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring">
+          <button type="button" onClick={() => setPlaying(items[0] ?? null)} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus-visible:outline-2 focus-visible:outline-ring">
             <Play className="size-4" />{t("films.playAll")}
           </button>
         </div>

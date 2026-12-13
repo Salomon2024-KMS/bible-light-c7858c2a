@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { ListVideo } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
-import { FILMS, FILM_SECTIONS, filmThumb } from "@/lib/films";
+import { FILMS, FILM_SECTIONS, filmThumb, playlistCover } from "@/lib/films";
 
 export const Route = createFileRoute("/films")({
   staticData: { sitemap: true },
@@ -28,7 +28,7 @@ function FilmsPage() {
       <div className="grid grid-cols-2 gap-4">
         {FILM_SECTIONS.map((section, index) => {
           const items = FILMS.filter((film) => film.section === section);
-          const cover = items[0];
+          const cover = playlistCover(items);
           if (!cover) return null;
           const title = t(`films.section.${section}`);
           return (
