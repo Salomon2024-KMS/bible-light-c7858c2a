@@ -10,13 +10,14 @@ import { UserAvatar } from "@/components/profile/UserAvatar";
 /** Floating live-chat bubble shared by the studio and the viewer page. */
 export function LiveChat({ roomId, displayName, userId }: { roomId: string | null; displayName: string; userId?: string | undefined }) {
   const { t } = useI18n();
-  const { messages, send } = useLiveChat(roomId);
+  const { messages, send, onAir } = useLiveChat(roomId);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [seen, setSeen] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => { if (open) { setSeen(messages.length); list.current?.scrollTo({ top: list.current.scrollHeight }); } }, [open, messages.length]);
-  if (!roomId) return null;
+  useEffect(() => { setOpen(false); setText(""); setSeen(0); }, [roomId, onAir]);
+  if (!roomId || !onAir) return null;
   const unread = Math.max(0, messages.length - seen);
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -25,7 +26,7 @@ export function LiveChat({ roomId, displayName, userId }: { roomId: string | nul
     try { await send(body, displayName); } catch { setText(body); toast.error(t("live.chatError")); }
   };
   return (
-    <div className="fixed bottom-24 right-4 z-40 flex flex-col items-end gap-2">
+    <div className="fixed bottom-40 right-4 z-40 flex flex-col items-end gap-2">
       {open && (
         <section aria-label={t("live.chat")} className="flex h-96 w-[min(20rem,calc(100vw-2rem))] flex-col rounded-xl border border-border bg-card shadow-lg">
           <header className="flex items-center justify-between border-b border-border px-3 py-2">

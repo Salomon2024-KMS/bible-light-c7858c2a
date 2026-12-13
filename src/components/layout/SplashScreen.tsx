@@ -32,9 +32,7 @@ export function SplashScreen() {
     const element = audio.current;
     if (!element) return;
     setReady(true);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) setNeedsTouch(true);
-    else void element.play().catch(() => setNeedsTouch(true));
+    void element.play().catch(() => setNeedsTouch(true));
     return () => element.pause();
   }, []);
 
@@ -63,12 +61,9 @@ export function SplashScreen() {
     return () => clearTimeout(timeout);
   }, [phase]);
 
-  const toggle = () => {
+  const start = () => {
     if (!ready) return;
-    if (playing) {
-      audio.current?.pause();
-      setPlaying(false);
-    } else if (fallback.current) { setNeedsTouch(false); setPlaying(true); }
+    if (fallback.current) { setNeedsTouch(false); setPlaying(true); }
     else void audio.current?.play().then(() => setNeedsTouch(false)).catch(() => setNeedsTouch(true));
   };
 
@@ -102,9 +97,9 @@ export function SplashScreen() {
           <span className="opening-caption">{t(openingCaption(seconds))}</span>
         </div>
         <div className="opening-meta"><span>{t("splash.firstVisit")}</span><span>{Math.floor(progress)} %</span></div>
-        <button type="button" className="opening-control" onClick={toggle} disabled={!ready || phase === "leave"}>
-          {needsTouch ? t(unavailable ? "splash.continueSilent" : "splash.start") : t(playing ? "splash.pause" : "splash.resume")}
-        </button>
+        {needsTouch && <button type="button" className="opening-control" onClick={start} disabled={!ready || phase === "leave"}>
+          {t(unavailable ? "splash.continueSilent" : "splash.start")}
+        </button>}
         {unavailable && <p className="opening-notice" role="status">{t("splash.unavailable")}</p>}
       </div>
     </div>

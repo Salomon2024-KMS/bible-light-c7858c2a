@@ -75,8 +75,8 @@ export function useLivePresence(roomId: string | null, userId: string | undefine
   }, [roomId, userId, enabled]);
 }
 
-export function useLiveRoomOnAir(roomId: string | null) {
-  const [result, setResult] = useState<{ roomId: string; onAir: boolean } | null>(null);
+export function useLiveRoomStatus(roomId: string | null) {
+  const [result, setResult] = useState<{ roomId: string; status: string } | null>(null);
   useEffect(() => {
     if (!roomId) return;
     let active = true;
@@ -84,35 +84,47 @@ export function useLiveRoomOnAir(roomId: string | null) {
     const load = async () => {
       const { data } = await supabase.from("live_rooms").select("status").eq("id", roomId).maybeSingle();
       if (!active) return;
-      setResult({ roomId, onAir: data?.status === "live" });
-      timer = setTimeout(() => void load(), 5000);
+      setResult({ roomId, status: data?.status ?? "ended" });
+      timer = setTimeout(() => void load(), 1000);
     };
     void load();
     return () => { active = false; clearTimeout(timer); };
   }, [roomId]);
-  return result?.roomId === roomId && result.onAir;
+  return result?.roomId === roomId ? result.status : null;
+}
+
+export function useLiveRoomOnAir(roomId: string | null) {
+  return useLiveRoomStatus(roomId) === "live";
 }
 
 /** Live chat messages of a room (latest 200), with instant arrivals. */
 export function useLiveChat(roomId: string | null) {
-  const [messages, setMessages] = useState<LiveMessage[]>([]);
+  const status = useLiveRoomStatus(roomId);
+  const activeRoom = status === "live" ? roomId : null;
+  const [result, setResult] = useState<{ roomId: string; messages: LiveMessage[] } | null>(null);
+  const messages = result?.roomId === activeRoom ? result.messages : [];
+  const setMessages = (update: (list: LiveMessage[]) => LiveMessage[]) => {
+    if (activeRoom) setResult(previous => ({ roomId: activeRoom, messages: update(previous?.roomId === activeRoom ? previous.messages : []) }));
+  };
   useEffect(() => {
-    if (!roomId) return;
+    if (!activeRoom) return;
     let active = true;
+    const roomId = activeRoom;
     void supabase.from("live_messages").select("id, user_id, display_name, avatar_url, body, created_at")
       .eq("room_id", roomId).order("created_at", { ascending: false }).limit(200)
-      .then(({ data }) => { if (active && data) setMessages(data.reverse()); });
+      .then(({ data }) => { if (active && data) setMessages(() => data.reverse()); });
     const channel = supabase.channel(`live-chat-${roomId}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "live_messages", filter: `room_id=eq.${roomId}` }, (payload) => {
+        if (!active) return;
         const row = payload.new as LiveMessage;
         setMessages((list) => (list.some((m) => m.id === row.id) ? list : [...list, row].slice(-200)));
       })
       .subscribe();
     return () => { active = false; void supabase.removeChannel(channel); };
-  }, [roomId]);
+  }, [activeRoom]);
   const send = async (body: string, displayName: string) => {
     const text = body.trim().slice(0, 500);
-    if (!roomId || !text) return;
+    if (!activeRoom || !text) return;
     const { data: auth } = await supabase.auth.getSession();
     const meta = auth.session?.user.user_metadata ?? {};
     const pic = String(meta["avatar_url"] ?? meta["picture"] ?? "");
@@ -125,12 +137,12 @@ export function useLiveChat(roomId: string | null) {
       avatar_url = `https://gravatar.com/avatar/${hex}?s=96&d=404`;
     }
     const { data, error } = await supabase.from("live_messages")
-      .insert({ room_id: roomId, body: text, display_name: displayName, avatar_url })
+      .insert({ room_id: activeRoom, body: text, display_name: displayName, avatar_url })
       .select("id, user_id, display_name, avatar_url, body, created_at").single();
     if (error) throw error;
     setMessages((list) => (list.some((m) => m.id === data.id) ? list : [...list, data]));
   };
-  return { messages, send };
+  return { messages, send, onAir: status === "live" };
 }
 
 export type LiveRequest = { user_id: string; display_name: string };

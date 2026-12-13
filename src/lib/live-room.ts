@@ -20,9 +20,16 @@ export async function ensureLiveRoom(ownerId: string, title: string): Promise<Li
     .maybeSingle();
   if (error) throw error;
   if (existing) return existing;
+  const { data: previous } = await supabase.from("live_rooms").select("title, standby")
+    .eq("owner_id", ownerId).eq("status", "ended").order("created_at", { ascending: false }).limit(1).maybeSingle();
+  title = previous?.title || title;
   const { data, error: createError } = await supabase.rpc("create_live_room", { p_title: title, p_listed: true });
   if (createError) throw createError;
   const created = data as { id: string; code: string };
+  if (previous?.standby) {
+    const { data: saved, error: saveError } = await supabase.rpc("save_live_standby", { p_room: created.id, p_standby: previous.standby });
+    if (saveError || !saved) throw saveError ?? new Error("Visual was not restored");
+  }
   return { ...created, title };
 }
 
@@ -31,9 +38,9 @@ export async function endLiveRoom(id: string) {
   if (error) throw error;
 }
 
-/** Start/pause uses the existing owner-checked RPC; pausing preserves the invitation. */
+/** Stopping is terminal: a later broadcast must use a fresh room and invitation. */
 export async function setLiveRoomOnAir(id: string, onAir: boolean) {
-  const { data, error } = await supabase.rpc("set_live_status", { p_room: id, p_status: onAir ? "live" : "preparing" });
+  const { data, error } = await supabase.rpc("set_live_status", { p_room: id, p_status: onAir ? "live" : "ended" });
   if (error) throw error;
   if (!data) throw new Error("Live status was not changed");
 }

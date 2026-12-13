@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Direct : arrêt terminal, lien expiré et discussion masquée hors antenne (RLS + écran). Sept tests réussis ; envoi réel sur session temporaire, clôture, refus de reprise, actualisation sans vidéo/chat et retour à Accueil vérifiés. Ancien lien LGT-AD6305 clôturé et vérifié à 635×537. Applications installées non reconstruites ni testées ; site à republier.
+- [x] Ouverture : pause/reprise retirées ; lecture automatique complète, 100 %, sortie et absence après rechargement vérifiés à 635×537. Un toucher reste proposé uniquement si le navigateur refuse le son ; applications installées non reconstruites.
+
 - [x] Ouverture unique : musique fournie (13,48 s), lettres animées et barre à quatre textes évolutifs ; trois tests réussis, lecture réelle, pause sans saut, fin automatique, absence après rechargement/navigation et écran 635×537 avec mouvements réduits vérifiés. Site à republier ; Android/Windows non reconstruits ni testés, signature et appareils réels nécessaires.
 
 - [x] Studio Live : compteur de présence réelle par appareil, zéro hors antenne, personnes dédoublonnées et connexions interrompues expirant après 30 s ; autorisations historiques conservées mais exclues du compteur. 17 tests réussis ; zéro réel sur les deux écrans, arrivée/départ et dédoublonnage vérifiés via le serveur, liste simulée vérifiée à 1280×1800 et 635×537. Site à republier ; Android/Windows non reconstruits, diffusion multi-appareils physiques non testée.

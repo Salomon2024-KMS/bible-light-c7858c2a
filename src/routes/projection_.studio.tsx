@@ -181,6 +181,7 @@ function LiveStudio() {
         broadcast.current?.stop(); broadcast.current = null;
         output.current?.stop(); streamRef.current = null;
         setOnAir(false); setViewers(0);
+        if (user) setRoom(await ensureLiveRoom(user.id, room.title));
       } else {
         if (!output.current) throw new Error("Output unavailable");
         streamRef.current = output.current.capture();
@@ -394,7 +395,7 @@ function LiveStudio() {
       )}
 
       </aside>}
-      <LiveChat roomId={room?.id ?? null} displayName={hostName} userId={user?.id} />
+      <LiveChat roomId={(remote ? remoteOnAir : onAir) ? room?.id ?? null : null} displayName={hostName} userId={user?.id} />
     </div>
   );
 }

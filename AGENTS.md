@@ -90,7 +90,7 @@ use the editor.
 - Projection font IDs share a browser-safe catalog across saved settings and frame validation; locally bundled font CSS keeps the same typefaces available to offline installed builds and audience output.
 - Projection drawer and item editor share the complete background catalog; sharing uses an explicit visually reviewed black-panel exclusion list, not a brightness threshold, so full dark photographs remain available and projection resources stay intact.
 - Hymn and song chapters show only a Play button (`HymnPlayButton`) for the recording in `manual_chapters.audio_url`; speech reading and meditation stay on study books, since a robotic voice is meaningless for a chant.
-- Live rooms change only via owner-checked RPCs; codes and links are auto-generated and reused per open room; codes admit instantly, notification requests await approval.
+- Live rooms change only via owner-checked RPCs; stop is terminal; new rooms inherit standby, not chat; chat is live-only (RLS/polling); codes admit instantly, notification requests await approval.
 - Live audience/chat: owner + approved members only (RLS); names never show full e-mails, for privacy.
 - New Drive hymn imports use stable playback URLs resolved only for published manual chapters into short-lived private-storage redirects; web uses its current origin and installed shells keep the hosted URL, so preview playback works without expiring catalog addresses.
 - Remote live control room: Preview/Program sync through owner-or-regie RPC `push_live_control` with per-room versions; the preacher's device alone renders and broadcasts, so a remote operator never needs camera access.
