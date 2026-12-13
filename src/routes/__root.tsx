@@ -177,7 +177,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('bible-light.theme');document.documentElement.classList.toggle('dark',t!=='light');if(sessionStorage.getItem('bible-light.splash'))document.documentElement.setAttribute('data-splash-seen','1')}catch(e){}",
+              "try{var t=localStorage.getItem('bible-light.theme');document.documentElement.classList.toggle('dark',t!=='light');if(localStorage.getItem('bible-light.opening-completed')==='1')document.documentElement.setAttribute('data-splash-seen','1')}catch(e){}",
           }}
         />
         <style

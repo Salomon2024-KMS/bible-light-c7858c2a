@@ -57,7 +57,7 @@ use the editor.
 - Meditation owns the device MediaSession while playing or buffering; speech reading must not overwrite it, so notification titles and controls remain attached to the music.
 - Private meditation playback allows one automatic link refresh per explicit play attempt for network/source errors, never decode errors; a single metadata handler restores position without accumulating listeners.
 - Keep installed splash icon backgrounds aligned with the splash design token; feather only the outer image edges to preserve the original logo without a visible square.
-- The splash is server-rendered visible and hidden by an early inline script flag (`data-splash-seen`) on repeat visits in the same session; this prevents the home page flashing before the splash. Web fonts load non-blocking (`data-font-async`) so first paint is never delayed.
+- Opening uses the media clock and persistent `bible-light.opening-completed` / early `data-splash-seen` flag to avoid repeats and flashes; blocked audio needs a touch, reduced motion stays static. Web fonts load non-blocking (`data-font-async`) so first paint is never delayed.
 - Public community statistics use the fixed `community_stats_summary` aggregate function through a publishable client; the handler never reads private activity rows, and its strict output schema permits only totals and anonymous aliases.
 
 - Guest personal rows are claimed for the first signed-in account and transferred idempotently through the authenticated client; failed transfers stay visible only to that account, preventing disappearance and cross-account imports.

@@ -19,6 +19,18 @@ export type LocaleCode = (typeof locales)[number]["code"];
 export const defaultLocale: LocaleCode = "fr";
 
 const fr = {
+  "splash.title": "Bienvenue sur Bible Light",
+  "splash.signature": "UNE RENCONTRE AVEC LA LUMIÈRE",
+  "splash.initializing": "Initialisation de la Parole…",
+  "splash.light": "La Lumière brille dans les ténèbres…",
+  "splash.creation": "Que la Lumière soit !",
+  "splash.welcome": "Bienvenue dans la Parole",
+  "splash.firstVisit": "Votre première rencontre",
+  "splash.start": "Toucher pour commencer avec le son",
+  "splash.pause": "Mettre en pause",
+  "splash.resume": "Reprendre l’introduction",
+  "splash.continueSilent": "Commencer l’animation sans son",
+  "splash.unavailable": "La musique n’est pas disponible. L’animation reste accessible.",
   "tile.dictionary": "Dictionnaire",
   "tile.journal": "Journal & Prières",
   "tile.generals": "Généraux de Dieu",
@@ -1663,6 +1675,18 @@ export type TranslationKey = keyof typeof fr;
 type Dict = Partial<Record<TranslationKey, string>>;
 
 const en: Dict = {
+  "splash.title": "Welcome to Bible Light",
+  "splash.signature": "AN ENCOUNTER WITH THE LIGHT",
+  "splash.initializing": "Initializing the Word…",
+  "splash.light": "The Light shines in the darkness…",
+  "splash.creation": "Let there be Light!",
+  "splash.welcome": "Welcome to the Word",
+  "splash.firstVisit": "Your first encounter",
+  "splash.start": "Tap to begin with sound",
+  "splash.pause": "Pause",
+  "splash.resume": "Resume introduction",
+  "splash.continueSilent": "Begin the animation without sound",
+  "splash.unavailable": "The music is unavailable. The animation remains accessible.",
   "tile.dictionary": "Dictionary",
   "tile.journal": "Journal & Prayers",
   "tile.generals": "God’s Generals",

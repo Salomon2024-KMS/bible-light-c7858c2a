@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { openingCaption, openingCompleted, openingProgress, SPLASH_DURATION, SPLASH_KEY } from "../components/layout/splash-policy";
+
+describe("mandatory first visit opening", () => {
+  it("fills only at the end of the soundtrack", () => {
+    expect(openingProgress(0)).toBe(0);
+    expect(openingProgress(SPLASH_DURATION / 2)).toBe(50);
+    expect(openingProgress(11.5)).toBeLessThan(100);
+    expect(openingProgress(SPLASH_DURATION)).toBe(100);
+    expect(openingProgress(99)).toBe(100);
+    expect(openingProgress(-1)).toBe(0);
+  });
+  it("changes the four captions at the agreed times", () => {
+    expect(openingCaption(0)).toBe("splash.initializing");
+    expect(openingCaption(3.5)).toBe("splash.light");
+    expect(openingCaption(8.5)).toBe("splash.creation");
+    expect(openingCaption(11.5)).toBe("splash.welcome");
+  });
+  it("requires the permanent completion marker, not a previous session visit", () => {
+    expect(openingCompleted({ getItem: () => null })).toBe(false);
+    expect(openingCompleted({ getItem: key => key === SPLASH_KEY ? "1" : null })).toBe(true);
+    expect(openingCompleted({ getItem: () => "0" })).toBe(false);
+  });
+});
