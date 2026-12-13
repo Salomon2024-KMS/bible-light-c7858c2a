@@ -35,11 +35,12 @@ export function LiveChat({ roomId, displayName, userId }: { roomId: string | nul
           <div ref={list} className="flex-1 space-y-3 overflow-y-auto px-3 py-2 text-sm">
             {messages.length === 0 && <p className="text-muted-foreground">{t("live.chatEmpty")}</p>}
             {messages.map((m) => (
-              <article key={m.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2">
-                <UserAvatar src={m.avatar_url} size="sm" />
-                <div className="min-w-0 rounded-2xl bg-muted/70 px-3 py-1.5 backdrop-blur-sm">
-                  <p className={`truncate text-center text-xs font-semibold ${m.user_id === userId ? "text-gold" : "text-foreground/80"}`}>{m.display_name}</p>
-                  <p className="whitespace-pre-wrap break-words text-left">{m.body}</p>
+              <article key={m.id} className="flex items-start gap-2.5">
+                <UserAvatar src={m.avatar_url} name={m.display_name} size="sm" />
+                <div className="min-w-0 flex-1 text-left">
+                  <p className={`truncate text-xs font-bold ${m.user_id === userId ? "text-gold" : "text-foreground"}`}>{m.display_name}</p>
+                  <p className="whitespace-pre-wrap break-words text-foreground/90">{m.body}</p>
+                  <time dateTime={m.created_at} className="text-[11px] text-muted-foreground">{new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>
                 </div>
               </article>
             ))}

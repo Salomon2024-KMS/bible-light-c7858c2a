@@ -116,7 +116,14 @@ export function useLiveChat(roomId: string | null) {
     const { data: auth } = await supabase.auth.getSession();
     const meta = auth.session?.user.user_metadata ?? {};
     const pic = String(meta["avatar_url"] ?? meta["picture"] ?? "");
-    const avatar_url = /^https:\/\//.test(pic) && pic.length <= 1000 ? pic : null;
+    let avatar_url = /^https:\/\//.test(pic) && pic.length <= 1000 ? pic : null;
+    const email = auth.session?.user.email?.trim().toLowerCase();
+    if (!avatar_url && email) {
+      // Gravatar (SHA-256 of the e-mail): a 404 falls back to the coloured initial in UserAvatar.
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(email));
+      const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+      avatar_url = `https://gravatar.com/avatar/${hex}?s=96&d=404`;
+    }
     const { data, error } = await supabase.from("live_messages")
       .insert({ room_id: roomId, body: text, display_name: displayName, avatar_url })
       .select("id, user_id, display_name, avatar_url, body, created_at").single();
