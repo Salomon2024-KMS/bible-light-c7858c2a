@@ -1,0 +1,2 @@
+ALTER TABLE public.live_messages ADD COLUMN IF NOT EXISTS avatar_url text;
+ALTER TABLE public.live_messages ADD CONSTRAINT live_messages_avatar_url_check CHECK (avatar_url IS NULL OR (length(avatar_url) <= 1000 AND avatar_url ~ '^https://'));

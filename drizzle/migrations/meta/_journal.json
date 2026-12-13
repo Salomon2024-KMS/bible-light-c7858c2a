@@ -120,6 +120,13 @@
       "when": 1797162187300,
       "tag": "0016_live_active_audience",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797163088406,
+      "tag": "0017_live_messages_avatar",
+      "breakpoints": true
     }
   ]
 }

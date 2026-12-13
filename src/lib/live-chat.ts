@@ -3,7 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 export type LiveMember = { user_id: string; display_name: string; role: string };
-export type LiveMessage = { id: string; user_id: string; display_name: string; body: string; created_at: string };
+export type LiveMessage = { id: string; user_id: string; display_name: string; avatar_url?: string | null; body: string; created_at: string };
 
 /** Readable name for the audience list and chat: profile name, else the e-mail before "@". */
 export function liveDisplayName(user: Pick<User, "email" | "user_metadata"> | null | undefined) {
@@ -99,7 +99,7 @@ export function useLiveChat(roomId: string | null) {
   useEffect(() => {
     if (!roomId) return;
     let active = true;
-    void supabase.from("live_messages").select("id, user_id, display_name, body, created_at")
+    void supabase.from("live_messages").select("id, user_id, display_name, avatar_url, body, created_at")
       .eq("room_id", roomId).order("created_at", { ascending: false }).limit(200)
       .then(({ data }) => { if (active && data) setMessages(data.reverse()); });
     const channel = supabase.channel(`live-chat-${roomId}-${Math.random().toString(36).slice(2)}`)
@@ -113,9 +113,13 @@ export function useLiveChat(roomId: string | null) {
   const send = async (body: string, displayName: string) => {
     const text = body.trim().slice(0, 500);
     if (!roomId || !text) return;
+    const { data: auth } = await supabase.auth.getSession();
+    const meta = auth.session?.user.user_metadata ?? {};
+    const pic = String(meta["avatar_url"] ?? meta["picture"] ?? "");
+    const avatar_url = /^https:\/\//.test(pic) && pic.length <= 1000 ? pic : null;
     const { data, error } = await supabase.from("live_messages")
-      .insert({ room_id: roomId, body: text, display_name: displayName })
-      .select("id, user_id, display_name, body, created_at").single();
+      .insert({ room_id: roomId, body: text, display_name: displayName, avatar_url })
+      .select("id, user_id, display_name, avatar_url, body, created_at").single();
     if (error) throw error;
     setMessages((list) => (list.some((m) => m.id === data.id) ? list : [...list, data]));
   };

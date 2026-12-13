@@ -490,6 +490,7 @@ export type Database = {
       }
       live_messages: {
         Row: {
+          avatar_url: string | null
           body: string
           created_at: string
           display_name: string
@@ -499,6 +500,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_url?: string | null
           body: string
           created_at?: string
           display_name?: string
@@ -507,6 +509,7 @@ export type Database = {
           user_id?: string
         }
         Update: {
+          avatar_url?: string | null
           body?: string
           created_at?: string
           display_name?: string
