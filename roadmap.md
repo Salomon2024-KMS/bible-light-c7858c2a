@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Studio Live : Ouvrir dans un nouvel onglet réservé au navigateur ; présence vérifiée à 1280×1800 et 635×537, absence vérifiée avec Capacitor simulé. Site à republier ; Android non reconstruit, téléphone réel non testé.
+
 - [x] Studio Live : petit bouton Partager ouvrant les destinations d’envoi, sans bloc permanent ; options WhatsApp, copie réelle du lien et détails repliés vérifiés à 635×537 et 1280×1800. Partage natif conditionnel non essayé sur téléphone réel ; site à republier, applications non reconstruites.
 
 - [x] Studio Live : nom sous Démarrer et partage regroupés dans Gestion de la diffusion ; Light AI masqué seulement dans le Studio. Parcours vérifiés à 635×537 et 1280×1800, Light AI conservé sur Accueil. Site à republier ; applications installées non mises à jour.

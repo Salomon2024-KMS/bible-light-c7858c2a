@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useQuery } from "@tanstack/react-query";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/hooks/useAuth";
+import { isMobileApp } from "@/lib/mobile-app";
 import { startLiveBroadcast } from "@/lib/live-video";
 import { ensureLiveRoom, setLiveRoomOnAir, liveShareUrl, type LiveRoom } from "@/lib/live-room";
 import { DEFAULT_TR, booksQuery, chapterQuery, translationsQuery, stripTags } from "@/lib/bible";
@@ -291,7 +292,7 @@ function LiveStudio() {
                     <Button className="w-full" variant="outline" onClick={() => toggle("audio")}>{micOn ? <MicOff /> : <Mic />}{t(micOn ? "live.muteMic" : "live.unmuteMic")}</Button>
                     <Button className="w-full" variant="outline" onClick={() => { const next = facing === "user" ? "environment" : "user"; setFacing(next); void startCamera(next); }}><RefreshCw />{t("live.switchCamera")}</Button>
                   </>}
-                  <Button asChild variant="ghost" className="w-full"><a href="/projection/studio" target="_blank" rel="noopener noreferrer"><ExternalLink />{t("live.newTab")}</a></Button>
+                  <ClientOnly>{!isMobileApp && <Button asChild variant="ghost" className="w-full"><a href="/projection/studio" target="_blank" rel="noopener noreferrer"><ExternalLink />{t("live.newTab")}</a></Button>}</ClientOnly>
                 </div>
               </PopoverContent>
             </Popover>}
