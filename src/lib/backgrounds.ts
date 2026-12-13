@@ -59,7 +59,7 @@ export const exclusiveBackgrounds = (cat?: BgCategory): Background[] =>
   }));
 
 
-/** Curated BIBLE LIGHT photo collection (cleaned, deduplicated, HD-compressed). */
+/** Online worship backgrounds (text-free, no event flyers, CDN-hosted HD + thumbnails). */
 const COLLECTION = collection as { id: string; cat: BgCategory; full: string; thumb: string }[];
 const ONLINE_IDS = new Set(COLLECTION.map((image) => image.id));
 

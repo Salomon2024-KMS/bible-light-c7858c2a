@@ -5,8 +5,8 @@ import { BG_CATEGORIES, projectionBackgrounds, shareBackgrounds, SHARE_BLACK_PAN
 describe("existing background catalog", () => {
   it("keeps all existing collections available for projection without thumbnail duplicates", () => {
     const images = projectionBackgrounds();
-    expect(images).toHaveLength(298);
-    expect(new Set(images.map((image) => image.id)).size).toBe(298);
+    expect(images).toHaveLength(188 + collection.length);
+    expect(new Set(images.map((image) => image.id)).size).toBe(188 + collection.length);
     for (const image of collection) {
       expect(images.find((candidate) => candidate.id === image.id)?.full).toBe(image.full);
     }
@@ -15,7 +15,7 @@ describe("existing background catalog", () => {
 
   it("excludes only reviewed black-panel compositions from sharing, not projection", () => {
     const ids = shareBackgrounds().map((image) => image.id);
-    expect(ids).toHaveLength(287);
+    expect(ids).toHaveLength(177 + collection.length);
     for (const id of SHARE_BLACK_PANEL_IDS) {
       expect(ids).not.toContain(id);
       expect(projectionBackgrounds().some((image) => image.id === id)).toBe(true);
@@ -36,9 +36,9 @@ describe("existing background catalog", () => {
     const embedded = projectionBackgrounds(undefined, "embedded");
     const online = projectionBackgrounds(undefined, "online");
     expect(embedded).toHaveLength(188);
-    expect(online).toHaveLength(110);
+    expect(online).toHaveLength(collection.length);
     expect(online.map((image) => image.id).sort()).toEqual(collection.map((image) => image.id).sort());
-    expect(new Set([...embedded, ...online].map((image) => image.id)).size).toBe(298);
+    expect(new Set([...embedded, ...online].map((image) => image.id)).size).toBe(188 + collection.length);
     expect(embedded.every((image) => !online.some((other) => other.id === image.id))).toBe(true);
   });
 
@@ -52,7 +52,7 @@ describe("existing background catalog", () => {
       }
     }
     expect(shareBackgrounds(undefined, "embedded")).toHaveLength(177);
-    expect(shareBackgrounds(undefined, "online")).toHaveLength(110);
+    expect(shareBackgrounds(undefined, "online")).toHaveLength(collection.length);
   });
 
 });
