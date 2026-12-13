@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Cartes de playlists Light film : accueil limité aux sept playlists, vue dédiée des vidéos ordonnées, retour et lecture de la première vidéo ; conserver tous les films.
+- [x] Cartes de playlists Light film : sept cartes, vues dédiées des 33 vidéos, retour, ouverture du lecteur et commandes précédent/suivant vérifiés à 1280×1800 et 507×537 ; miniatures Drive corrigées et chargées (certaines images fournies par Drive sont noires). Les 34 vidéos du catalogue conservées, dont le film enfants dans Superbook. Lecture complète externe et applications installées non testées ; site à republier.
 
 - [x] Playlists Light film : sept playlists ordonnées, film pour enfants déplacé dans Superbook, aucun film supprimé ; liste, suivant/précédent, limites et fermeture vérifiés dans l’aperçu à 1280, 390 et 763 px. Quatre tests réussis. Lecture complète des vidéos externes et applications installées non testées ; site à republier.
 

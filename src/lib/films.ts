@@ -41,6 +41,6 @@ export const FILMS: Film[] = [
 
 export const FILM_SECTIONS: FilmSection[] = ["chosen1", "marche", "rivka", "commandments", "ot", "jesus", "nt"];
 export const filmThumb = (id: string, drive?: boolean) =>
-  drive ? `https://drive.google.com/thumbnail?id=${id}&sz=w640` : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  drive ? `https://lh3.googleusercontent.com/d/${id}=w640` : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 export const filmEmbed = (id: string, drive?: boolean) =>
   drive ? `https://drive.google.com/file/d/${id}/preview` : `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;

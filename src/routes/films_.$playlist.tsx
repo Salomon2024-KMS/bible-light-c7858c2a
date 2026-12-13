@@ -45,7 +45,7 @@ function PlaylistPage() {
         <ArrowLeft className="size-4" />{t("films.backPlaylists")}
       </Link>
       {cover && <section className="card-premium overflow-hidden">
-        <img src={filmThumb(cover.id, cover.drive)} alt="" width={640} height={360} fetchPriority="high" className="aspect-video w-full object-cover" />
+        <img src={filmThumb(cover.id, cover.drive)} referrerPolicy="no-referrer" alt="" width={640} height={360} fetchPriority="high" className="aspect-video w-full object-cover" />
         <div className="space-y-3 p-4">
           <h2 className="font-display text-xl font-semibold">{title}</h2>
           <p className="text-xs text-muted-foreground">{t("films.online")}</p>
@@ -60,7 +60,7 @@ function PlaylistPage() {
           <button type="button" onClick={() => setPlaying(film)} aria-label={`${t("films.watch")} : ${film.title}`}
             className="grid w-full grid-cols-[1.25rem_6rem_minmax(0,1fr)] items-center gap-2 rounded-xl border border-border p-2 text-left focus-visible:outline-2 focus-visible:outline-ring">
             <span className="text-center text-xs text-muted-foreground">{index + 1}</span>
-            <img src={filmThumb(film.id, film.drive)} alt="" width={160} height={90} loading="lazy" className="aspect-video w-full rounded-md object-cover" />
+            <img src={filmThumb(film.id, film.drive)} referrerPolicy="no-referrer" alt="" width={160} height={90} loading="lazy" className="aspect-video w-full rounded-md object-cover" />
             <span className="min-w-0">
               <span className="line-clamp-3 block text-sm font-semibold">{film.title}</span>
               <span className="mt-1 block text-xs text-muted-foreground">{film.duration}</span>

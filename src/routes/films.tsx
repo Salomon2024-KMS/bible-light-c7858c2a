@@ -39,7 +39,7 @@ function FilmsPage() {
               <div className="mx-1 h-1 rounded-t-lg bg-muted" />
               <div className="card-premium overflow-hidden">
                 <span className="relative block aspect-video bg-muted">
-                  <img src={filmThumb(cover.id, cover.drive)} alt="" width={640} height={360}
+                  <img src={filmThumb(cover.id, cover.drive)} referrerPolicy="no-referrer" alt="" width={640} height={360}
                     loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"}
                     className="size-full object-cover" />
                   <span className="absolute bottom-0 inset-x-0 flex items-center justify-end gap-1 bg-background/90 px-2 py-1 text-xs font-medium">
