@@ -10,6 +10,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import type { TranslationKey } from "@/i18n/locales";
 import { booksQuery, chapterQuery, DEFAULT_TR, refLabel, stripTags, type Book } from "@/lib/bible";
 import { chapterEntitiesQuery, chapterStrongsQuery, chapterXrefsQuery, formatYear } from "@/lib/encyclo";
+import { biblicalName } from "@/lib/biblical-names";
 import { useCommentary, type CommentarySourceId } from "@/lib/commentary-local";
 import { CommentaryPicker } from "@/components/bible/CommentaryPicker";
 import { createThread } from "@/lib/ai-threads";
@@ -137,20 +138,20 @@ function XrefsTab({ b, c, books }: { b: number; c: number; books: Book[] | undef
 }
 
 function EntitiesTab({ b, c, mode }: { b: number; c: number; mode: "context" | "people" | "places" | "timeline" }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { data } = useQuery(chapterEntitiesQuery(b, c));
   if (!data) return <p className="text-sm text-muted-foreground">{t("common.loading")}</p>;
   const people = (
     <div className="flex flex-wrap gap-2">
       {data.people.map((p) => (
-        <Link key={p.slug} to="/personnages/$slug" params={{ slug: p.slug }} className="rounded-full border border-border px-3 py-1 text-sm hover:border-gold">{p.name}</Link>
+        <Link key={p.slug} to="/personnages/$slug" params={{ slug: p.slug }} className="rounded-full border border-border px-3 py-1 text-sm hover:border-gold">{biblicalName(p.name, locale)}</Link>
       ))}
     </div>
   );
   const places = (
     <div className="flex flex-wrap gap-2">
       {data.places.map((p) => (
-        <Link key={p.slug} to="/lieux/$slug" params={{ slug: p.slug }} className="rounded-full border border-border px-3 py-1 text-sm hover:border-gold">{p.name}</Link>
+        <Link key={p.slug} to="/lieux/$slug" params={{ slug: p.slug }} className="rounded-full border border-border px-3 py-1 text-sm hover:border-gold">{biblicalName(p.name, locale)}</Link>
       ))}
     </div>
   );

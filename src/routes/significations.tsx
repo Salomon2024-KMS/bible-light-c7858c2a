@@ -6,6 +6,7 @@ import { AppScreen } from "@/components/layout/AppScreen";
 import { PageLoader } from "@/components/layout/PageLoader";
 import { useI18n } from "@/i18n/I18nProvider";
 import { peopleMeaningsQuery, placeMeaningsQuery, type MeaningRow } from "@/lib/encyclo";
+import { biblicalName, matchesBiblicalName } from "@/lib/biblical-names";
 
 export const Route = createFileRoute("/significations")({
   staticData: { sitemap: true },
@@ -38,9 +39,8 @@ function MeaningsPage() {
 
   const source = tab === "people" ? people.data : places.data;
   const shownAll = useMemo(() => {
-    const needle = q.trim().toLowerCase();
     return (source ?? [])
-      .filter((r) => meaningOf(r).trim() && (!needle || r.name.toLowerCase().includes(needle)))
+      .filter((r) => meaningOf(r).trim() && matchesBiblicalName(r.name, q))
       .sort((a, b) => b.verse_count - a.verse_count);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source, q, locale]);
@@ -95,7 +95,7 @@ function MeaningsPage() {
               <li key={r.slug}>
                 <Link to={to} params={{ slug: r.slug }} className="block px-4 py-3 transition hover:text-gold">
                   <span className="flex items-baseline justify-between gap-3">
-                    <span className="font-display text-lg">{r.name}</span>
+                    <span className="font-display text-lg">{biblicalName(r.name, locale)}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">{r.verse_count} {t("people.mentions")}</span>
                   </span>
                   <span className="mt-0.5 block text-sm italic text-gold">« {meaningOf(r)} »</span>

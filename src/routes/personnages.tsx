@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatYear, peopleSearchQuery } from "@/lib/encyclo";
+import { biblicalName } from "@/lib/biblical-names";
 
 export const Route = createFileRoute("/personnages")({
   staticData: { sitemap: true },
@@ -33,7 +34,7 @@ function PeoplePage() {
         {data?.map((p) => (
           <li key={p.slug}>
             <Link to="/personnages/$slug" params={{ slug: p.slug }} className="flex items-baseline gap-3 px-4 py-3">
-              <span className="font-display text-lg">{p.name}</span>
+              <span className="font-display text-lg">{biblicalName(p.name, locale)}</span>
               <span className="text-xs text-muted-foreground">
                 {p.birth_year != null ? `${formatYear(p.birth_year, t("timeline.bc"), t("timeline.ad"))} – ${formatYear(p.death_year, t("timeline.bc"), t("timeline.ad"))}` : ""}
               </span>

@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { kvGet } from "@/lib/offline";
+import { matchesBiblicalName } from "@/lib/biblical-names";
 const offline = () => typeof navigator !== "undefined" && !navigator.onLine;
 
 export type Person = {
@@ -18,20 +19,26 @@ export const formatYear = (y: number | null | undefined, bc: string, ad: string)
 
 export const peopleSearchQuery = (q: string) =>
   queryOptions({
-    queryKey: ["people", "search", q],
+    queryKey: ["people", "search", "bilingual-v1"],
     queryFn: async () => {
       const local = async () => {
         const all = (await kvGet<Person[]>("people")) ?? [];
-        const n = q.trim().toLowerCase();
-        return all.filter((p) => !n || p.name.toLowerCase().includes(n)).sort((a, b) => b.verse_count - a.verse_count).slice(0, 60);
+        return all.sort((a, b) => b.verse_count - a.verse_count);
       };
       if (offline()) { const l = await local(); if (l.length) return l; }
-      let r = supabase.from("people").select("slug,name,gender,birth_year,death_year,verse_count,name_meaning,name_meaning_fr").order("verse_count", { ascending: false }).limit(60);
-      if (q.trim()) r = r.ilike("name", `%${q.trim()}%`);
-      const { data, error } = await r;
-      if (error) { const l = await local(); if (l.length) return l; throw error; }
-      return data as Pick<Person, "slug" | "name" | "gender" | "birth_year" | "death_year" | "verse_count" | "name_meaning" | "name_meaning_fr">[];
+      const rows: Pick<Person, "slug" | "name" | "gender" | "birth_year" | "death_year" | "verse_count" | "name_meaning" | "name_meaning_fr">[] = [];
+      // Cache the complete lightweight index once; filtering never sends French text to an English-only column.
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await supabase.from("people")
+          .select("slug,name,gender,birth_year,death_year,verse_count,name_meaning,name_meaning_fr")
+          .order("verse_count", { ascending: false }).order("slug").range(from, from + 999);
+        if (error) { const l = await local(); if (l.length) return l; throw error; }
+        rows.push(...(data ?? []));
+        if (!data || data.length < 1000) break;
+      }
+      return rows;
     },
+    select: (rows) => rows.filter((person) => matchesBiblicalName(person.name, q)).slice(0, 60),
   });
 
 export const personQuery = (slug: string) =>

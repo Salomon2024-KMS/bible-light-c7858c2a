@@ -7,6 +7,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import type { TranslationKey } from "@/i18n/locales";
 import { booksQuery, DEFAULT_TR, refLabel } from "@/lib/bible";
 import { formatYear, personQuery } from "@/lib/encyclo";
+import { biblicalName } from "@/lib/biblical-names";
 
 export const Route = createFileRoute("/personnages_/$slug")({
   staticData: { sitemap: false },
@@ -40,13 +41,13 @@ function PersonPage() {
     ["people.father", p.father], ["people.mother", p.mother], ["people.partners", p.partners], ["people.siblings", p.siblings], ["people.children", p.children],
   ];
   return (
-    <AppScreen title={p.name} subtitle={`${p.verse_count} ${t("people.mentions")}`} action={<Link to="/personnages" className="text-sm text-gold">{t("common.back")}</Link>}>
+    <AppScreen title={biblicalName(p.name, locale)} subtitle={`${p.verse_count} ${t("people.mentions")}`} action={<Link to="/personnages" className="text-sm text-gold">{t("common.back")}</Link>}>
       <NameMeaning en={p.name_meaning ?? null} fr={p.name_meaning_fr ?? null} />
       <section className="card-premium grid grid-cols-2 gap-3 p-4 text-sm">
         <h2 className="col-span-2 font-display text-lg">{t("people.identity")}</h2>
         {p.birth_year != null && <div><div className="text-xs text-muted-foreground">{t("people.born")}</div>{y(p.birth_year)}</div>}
         {p.death_year != null && <div><div className="text-xs text-muted-foreground">{t("people.died")}</div>{y(p.death_year)}</div>}
-        {p.also_called?.length ? <div className="col-span-2"><div className="text-xs text-muted-foreground">{t("people.also")}</div>{p.also_called.join(", ")}</div> : null}
+        {p.also_called?.length ? <div className="col-span-2"><div className="text-xs text-muted-foreground">{t("people.also")}</div>{p.also_called.map((name) => biblicalName(name, locale)).join(", ")}</div> : null}
       </section>
 
       {fam.some(([, v]) => v?.length) && (
@@ -56,7 +57,7 @@ function PersonPage() {
             <div key={k} className="flex flex-wrap items-baseline gap-2">
               <span className="w-28 shrink-0 text-xs text-muted-foreground">{t(k)}</span>
               {v!.map((s) => (
-                <Link key={s} to="/personnages/$slug" params={{ slug: s }} className="rounded-full border border-border px-2.5 py-0.5 hover:border-gold">{nameOf[s] ?? s}</Link>
+                <Link key={s} to="/personnages/$slug" params={{ slug: s }} className="rounded-full border border-border px-2.5 py-0.5 hover:border-gold">{biblicalName(nameOf[s] ?? s, locale)}</Link>
               ))}
             </div>
           ))}

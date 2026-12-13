@@ -7,6 +7,7 @@ import { NameMeaning } from "@/components/study/NameMeaning";
 import { useI18n } from "@/i18n/I18nProvider";
 import { booksQuery, DEFAULT_TR, refLabel } from "@/lib/bible";
 import { placeQuery } from "@/lib/encyclo";
+import { biblicalName } from "@/lib/biblical-names";
 
 export const Route = createFileRoute("/lieux_/$slug")({
   staticData: { sitemap: false },
@@ -36,7 +37,7 @@ function PlacePage() {
   if (!data) return <AppScreen title={t("places.title")}><p className="text-muted-foreground">{t("study.no_data")}</p></AppScreen>;
   const { place: p, verses } = data;
   return (
-    <AppScreen title={p.name} subtitle={[p.feature_type, p.comment].filter(Boolean).join(" · ")} action={<Link to="/lieux" className="text-sm text-gold">{t("common.back")}</Link>}>
+    <AppScreen title={biblicalName(p.name, locale)} subtitle={[p.feature_type, p.comment].filter(Boolean).join(" · ")} action={<Link to="/lieux" className="text-sm text-gold">{t("common.back")}</Link>}>
       <NameMeaning en={p.name_meaning ?? null} fr={p.name_meaning_fr ?? null} />
       {p.lat != null && <PlaceMap places={[p]} focus={p} height={260} />}
       {p.description && <p className="card-premium p-4 text-sm leading-relaxed text-muted-foreground">{p.description}</p>}

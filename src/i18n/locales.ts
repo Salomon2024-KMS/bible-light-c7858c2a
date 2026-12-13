@@ -1156,7 +1156,7 @@ const fr = {
   "study.study_btn": "Étudier",
   "people.title": "Personnages",
   "people.subtitle": "Encyclopédie des personnages bibliques",
-  "people.search": "Rechercher un personnage (nom anglais)…",
+  "people.search": "Rechercher un personnage…",
   "people.father": "Père",
   "people.mother": "Mère",
   "people.children": "Enfants",

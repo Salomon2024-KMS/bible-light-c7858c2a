@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { useI18n } from "@/i18n/I18nProvider";
+import { biblicalName } from "@/lib/biblical-names";
 
 type Pt = { slug: string; name: string; lat: number | null; lon: number | null };
 
@@ -7,6 +9,7 @@ type Pt = { slug: string; name: string; lat: number | null; lon: number | null }
 export function PlaceMap({ places, focus, height = 380 }: { places: Pt[]; focus?: Pt | undefined; height?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  const { locale } = useI18n();
   useEffect(() => {
     let map: import("leaflet").Map | undefined;
     let cancelled = false;
@@ -26,7 +29,7 @@ export function PlaceMap({ places, focus, height = 380 }: { places: Pt[]; focus?
         const isFocus = focus?.slug === p.slug;
         L.circleMarker([p.lat, p.lon], { radius: isFocus ? 9 : 5, color: gold, fillColor: gold, fillOpacity: isFocus ? 0.9 : 0.6, weight: 1 })
           .addTo(map!)
-          .bindTooltip(p.name)
+          .bindTooltip(biblicalName(p.name, locale))
           .on("click", () => navigate({ to: "/lieux/$slug", params: { slug: p.slug } }));
       });
     })();
@@ -34,6 +37,6 @@ export function PlaceMap({ places, focus, height = 380 }: { places: Pt[]; focus?
       cancelled = true;
       map?.remove();
     };
-  }, [places, focus, navigate]);
+  }, [places, focus, navigate, locale]);
   return <div ref={ref} style={{ height }} className="z-0 w-full overflow-hidden rounded-2xl border border-border" />;
 }
