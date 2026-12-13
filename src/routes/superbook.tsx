@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { useState } from "react";
-import { Play, X } from "lucide-react";
+import { Play } from "lucide-react";
+import { FilmPlaylistPlayer } from "@/components/FilmPlaylistPlayer";
 import { useI18n } from "@/i18n/I18nProvider";
-import { filmEmbed, filmThumb } from "@/lib/films";
+import { FILMS, filmThumb } from "@/lib/films";
 import { SUPERBOOK_EPISODES, SUPERBOOK_MARATHONS } from "@/lib/superbook";
 
 type Item = { id: string; title: string; duration: string; label?: string };
@@ -26,9 +27,12 @@ export const Route = createFileRoute("/superbook")({
 function SuperbookPage() {
   const { t } = useI18n();
   const [playing, setPlaying] = useState<Item | null>(null);
+  const [playlist, setPlaylist] = useState<Item[]>([]);
+  const [playlistLabel, setPlaylistLabel] = useState("");
   const seasons = [1, 2, 3];
-  const card = (item: Item) => (
-    <button key={item.id} type="button" onClick={() => setPlaying(item)} aria-label={`${t("films.watch")} : ${item.title}`} className="card-premium overflow-hidden text-left">
+  const childrenFilms = FILMS.filter((film) => film.section === "kids");
+  const card = (item: Item, items: Item[], label: string) => (
+    <button key={item.id} type="button" onClick={() => { setPlaying(item); setPlaylist(items); setPlaylistLabel(label); }} aria-label={`${t("films.watch")} : ${item.title}`} className="card-premium overflow-hidden text-left">
       <span className="relative block aspect-video bg-muted">
         <img src={filmThumb(item.id)} alt="" loading="lazy" className="size-full object-cover" />
         <span className="absolute inset-0 flex items-center justify-center">
@@ -45,28 +49,24 @@ function SuperbookPage() {
   return (
     <AppScreen title={t("tile.superbook")} subtitle={t("space.superbook.hint")}>
       {playing && (
-        <div className="fixed inset-0 z-[200] flex flex-col bg-black" role="dialog" aria-label={playing.title}>
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 p-3 text-white">
-            <p className="truncate font-semibold">{playing.title}</p>
-            <button type="button" onClick={() => setPlaying(null)} aria-label={t("films.close")} className="rounded-full bg-white/15 p-2"><X className="size-5" /></button>
-          </div>
-          <div className="flex flex-1 items-center justify-center">
-            <iframe src={filmEmbed(playing.id)} title={playing.title} className="aspect-video w-full max-h-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
-          </div>
-        </div>
+        <FilmPlaylistPlayer playing={playing} items={playlist} label={playlistLabel} onSelect={setPlaying} onClose={() => setPlaying(null)} />
       )}
       <p className="mb-4 text-xs text-muted-foreground">{t("films.online")}</p>
+      <section className="mb-6">
+        <h2 className="mb-3 font-display text-lg font-semibold">{t("superbook.films")}</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{childrenFilms.map((film) => card(film, childrenFilms, t("superbook.films")))}</div>
+      </section>
       {seasons.map((s) => (
         <section key={s} className="mb-6">
           <h2 className="mb-3 font-display text-lg font-semibold">{t("superbook.season")} {s}</h2>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {SUPERBOOK_EPISODES.filter((e) => e.season === s).map((e) => card({ ...e, label: `${t("superbook.episode")} ${e.episode}` }))}
+            {SUPERBOOK_EPISODES.filter((e) => e.season === s).map((e) => card({ ...e, label: `${t("superbook.episode")} ${e.episode}` }, SUPERBOOK_EPISODES.filter((e) => e.season === s), `${t("superbook.season")} ${s}`))}
           </div>
         </section>
       ))}
       <section className="mb-6">
         <h2 className="mb-3 font-display text-lg font-semibold">{t("superbook.marathons")}</h2>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{SUPERBOOK_MARATHONS.map((m) => card(m))}</div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{SUPERBOOK_MARATHONS.map((m) => card(m, SUPERBOOK_MARATHONS, t("superbook.marathons")))}</div>
       </section>
     </AppScreen>
   );

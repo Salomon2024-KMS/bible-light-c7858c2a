@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Playlists Light film : sept playlists ordonnées, film pour enfants déplacé dans Superbook, aucun film supprimé ; liste, suivant/précédent, limites et fermeture vérifiés dans l’aperçu à 1280, 390 et 763 px. Quatre tests réussis. Lecture complète des vidéos externes et applications installées non testées ; site à republier.
+
 - [x] Light film : ajout des huit épisodes The Chosen — Saison 1 depuis le dossier Drive fourni, dans une rubrique dédiée ; les 26 films existants conservés sans aucune modification. Affichage des huit cartes et ouverture/fermeture du lecteur Drive des épisodes 1, 6 et 8 vérifiés dans l’aperçu ; lecture vidéo complète et applications installées non testées. Site à republier.
 
 - [x] Galerie visuelle Studio Live : dialogue de photos et couleurs partagé pour Préparation et Attente, avec catégories et images personnelles ; chargement réel des miniatures, filtre, sélection et indépendance des deux choix vérifiés à 1280, 635 et 390 px. Applications installées à reconstruire lors de leur prochaine livraison.
