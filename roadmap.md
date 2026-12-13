@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Cartes de playlists Light film : accueil limité aux sept playlists, vue dédiée des vidéos ordonnées, retour et lecture de la première vidéo ; conserver tous les films.
+
 - [x] Playlists Light film : sept playlists ordonnées, film pour enfants déplacé dans Superbook, aucun film supprimé ; liste, suivant/précédent, limites et fermeture vérifiés dans l’aperçu à 1280, 390 et 763 px. Quatre tests réussis. Lecture complète des vidéos externes et applications installées non testées ; site à republier.
 
 - [x] Light film : ajout des huit épisodes The Chosen — Saison 1 depuis le dossier Drive fourni, dans une rubrique dédiée ; les 26 films existants conservés sans aucune modification. Affichage des huit cartes et ouverture/fermeture du lecteur Drive des épisodes 1, 6 et 8 vérifiés dans l’aperçu ; lecture vidéo complète et applications installées non testées. Site à republier.

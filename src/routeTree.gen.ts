@@ -59,6 +59,7 @@ import { Route as EtudeGuideRouteImport } from './routes/etude_.guide'
 import { Route as EtudeModelesRouteImport } from './routes/etude_.modeles'
 import { Route as EtudePlanRouteImport } from './routes/etude_.plan'
 import { Route as EtudeVersetRouteImport } from './routes/etude_.verset'
+import { Route as FilmsPlaylistRouteImport } from './routes/films_.$playlist'
 import { Route as IaThreadIdRouteImport } from './routes/ia_.$threadId'
 import { Route as LieuxSlugRouteImport } from './routes/lieux_.$slug'
 import { Route as LiveIndexRouteImport } from './routes/live.index'
@@ -329,6 +330,11 @@ const EtudeVersetRoute = EtudeVersetRouteImport.update({
   path: '/etude/verset',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FilmsPlaylistRoute = FilmsPlaylistRouteImport.update({
+  id: '/films_/$playlist',
+  path: '/films/$playlist',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IaThreadIdRoute = IaThreadIdRouteImport.update({
   id: '/ia_/$threadId',
   path: '/ia/$threadId',
@@ -477,6 +483,7 @@ export interface FileRoutesByFullPath {
   '/etude/modeles': typeof EtudeModelesRoute
   '/etude/plan': typeof EtudePlanRoute
   '/etude/verset': typeof EtudeVersetRoute
+  '/films/$playlist': typeof FilmsPlaylistRoute
   '/ia/$threadId': typeof IaThreadIdRoute
   '/lieux/$slug': typeof LieuxSlugRoute
   '/live/$code': typeof LiveCodeRoute
@@ -548,6 +555,7 @@ export interface FileRoutesByTo {
   '/etude/modeles': typeof EtudeModelesRoute
   '/etude/plan': typeof EtudePlanRoute
   '/etude/verset': typeof EtudeVersetRoute
+  '/films/$playlist': typeof FilmsPlaylistRoute
   '/ia/$threadId': typeof IaThreadIdRoute
   '/lieux/$slug': typeof LieuxSlugRoute
   '/live/$code': typeof LiveCodeRoute
@@ -620,6 +628,7 @@ export interface FileRoutesById {
   '/etude_/modeles': typeof EtudeModelesRoute
   '/etude_/plan': typeof EtudePlanRoute
   '/etude_/verset': typeof EtudeVersetRoute
+  '/films_/$playlist': typeof FilmsPlaylistRoute
   '/ia_/$threadId': typeof IaThreadIdRoute
   '/lieux_/$slug': typeof LieuxSlugRoute
   '/live/$code': typeof LiveCodeRoute
@@ -693,6 +702,7 @@ export interface FileRouteTypes {
     | '/etude/modeles'
     | '/etude/plan'
     | '/etude/verset'
+    | '/films/$playlist'
     | '/ia/$threadId'
     | '/lieux/$slug'
     | '/live/$code'
@@ -764,6 +774,7 @@ export interface FileRouteTypes {
     | '/etude/modeles'
     | '/etude/plan'
     | '/etude/verset'
+    | '/films/$playlist'
     | '/ia/$threadId'
     | '/lieux/$slug'
     | '/live/$code'
@@ -835,6 +846,7 @@ export interface FileRouteTypes {
     | '/etude_/modeles'
     | '/etude_/plan'
     | '/etude_/verset'
+    | '/films_/$playlist'
     | '/ia_/$threadId'
     | '/lieux_/$slug'
     | '/live/$code'
@@ -907,6 +919,7 @@ export interface RootRouteChildren {
   EtudeModelesRoute: typeof EtudeModelesRoute
   EtudePlanRoute: typeof EtudePlanRoute
   EtudeVersetRoute: typeof EtudeVersetRoute
+  FilmsPlaylistRoute: typeof FilmsPlaylistRoute
   IaThreadIdRoute: typeof IaThreadIdRoute
   LieuxSlugRoute: typeof LieuxSlugRoute
   LiveCodeRoute: typeof LiveCodeRoute
@@ -1280,6 +1293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EtudeVersetRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/films_/$playlist': {
+      id: '/films_/$playlist'
+      path: '/films/$playlist'
+      fullPath: '/films/$playlist'
+      preLoaderRoute: typeof FilmsPlaylistRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ia_/$threadId': {
       id: '/ia_/$threadId'
       path: '/ia/$threadId'
@@ -1467,6 +1487,7 @@ const rootRouteChildren: RootRouteChildren = {
   EtudeModelesRoute: EtudeModelesRoute,
   EtudePlanRoute: EtudePlanRoute,
   EtudeVersetRoute: EtudeVersetRoute,
+  FilmsPlaylistRoute: FilmsPlaylistRoute,
   IaThreadIdRoute: IaThreadIdRoute,
   LieuxSlugRoute: LieuxSlugRoute,
   LiveCodeRoute: LiveCodeRoute,
