@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Statistiques personnelles : six cartes et jours cliquables, détails de lecture, études, mémorisation et plans ; quatre tests réussis, panneaux et détail quotidien vérifiés sur le compte du demandeur à 1280×1800 et 635×537. Notes/mémorisation/plans absents sur ce compte : destinations et affichage contrôlés avec réponses réseau de test, sans écriture. Site à republier ; Android et Windows non reconstruits ni testés.
+
 - [x] Quiz : confirmation neutre de 300 ms et passage automatique, corrections uniquement au bilan ; neuf tests réussis, deux parties perdues de dix questions sans répétition et annulation à la sortie vérifiées dans l’aperçu à 1280×1800 et 635×537. Historique par catégorie/héros limité à la session ouverte ; réserve épuisée, priorité aux questions les moins récentes. Site à republier ; applications installées non mises à jour ni testées.
 
 - [x] Couvertures Light film : miniatures Drive en couleur sélectionnées pour The Chosen et La Marche avec Jésus, cartes et couverture de playlist vérifiées dans l’aperçu sur ordinateur et petit écran ; six tests réussis, épisodes et ordre conservés. Site à republier ; applications installées non testées.

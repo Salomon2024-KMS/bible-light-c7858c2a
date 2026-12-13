@@ -31,6 +31,7 @@ use the editor.
 
 
 ## BIBLE LIGHT architecture rules
+- Stats share owner-scoped rows and UTC grouping to keep details accurate.
 - Studio preparation and standby use the shared LiveBackgroundPicker dialog and existing projection catalog; visual selection stays separate from taking preparation live.
 - Hymns and meditation claim the shared browser-safe music channel before playback or resume; ownership stops the previous engine and gates floating players and MediaSession updates, preventing overlapping music without coupling imports.
 - Home and study tool links use the shared `NavigationTile` component with labels outside the bounded icon squares so medallions, compact spacing and focus states stay consistent.
