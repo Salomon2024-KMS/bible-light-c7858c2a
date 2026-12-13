@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Studio Live : petit bouton Partager ouvrant les destinations d’envoi, sans bloc permanent ; options WhatsApp, copie réelle du lien et détails repliés vérifiés à 635×537 et 1280×1800. Partage natif conditionnel non essayé sur téléphone réel ; site à republier, applications non reconstruites.
+
 - [x] Studio Live : nom sous Démarrer et partage regroupés dans Gestion de la diffusion ; Light AI masqué seulement dans le Studio. Parcours vérifiés à 635×537 et 1280×1800, Light AI conservé sur Accueil. Site à republier ; applications installées non mises à jour.
 
 - [x] Noms bibliques : correspondances françaises partagées dans Significations, Personnages, Lieux, fiches, cartes et contexte des passages ; recherche bilingue sans accents. Trois tests et parcours réels Moïse/Salomon/Égypte/Jérusalem réussis à 1280×1800 et 635×537 ; signification de Jérusalem inchangée. Formes non répertoriées conservées sans traduction inventée. Site à republier ; Android/Windows non reconstruits ni testés.

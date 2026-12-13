@@ -56,6 +56,8 @@ function LiveStudio() {
   useEffect(() => { void loadProjectionMedia().then(setMedia).catch(() => {}); }, []);
   const [qr, setQr] = useState("");
   const [copied, setCopied] = useState(false);
+  const [canShare, setCanShare] = useState(false);
+  useEffect(() => { setCanShare(typeof navigator.share === "function"); }, []);
   const [spaceName, setSpaceName] = useState("");
   const [spaceSaved, setSpaceSaved] = useState(false);
   useEffect(() => { if (room) setSpaceName(room.title); }, [room?.id]);
@@ -250,33 +252,38 @@ function LiveStudio() {
                     </form>
                   )}
                 </div>
-                <div className="rounded-xl border border-border bg-card p-4">
-                  <h2 className="flex items-center gap-2 font-semibold"><Share2 size={18} />{t("live.share")}</h2>
-                  {roomError ? (
-                    <p className="mt-3 text-sm text-destructive" role="alert">{t("live.error")}</p>
-                  ) : !room ? (
-                    <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} />{t("live.preparing")}</p>
-                  ) : (
-                    <div className="mt-3 grid gap-3">
-
-                      <div>
-                        <p className="text-xs text-muted-foreground">{t("live.code")}</p>
-                        <p className="text-2xl font-semibold tracking-wider" data-testid="live-code">{room.code}</p>
-                        <p className="mt-1 text-sm text-muted-foreground" role="status">{onAir ? t("live.viewers").replace("{n}", String(viewers)) : t("live.readyHelp")}</p>
-                      </div>
-                      {qr && <img src={qr} width={180} height={180} alt={t("projection.remoteQr")} className="mx-auto rounded-md" />}
-                      <Input value={url} readOnly aria-label={t("projection.remoteLink")} onFocus={(event) => event.target.select()} />
-                      <Button variant="secondary" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true)).catch(() => {})}>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button size="sm" variant="outline"><Share2 size={16} />{t("live.shareButton")}</Button>
+                  </PopoverTrigger>
+                  <PopoverContent align="start" className="w-64 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-2">
+                    {roomError ? (
+                      <p className="text-sm text-destructive" role="alert">{t("live.error")}</p>
+                    ) : !room ? (
+                      <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><LoaderCircle className="animate-spin" size={16} />{t("live.preparing")}</p>
+                    ) : <>
+                      <Button className="w-full justify-start" variant="ghost" onClick={() => void navigator.clipboard.writeText(url).then(() => setCopied(true)).catch(() => {})}>
                         <Copy />{t(copied ? "projection.remoteCopied" : "projection.remoteCopy")}
                       </Button>
-                      <p className="text-xs text-muted-foreground">{t("live.inviteRegieHelp")}</p>
-                      <Button asChild variant="outline">
+                      <Button asChild className="w-full justify-start" variant="ghost">
                         <a href={`https://wa.me/?text=${encodeURIComponent(`${room.title} — ${t("live.code")} : ${room.code}\n${url}`)}`} target="_blank" rel="noreferrer">{t("live.whatsapp")}</a>
                       </Button>
-
-                    </div>
-                  )}
-                </div>
+                      {canShare && <Button className="w-full justify-start" variant="ghost" onClick={() => void navigator.share({ title: room.title, text: `${room.title} — ${t("live.code")} : ${room.code}`, url }).catch(() => {})}>
+                        <Share2 />{t("live.shareApps")}
+                      </Button>}
+                      <details className="text-sm">
+                        <summary className="cursor-pointer rounded-md px-3 py-2">{t("live.shareDetails")}</summary>
+                        <div className="mt-2 grid gap-2">
+                          <p className="text-xs text-muted-foreground">{t("live.code")}</p>
+                          <p className="font-semibold tracking-wider" data-testid="live-code">{room.code}</p>
+                          {qr && <img src={qr} width={180} height={180} alt={t("projection.remoteQr")} className="mx-auto rounded-md" />}
+                          <Input value={url} readOnly aria-label={t("projection.remoteLink")} onFocus={(event) => event.target.select()} />
+                          <p className="text-xs text-muted-foreground">{t("live.inviteRegieHelp")}</p>
+                        </div>
+                      </details>
+                    </>}
+                  </PopoverContent>
+                </Popover>
                 <div className="space-y-2">
                   <h2 className="text-xs font-semibold uppercase text-muted-foreground">{t("live.hardware")}</h2>
                   {!stream ? <Button className="w-full" variant="outline" onClick={() => void startCamera()}><Camera />{t("live.camera")}</Button> : <>
