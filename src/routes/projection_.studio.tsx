@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/hooks/useAuth";
+import { useStudioMedia } from "@/hooks/useStudioMedia";
 import { isMobileApp } from "@/lib/mobile-app";
 import { startLiveBroadcast } from "@/lib/live-video";
 import { ensureLiveRoom, setLiveRoomOnAir, liveShareUrl, type LiveRoom } from "@/lib/live-room";
@@ -67,11 +68,9 @@ function LiveStudio() {
     const { data } = await supabase.rpc("rename_live_room", { p_room: room.id, p_title: spaceName });
     if (data) { setRoom({ ...room, title: spaceName.trim() }); setSpaceSaved(true); }
   };
-  const [stream, setStream] = useState<MediaStream | null>(null);
-  const [camError, setCamError] = useState(false);
+  const { stream, camError, camOn, micOn, startCamera: acquireCamera, toggle } = useStudioMedia(ready && Boolean(user) && !remote);
   const [facing, setFacing] = useState<"user" | "environment">("user");
-  const [micOn, setMicOn] = useState(true);
-  const [camOn, setCamOn] = useState(true);
+  const startCamera = (mode = facing) => acquireCamera(mode);
   const [standby, setStandby] = useState<LiveScene>({ ...EMPTY_LIVE_SCENE, kind: "slide", text: t("live.defaultTitle") });
   const [preview, setPreview] = useState<LiveScene>(EMPTY_LIVE_SCENE);
   const [program, setProgram] = useState<{ scene: LiveScene; version: number; transition: LiveTransition }>({
@@ -162,10 +161,6 @@ function LiveStudio() {
     return () => { broadcast.current?.stop(); broadcast.current = null; };
   }, [room, onAir]);
 
-  const cameraRef = useRef<MediaStream | null>(null);
-  useEffect(() => { cameraRef.current = stream; }, [stream]);
-  useEffect(() => () => cameraRef.current?.getTracks().forEach((track) => track.stop()), []);
-
   const changeBroadcast = async () => {
     if (!room || busy) return;
     setBusy(true); setOutputError(false); setRoomError(false);
@@ -193,25 +188,6 @@ function LiveStudio() {
   const backgroundPicker = (target: "preview" | "standby", value: string) => (
     <LiveBackgroundPicker label={t(target === "preview" ? "projection.slideBackground" : "live.standbyBackground")} value={value} media={media} onChange={(id) => changeBackground(id, target)} />
   );
-
-  const startCamera = async (mode = facing) => {
-    setCamError(false);
-    try {
-      const next = await navigator.mediaDevices.getUserMedia({ video: { facingMode: mode }, audio: true });
-      next.getAudioTracks().forEach((track) => { track.enabled = micOn; });
-      next.getVideoTracks().forEach((track) => { track.enabled = camOn; });
-      cameraRef.current?.getTracks().forEach((track) => track.stop());
-      cameraRef.current = next;
-      setStream(next);
-    } catch {
-      setCamError(true);
-    }
-  };
-  const toggle = (kind: "audio" | "video") => {
-    const on = kind === "audio" ? !micOn : !camOn;
-    (kind === "audio" ? stream?.getAudioTracks() : stream?.getVideoTracks())?.forEach((track) => { track.enabled = on; });
-    if (kind === "audio") setMicOn(on); else setCamOn(on);
-  };
 
   if (ready && !user) {
     return (

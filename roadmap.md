@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Studio Live : caméra/micro automatiques du diffuseur, commandes conservées dans Gestion de la diffusion ; cinq tests réussis, démarrage avec appareils simulés, coupure/rétablissement indépendants, sortie et refus des autorisations vérifiés à 1280×1800 et 635×537. Régisseur distant exclu ; diffusion toujours manuelle. Site à republier ; Android/Windows non reconstruits, appareils réels non testés.
+
 - [x] Studio Live : Ouvrir dans un nouvel onglet réservé au navigateur ; présence vérifiée à 1280×1800 et 635×537, absence vérifiée avec Capacitor simulé. Site à republier ; Android non reconstruit, téléphone réel non testé.
 
 - [x] Studio Live : petit bouton Partager ouvrant les destinations d’envoi, sans bloc permanent ; options WhatsApp, copie réelle du lien et détails repliés vérifiés à 635×537 et 1280×1800. Partage natif conditionnel non essayé sur téléphone réel ; site à republier, applications non reconstruites.

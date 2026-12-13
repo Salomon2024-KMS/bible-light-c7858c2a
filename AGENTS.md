@@ -32,7 +32,7 @@ use the editor.
 
 ## BIBLE LIGHT architecture rules
 - Stats share owner-scoped rows and UTC grouping to keep details accurate.
-- Studio shares LiveBackgroundPicker/catalog, never taking live; sharing uses a nested popover. Client-only new-tab access excludes mobile-app.
+- Studio shares backgrounds/nested sharing; new-tab excludes mobile. useStudioMedia auto-starts host devices only and stops late streams on exit.
 - Hymns and meditation claim the shared browser-safe music channel before playback or resume; ownership stops the previous engine and gates floating players and MediaSession updates, preventing overlapping music without coupling imports.
 - Home and study tool links use the shared `NavigationTile` component with labels outside the bounded icon squares so medallions, compact spacing and focus states stay consistent.
 - Human chapter audio uses a separate channel from meditation with independent pause/volume; device speech and human voice are mutually exclusive, and continuation targets an explicit next chapter to avoid stale restarts.
