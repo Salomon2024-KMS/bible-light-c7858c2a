@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Light film : ajout des huit épisodes The Chosen — Saison 1 depuis le dossier Drive fourni, dans une rubrique dédiée ; les 26 films existants conservés sans aucune modification. Affichage des huit cartes et ouverture/fermeture du lecteur Drive des épisodes 1, 6 et 8 vérifiés dans l’aperçu ; lecture vidéo complète et applications installées non testées. Site à republier.
+
 - [x] Galerie visuelle Studio Live : dialogue de photos et couleurs partagé pour Préparation et Attente, avec catégories et images personnelles ; chargement réel des miniatures, filtre, sélection et indépendance des deux choix vérifiés à 1280, 635 et 390 px. Applications installées à reconstruire lors de leur prochaine livraison.
 
 - [x] Exclusivité musicale : méditation et cantiques se coupent mutuellement ; un seul bandeau visible. Lecture réelle dans les deux sens et pause/reprise vérifiées dans l’aperçu ; tests de changements rapides et d’arrêt asynchrone conservés. Téléphone réel et Windows non testés ; paquets installés à reconstruire lors de leur prochaine livraison.

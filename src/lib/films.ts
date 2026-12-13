@@ -1,5 +1,5 @@
 /** Free Bible films (YouTube, or `drive` files from the owner's shared Drive folder) published by their rights holders' official channels (embedded, never re-hosted). */
-export type FilmSection = "jesus" | "ot" | "nt" | "kids" | "series";
+export type FilmSection = "jesus" | "ot" | "nt" | "kids" | "series" | "chosen1";
 export type Film = { id: string; title: string; duration: string; source: string; section: FilmSection; drive?: boolean };
 
 export const FILMS: Film[] = [
@@ -29,9 +29,17 @@ export const FILMS: Film[] = [
   { id: "PU0pLAQd0So", title: "Rivka — En famille", duration: "21 min", source: "Jesus Film Project", section: "series" },
   { id: "jK_7CzwuQyY", title: "Rivka — Le vent et les puits", duration: "24 min", source: "Jesus Film Project", section: "series" },
   { id: "QXrn1ASn8DM", title: "Rivka — Trouver la paix", duration: "20 min", source: "Jesus Film Project", section: "series" },
+  { id: "1WIj92H-aURXXCkJmRLSAvGPjxvSURB1X", title: "The Chosen — Épisode 1 : Je t’ai appelé par ton nom", duration: "Épisode complet", source: "Google Drive", section: "chosen1", drive: true },
+  { id: "1CFT1p85swjlKI8mg9IvoR6QfzLjoEQm8", title: "The Chosen — Épisode 2 : Shabbat", duration: "Épisode complet", source: "Google Drive", section: "chosen1", drive: true },
+  { id: "110qb3Dy4zcFY6-avFJ_2q3v-mu3WSyxA", title: "The Chosen — Épisode 3 : Jésus aime les petits enfants", duration: "Épisode complet", source: "Google Drive", section: "chosen1", drive: true },
+  { id: "1kk-Ggh2Utv8kw93PPOfe6RBbEyYoW0TK", title: "The Chosen — Épisode 4 : Le rocher sur lequel il est bâti", duration: "Épisode complet", source: "Google Drive", section: "chosen1", drive: true },
+  { id: "1fmqK2n1_YoirjpLs8UyJtnlVeU1CaBeg", title: "The Chosen — Épisode 5 : Le cadeau de mariage", duration: "Épisode complet", source: "Google Drive", section: "chosen1", drive: true },
+  { id: "1EZFEg1zFYEFeuhOg3qFY2Io5SwWlGe62", title: "The Chosen — Épisode 6 : Compassion indicible", duration: "Épisode complet", source: "Google Drive", section: "chosen1", drive: true },
+  { id: "1ibdqUKnXB_6EO6vD1AgyfuiL2ejPzX5w", title: "The Chosen — Épisode 7 : Invitations", duration: "Épisode complet", source: "Google Drive", section: "chosen1", drive: true },
+  { id: "1GH5SKJ5-7yQ4jG3iG-UbOsfpuQXubNxz", title: "The Chosen — Épisode 8 : Je suis celui-là", duration: "Épisode complet", source: "Google Drive", section: "chosen1", drive: true },
 ];
 
-export const FILM_SECTIONS: FilmSection[] = ["jesus", "ot", "nt", "kids", "series"];
+export const FILM_SECTIONS: FilmSection[] = ["jesus", "chosen1", "ot", "nt", "kids", "series"];
 export const filmThumb = (id: string, drive?: boolean) =>
   drive ? `https://drive.google.com/thumbnail?id=${id}&sz=w640` : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
 export const filmEmbed = (id: string, drive?: boolean) =>
