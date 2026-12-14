@@ -80,6 +80,8 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
     const previous = document.createElement("canvas"); previous.width = target.width; previous.height = target.height;
     const work = back.getContext("2d")!;
     const old = previous.getContext("2d")!;
+    // High-fidelity resampling keeps HD and cropped portrait visuals sharp.
+    for (const c of [ctx, work, old]) { c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high"; }
     const logoImage = new Image(); logoImage.crossOrigin = "anonymous"; logoImage.src = logo.url;
     const images = new Map<string, HTMLImageElement>();
     let frameId = 0, lastFrame = 0, lastVersion = -1, transitionAt = 0;

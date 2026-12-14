@@ -21,6 +21,7 @@ export function liveTextLines(text: string, width: number, measure: (text: strin
 function cover(ctx: CanvasRenderingContext2D, source: CanvasImageSource, sw: number, sh: number) {
   const { width, height } = ctx.canvas;
   const scale = Math.max(width / sw, height / sh);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
   ctx.drawImage(source, (width - sw * scale) / 2, (height - sh * scale) / 2, sw * scale, sh * scale);
 }
 
