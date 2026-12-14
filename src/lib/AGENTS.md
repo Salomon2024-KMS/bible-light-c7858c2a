@@ -2,3 +2,9 @@
 
 - Audience uses authenticated per-page server leases, deduplicated per user, expiring after 30 seconds; this counts connections rather than historic invitations.
 - Keep approved memberships separate from presence and return zero off-air; this preserves regie access without implying absent viewers are online.
+
+# Offline and mobile libraries
+
+- Mobile detection lives in `src/lib/mobile-app.ts` (VITE_MOBILE plus a runtime Capacitor/localhost check), so local-first paths never depend on one build flag.
+- Online HelloAO Bible translations (`src/lib/online-bibles.ts`) appear below offline versions, load the active chapter immediately, and silently cache the full Bible (`complete.simple.json`) in IndexedDB for offline reading.
+- Embedded offline Bibles (`src/lib/embedded-bibles.ts`) serve static JSON from `public/data/bibles/<id>.json` (mirrored to `capacitor-shell/data/bibles/`) with zero network calls; NT-only versions mask Old Testament books in pickers and redirect OT positions to Matthew 1.
