@@ -62,22 +62,6 @@ export function ProjectionStyleControls({
 
       <label className="grid h-8 grid-cols-[1.05fr_1fr] items-center gap-3">
         <span className="flex justify-between text-xs opacity-80">
-          <span>{t("projection.overlay")}</span>
-          <span>{Math.round(settings.overlay * 100)}%</span>
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={90}
-          step={5}
-          value={Math.round(settings.overlay * 100)}
-          onChange={(e) => onChangeSettings({ overlay: Number(e.target.value) / 100 })}
-          className="h-5 w-full accent-gold"
-        />
-      </label>
-
-      <label className="grid h-8 grid-cols-[1.05fr_1fr] items-center gap-3">
-        <span className="flex justify-between text-xs opacity-80">
           <span>{t("projection.blur")}</span>
           <span>{settings.blur} px</span>
         </span>

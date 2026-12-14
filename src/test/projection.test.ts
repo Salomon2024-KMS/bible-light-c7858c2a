@@ -52,7 +52,7 @@ describe("BibleShow projection", () => {
     saveProjectionSettings({ ...DEFAULT_PROJECTION_SETTINGS, fontSize: 200, overlay: 5, blur: -4 });
     const loaded = loadProjectionSettings();
     expect(loaded.fontSize).toBe(96);
-    expect(loaded.overlay).toBe(0.9);
+    expect(loaded.overlay).toBe(0);
     expect(loaded.blur).toBe(0);
   });
   it("keeps transparent output free of backgrounds and dimming", () => {

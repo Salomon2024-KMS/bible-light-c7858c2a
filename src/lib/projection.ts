@@ -76,7 +76,7 @@ const QUEUE_KEY = "bible-light.projection.queue.v1";
 export const DEFAULT_PROJECTION_SETTINGS: ProjectionSettings = {
   bgId: "bs-004",
   bgUrl: "/bg-bibleshow/bs-004.webp",
-  overlay: 0.48,
+  overlay: 0,
   blur: 0,
   fontSize: 48,
   font: "serif",
@@ -100,10 +100,7 @@ export function loadProjectionSettings(): ProjectionSettings {
         : "serif",
       textColor: /^#[0-9a-f]{6}$/i.test(parsed.textColor ?? "") ? parsed.textColor : undefined,
       layout: parsed.layout === "lower-third" ? "lower-third" : "full",
-      overlay:
-        typeof parsed.overlay === "number"
-          ? Math.min(0.9, Math.max(0, parsed.overlay))
-          : DEFAULT_PROJECTION_SETTINGS.overlay,
+      overlay: 0,
       blur:
         typeof parsed.blur === "number"
           ? Math.min(16, Math.max(0, parsed.blur))
