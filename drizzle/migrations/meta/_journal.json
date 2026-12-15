@@ -134,6 +134,13 @@
       "when": 1797167192468,
       "tag": "0018_close_live_chat_when_off_air",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797357886755,
+      "tag": "0019_group_calls",
+      "breakpoints": true
     }
   ]
 }

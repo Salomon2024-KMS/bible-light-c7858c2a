@@ -209,6 +209,133 @@ export type Database = {
         }
         Relationships: []
       }
+      call_participants: {
+        Row: {
+          avatar_url: string | null
+          can_speak: boolean
+          display_name: string
+          hand_raised_at: string | null
+          joined_at: string
+          mic_on: boolean
+          role: string
+          room_id: string
+          seen_at: string
+          session: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          can_speak?: boolean
+          display_name: string
+          hand_raised_at?: string | null
+          joined_at?: string
+          mic_on?: boolean
+          role?: string
+          room_id: string
+          seen_at?: string
+          session?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          can_speak?: boolean
+          display_name?: string
+          hand_raised_at?: string | null
+          joined_at?: string
+          mic_on?: boolean
+          role?: string
+          room_id?: string
+          seen_at?: string
+          session?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_participants_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "call_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      call_rooms: {
+        Row: {
+          code: string
+          created_at: string
+          ended_at: string | null
+          id: string
+          listed: boolean
+          muted_all: boolean
+          owner_id: string
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          listed?: boolean
+          muted_all?: boolean
+          owner_id: string
+          status?: string
+          title: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          ended_at?: string | null
+          id?: string
+          listed?: boolean
+          muted_all?: boolean
+          owner_id?: string
+          status?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      call_signals: {
+        Row: {
+          created_at: string
+          from_user: string
+          id: number
+          kind: string
+          payload: NonNullable<Json>
+          room_id: string
+          to_user: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_user: string
+          id?: never
+          kind: string
+          payload: NonNullable<Json>
+          room_id: string
+          to_user: string
+        }
+        Update: {
+          created_at?: string
+          from_user?: string
+          id?: never
+          kind?: string
+          payload?: NonNullable<Json>
+          room_id?: string
+          to_user?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "call_signals_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "call_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cross_refs: {
         Row: {
           book: number
@@ -1434,8 +1561,13 @@ export type Database = {
     }
     Functions: {
       begin_live_video: { Args: { p_room: string }; Returns: string }
+      call_sync: { Args: { p_room: string }; Returns: Json }
       close_live_video: { Args: { p_peer: string }; Returns: boolean }
       community_stats_summary: { Args: { period?: string }; Returns: Json }
+      create_call_room: {
+        Args: { p_listed: boolean; p_title: string }
+        Returns: Json
+      }
       create_live_room: {
         Args: { p_listed?: boolean; p_title: string }
         Returns: Json
@@ -1474,9 +1606,26 @@ export type Database = {
       is_live_owner: { Args: { _room: string }; Returns: boolean }
       is_live_regie: { Args: { _room: string }; Returns: boolean }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      join_call: {
+        Args: { p_avatar: string; p_code: string; p_name: string }
+        Returns: string
+      }
       join_live_by_code: {
         Args: { p_code: string; p_name?: string }
         Returns: string
+      }
+      leave_call: { Args: { p_room: string }; Returns: boolean }
+      list_open_calls: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          code: string
+          created_at: string
+          host_name: string
+          id: string
+          mine: boolean
+          people: number
+          title: string
+        }[]
       }
       list_open_lives: {
         Args: Record<PropertyKey, never>
@@ -1487,6 +1636,10 @@ export type Database = {
           status: string
           title: string
         }[]
+      }
+      moderate_call: {
+        Args: { p_action: string; p_room: string; p_user: string }
+        Returns: boolean
       }
       publish_projection_frame: {
         Args: { p_frame: Json; p_id: string }
@@ -1517,6 +1670,14 @@ export type Database = {
           text: string
           verse: number
         }[]
+      }
+      send_call_signal: {
+        Args: { p_kind: string; p_payload: Json; p_room: string; p_to: string }
+        Returns: boolean
+      }
+      set_call_state: {
+        Args: { p_hand: boolean; p_mic: boolean; p_room: string }
+        Returns: boolean
       }
       set_live_regie: {
         Args: { p_on: boolean; p_room: string; p_user: string }
