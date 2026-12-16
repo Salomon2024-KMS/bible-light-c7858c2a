@@ -217,6 +217,7 @@ export type Database = {
           hand_raised_at: string | null
           joined_at: string
           mic_on: boolean
+          removed: boolean
           role: string
           room_id: string
           seen_at: string
@@ -231,6 +232,7 @@ export type Database = {
           hand_raised_at?: string | null
           joined_at?: string
           mic_on?: boolean
+          removed?: boolean
           role?: string
           room_id: string
           seen_at?: string
@@ -244,6 +246,7 @@ export type Database = {
           hand_raised_at?: string | null
           joined_at?: string
           mic_on?: boolean
+          removed?: boolean
           role?: string
           room_id?: string
           seen_at?: string

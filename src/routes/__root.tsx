@@ -26,6 +26,7 @@ import { ConsentBanner } from "@/components/layout/ConsentBanner";
 import { SplashScreen } from "@/components/layout/SplashScreen";
 import { ReadingReminder } from "@/components/plan/ReadingReminder";
 import { AiLauncher } from "@/components/ai/AiLauncher";
+import { CallAnnouncer } from "@/components/call/CallAnnouncer";
 import { FirstLaunchGuide } from "@/components/layout/FirstLaunchGuide";
 import { MeditationPlayer } from "@/components/bible/MeditationPlayer";
 import { supabase } from "@/integrations/supabase/client";
@@ -283,6 +284,7 @@ function RootComponent() {
             <ReadingReminder />
             <ConsentBanner />
             <AiLauncher />
+            <CallAnnouncer />
             <FirstLaunchGuide />
             <MeditationPlayer />
             </>}

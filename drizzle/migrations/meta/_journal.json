@@ -141,6 +141,20 @@
       "when": 1797357886755,
       "tag": "0019_group_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797394354293,
+      "tag": "0020_call_remove_participant",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797394374025,
+      "tag": "0021_call_removed_stays_blocked",
+      "breakpoints": true
     }
   ]
 }

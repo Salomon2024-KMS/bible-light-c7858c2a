@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canOpenMic, isCallInitiator, newlyRaisedHands, orderParticipants, type CallParticipant } from "./group-call";
+import { canOpenMic, moderationChoices, isCallInitiator, newlyRaisedHands, orderParticipants, type CallParticipant } from "./group-call";
 
 const person = (id: string, extra: Partial<CallParticipant> = {}): CallParticipant => ({
   user_id: id, session: id, display_name: id, avatar_url: null, role: "member", mic_on: false, can_speak: false,
@@ -38,5 +38,11 @@ describe("group call rules", () => {
   it("gives exactly one side of a pair the job of starting the audio link", () => {
     expect(isCallInitiator("a", "b")).toBe(true);
     expect(isCallInitiator("b", "a")).toBe(false);
+  });
+
+  it("lets the moderator remove or silence a member, never the moderator", () => {
+    expect(moderationChoices({ role: "host", mic_on: true, hand_raised_at: null }, false)).toEqual([]);
+    expect(moderationChoices({ role: "member", mic_on: true, hand_raised_at: null }, false)).toEqual(["revoke", "kick"]);
+    expect(moderationChoices({ role: "member", mic_on: false, hand_raised_at: "2026-01-01T10:08:00Z" }, true)).toEqual(["grant", "lower", "kick"]);
   });
 });

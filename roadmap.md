@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Appels & Réunions : quatrième bouton de Projection, création/code, grille, main levée en tête, couper tous les micros, retirer une personne (bloquée jusqu’à la fin), annonce des réunions ouvertes.
+- [ ] Studio Live : retirer « Caméra + bandeau », Préparation indépendante du Direct, visuel de la réunion précédente, vider la discussion entre deux directs.
+- [ ] Ouverture : rejouer l’animation à chaque démarrage complet, pas au simple retour dans l’application.
+
 - [x] Lecteur spectateur : commandes façon YouTube, durée de pause -0:18, barre de retour au flux actuel, son et plein écran. Cinq tests réussis ; lecture d’un flux canvas simulé, pause, retour, son, plein écran et lisibilité vérifiés à 1280×1800, 635×497 et 360×720. Pas de DVR ni mesure exacte du retard réseau ; appareils distants réels et applications installées non testés/reconstruits. Site à republier.
 
 - [x] Visuels : boutons Embarqués/En ligne communs à Live (Préparation et Attente), Projection, éditeur et Partager ; collections conservées (188 intégrés + 110 en ligne, exclusions Partage inchangées). Cinq tests réussis ; séparation, choix, chargement réel d’une photo en ligne et message hors connexion vérifiés à 1280×1800 et 635×537. Site à republier ; Android/Windows non reconstruits ni testés.

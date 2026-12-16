@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import { CallMesh, type CallSnapshot } from "@/lib/group-call";
+import { CallMesh, type CallSnapshot, type ModerationAction } from "@/lib/group-call";
 import { liveDisplayName } from "@/lib/live-chat";
 
-export type CallPhase = "idle" | "joining" | "joined" | "missing" | "full" | "ended";
+export type CallPhase = "idle" | "joining" | "joined" | "missing" | "full" | "ended" | "removed";
 type OpenCall = Extract<CallSnapshot, { status: "open" }>;
 const SYNC_MS = 1500;
 
@@ -53,10 +53,10 @@ export function useGroupCall(code: string, user: User | null) {
     if (!active.current || roomRef.current !== room) return;
     if (error) return; // a network blip keeps the call; the next refresh retries
     const snapshot = data as unknown as CallSnapshot | null;
-    if (!snapshot || snapshot.status === "ended") {
+    if (!snapshot || snapshot.status !== "open") {
       teardown(false);
       setCall(null);
-      setPhase("ended");
+      setPhase(snapshot?.status === "removed" ? "removed" : "ended");
       return;
     }
     setCall(snapshot);
@@ -90,7 +90,7 @@ export function useGroupCall(code: string, user: User | null) {
     if (!user || active.current) return;
     setPhase("joining");
     const { data, error } = await supabase.rpc("join_call", { p_code: code, p_name: liveDisplayName(user), p_avatar: avatarOf(user) });
-    if (error || !data) { setPhase(error?.message.includes("call_full") ? "full" : "missing"); return; }
+    if (error || !data) { setPhase(error?.message.includes("call_full") ? "full" : error?.message.includes("call_removed") ? "removed" : "missing"); return; }
     roomRef.current = data as string;
     meshRef.current = new CallMesh(roomRef.current, user.id);
     active.current = true;
@@ -113,7 +113,7 @@ export function useGroupCall(code: string, user: User | null) {
 
   const toggleMic = useCallback(() => { if (me) { setMicError(false); void setState(!me.mic_on, Boolean(me.hand_raised_at)); } }, [me, setState]);
   const toggleHand = useCallback(() => { if (me) void setState(me.mic_on, !me.hand_raised_at); }, [me, setState]);
-  const moderate = useCallback(async (action: "mute_all" | "open_all" | "grant" | "revoke" | "end", target?: string) => {
+  const moderate = useCallback(async (action: ModerationAction, target?: string) => {
     const room = roomRef.current;
     if (!room || !user) return;
     await supabase.rpc("moderate_call", { p_room: room, p_action: action, p_user: target ?? user.id });

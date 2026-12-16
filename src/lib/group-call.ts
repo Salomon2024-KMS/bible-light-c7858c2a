@@ -18,6 +18,7 @@ export type CallParticipant = {
 export type CallSignal = { from: string; kind: "offer" | "answer"; payload: RTCSessionDescriptionInit };
 export type CallSnapshot =
   | { status: "ended" }
+  | { status: "removed" }
   | { status: "open"; title: string; code: string; owner_id: string; muted_all: boolean; participants: CallParticipant[]; signals: CallSignal[] };
 
 /** Raised hands come first, oldest request first, so the moderator sees them at the top of the grid. */
@@ -44,6 +45,19 @@ export function newlyRaisedHands(known: ReadonlySet<string>, list: CallParticipa
 /** One side of every pair starts the audio link, so two phones never call each other at once. */
 export function isCallInitiator(me: string, other: string) {
   return me < other;
+}
+
+export type ModerationAction = "mute_all" | "open_all" | "grant" | "revoke" | "lower" | "kick" | "end";
+
+/** What the moderator may do to one person; the moderator's own tile and other moderators get nothing. */
+export function moderationChoices(person: Pick<CallParticipant, "role" | "mic_on" | "hand_raised_at">, mutedAll: boolean): ModerationAction[] {
+  if (person.role === "host") return [];
+  const out: ModerationAction[] = [];
+  if (person.hand_raised_at || (mutedAll && !person.mic_on)) out.push("grant");
+  if (person.hand_raised_at) out.push("lower");
+  if (person.mic_on) out.push("revoke");
+  out.push("kick");
+  return out;
 }
 
 export function callShareUrl(code: string) {
