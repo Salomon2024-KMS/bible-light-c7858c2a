@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_LIVE_SCENE, liveSceneFrame, resolveLiveScene, takeLiveScene, type LiveScene } from "./live-scene";
+import { EMPTY_LIVE_SCENE, liveSceneFrame, liveScreenScene, prepareLiveVisual, resolveLiveScene, takeLiveScene, type LiveScene } from "./live-scene";
 
 const verse: LiveScene = {
   ...EMPTY_LIVE_SCENE,
@@ -10,6 +10,28 @@ const verse: LiveScene = {
 };
 
 describe("live control room", () => {
+  it("shows a prepared verse even with the camera off, never the standby title", () => {
+    const prepared = prepareLiveVisual(EMPTY_LIVE_SCENE, { text: verse.text });
+    const standby = { ...EMPTY_LIVE_SCENE, kind: "slide" as const, text: "Réunion précédente" };
+    expect(liveScreenScene(prepared, false, standby, true).text).toBe(verse.text);
+    expect(liveScreenScene(EMPTY_LIVE_SCENE, false, standby).text).toBe("Réunion précédente");
+  });
+  it("activates the visual for a background or colour edit without changing Program", () => {
+    const prepared = prepareLiveVisual(EMPTY_LIVE_SCENE, { settings: { ...EMPTY_LIVE_SCENE.settings, bgId: "solid-blue" } });
+    expect(prepared.kind).toBe("slide");
+    expect(liveSceneFrame(prepared).settings.bgId).toBe("solid-blue");
+    expect(EMPTY_LIVE_SCENE.kind).toBe("camera");
+  });
+  it.each(["fade", "cut"] as const)("sends the prepared visual only on %s and allows camera return", (transition) => {
+    const prepared = prepareLiveVisual(EMPTY_LIVE_SCENE, { text: verse.text });
+    const program = takeLiveScene(prepared, { scene: EMPTY_LIVE_SCENE, version: 0 }, transition);
+    const changed = prepareLiveVisual(prepared, { text: "Suivant" });
+    expect(program.scene.text).toBe(verse.text);
+    expect(program.transition).toBe(transition);
+    expect(changed.text).toBe("Suivant");
+    const returned = takeLiveScene({ ...program.scene, kind: "camera" }, program, "fade");
+    expect(liveSceneFrame(returned.scene).clearText).toBe(true);
+  });
   it("keeps the direct unchanged while the preview is edited", () => {
     const program = takeLiveScene(verse, { scene: EMPTY_LIVE_SCENE, version: 0 }, "fade");
     const editedPreview = { ...verse, text: "Texte suivant", settings: { ...verse.settings, fontSize: 80 } };

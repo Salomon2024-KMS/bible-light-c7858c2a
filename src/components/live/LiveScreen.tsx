@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { DEFAULT_PROJECTION_SETTINGS } from "@/lib/projection";
-import { resolveLiveScene, type LiveScene, type LiveTransition } from "@/lib/live-scene";
+import { liveScreenScene, type LiveScene, type LiveTransition } from "@/lib/live-scene";
 import { drawLiveScene } from "@/lib/live-renderer";
 import { useI18n } from "@/i18n/I18nProvider";
 import logo from "@/assets/bible-light-logo.png.asset.json";
@@ -13,17 +13,18 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
   standby: LiveScene; version: number; transition: LiveTransition; label: string;
   /** Inserted local video; only the Program screen mixes its sound into the broadcast. */
   inserted?: HTMLVideoElement | null; mixInserted?: boolean;
-}>(({ scene, stream, cameraOn, standby, version, transition, label, inserted = null, mixInserted = false }, ref) => {
+  preparation?: boolean;
+}>(({ scene, stream, cameraOn, standby, version, transition, label, inserted = null, mixInserted = false, preparation = false }, ref) => {
   const { t } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const current = useRef({ scene, stream, cameraOn, standby, version, transition, inserted, source: t("brand.source") });
+  const current = useRef({ scene, stream, cameraOn, standby, version, transition, inserted, preparation, source: t("brand.source") });
   const clip = useRef<MediaStreamAudioSourceNode | null>(null);
   const capture = useRef<MediaStream | null>(null);
   const audio = useRef<AudioContext | null>(null);
   const destination = useRef<MediaStreamAudioDestinationNode | null>(null);
   const microphone = useRef<MediaStreamAudioSourceNode | null>(null);
-  current.current = { scene, stream, cameraOn, standby, version, transition, inserted, source: t("brand.source") };
+  current.current = { scene, stream, cameraOn, standby, version, transition, inserted, preparation, source: t("brand.source") };
   const connectAudio = () => {
     microphone.current?.disconnect();
     microphone.current = null;
@@ -89,7 +90,7 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
       if (now - lastFrame >= 40) {
         lastFrame = now;
         const state = current.current;
-        const effective = resolveLiveScene(state.scene, Boolean(state.stream) && state.cameraOn, state.standby);
+        const effective = liveScreenScene(state.scene, Boolean(state.stream) && state.cameraOn, state.standby, state.preparation);
         const url = effective.settings.bgUrl || DEFAULT_PROJECTION_SETTINGS.bgUrl;
         if (!images.has(url)) {
           const image = new Image(); image.crossOrigin = "anonymous"; image.src = url;
@@ -115,7 +116,7 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
     frameId = requestAnimationFrame(draw);
     return () => { cancelAnimationFrame(frameId); stop(); camera.srcObject = null; };
   }, []);
-  const effective = resolveLiveScene(scene, Boolean(stream) && cameraOn, standby);
+  const effective = liveScreenScene(scene, Boolean(stream) && cameraOn, standby, preparation);
   return (
     <div className="relative aspect-video overflow-hidden rounded-xl bg-background">
       <video ref={video} autoPlay playsInline muted className="hidden" />

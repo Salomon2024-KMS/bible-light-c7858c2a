@@ -2,7 +2,7 @@ import { ClientOnly, createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, CameraOff, Clapperboard, Copy, LoaderCircle, LogIn, Mic, MicOff, Radio, RefreshCw, Share2, Square, Zap, Settings2, Layers, Play, ExternalLink, Check, X, ImagePlus, Focus, UserPlus, Film, Pause } from "lucide-react";
+import { Camera, CameraOff, Clapperboard, Copy, LoaderCircle, LogIn, Mic, MicOff, Radio, RefreshCw, Share2, Square, Zap, Settings2, Play, ExternalLink, Check, X, ImagePlus, Focus, UserPlus, Film, Pause } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -17,7 +17,7 @@ import { importProjectionImage, saveProjectionMedia, loadProjectionMedia, type P
 import { projectionBackgrounds } from "@/lib/backgrounds";
 import { LiveBackgroundPicker } from "@/components/live/LiveBackgroundPicker";
 import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover";
-import { EMPTY_LIVE_SCENE, takeLiveScene, type LiveScene, type LiveSceneKind, type LiveVideoMode, type LiveTransition } from "@/lib/live-scene";
+import { EMPTY_LIVE_SCENE, prepareLiveVisual, takeLiveScene, type LiveScene, type LiveSceneKind, type LiveVideoMode, type LiveTransition } from "@/lib/live-scene";
 import { LiveScreen, type LiveOutputHandle } from "@/components/live/LiveScreen";
 import { ProjectionVersePicker } from "@/components/projection/ProjectionVersePicker";
 import { ProjectionStyleControls } from "@/components/projection/ProjectionStyleControls";
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/projection_/studio")({
     typeof search["room"] === "string" ? { room: search["room"] } : {},
   head: () => ({ meta: [
     { title: "Studio Live — Bible Light" },
-    { name: "description", content: "Diffusez votre culte en direct avec caméra, bandeau et lien de partage automatique." },
+    { name: "description", content: "Préparez vos versets et visuels, puis diffusez-les avec la voix du prédicateur et un lien de partage automatique." },
     { name: "robots", content: "noindex" },
     { property: "og:title", content: "Studio Live — Bible Light" },
     { property: "og:description", content: "Diffusion en direct pour les prédicateurs." },
@@ -81,7 +81,13 @@ function LiveStudio() {
       ...previous, { id: standby.settings.bgId, name: t("live.standbyBackground"), url: standby.settings.bgUrl },
     ]);
   }, [standby.settings.bgId, standby.settings.bgUrl, t]);
-  const [preview, setPreview] = useState<LiveScene>(EMPTY_LIVE_SCENE);
+  const [preview, setPreview] = useState<LiveScene>({ ...EMPTY_LIVE_SCENE, kind: "slide" });
+  const preparedRoom = useRef<string | null>(null);
+  useEffect(() => {
+    if (remote || !room || !standbyState.canEdit || preparedRoom.current === room.id) return;
+    preparedRoom.current = room.id;
+    setPreview((scene) => prepareLiveVisual(scene, { settings: { ...standby.settings } }));
+  }, [remote, room, standbyState.canEdit, standby.settings]);
   const [program, setProgram] = useState<{ scene: LiveScene; version: number; transition: LiveTransition }>({
     scene: EMPTY_LIVE_SCENE,
     version: 0,
@@ -99,9 +105,7 @@ function LiveStudio() {
     const verse = verses.find((item) => item.verse === source.verse);
     const book = books.find((item) => item.num === source.book);
     if (!verse || !book) return;
-    setPreview((scene) => ({
-      ...scene,
-      kind: scene.kind === "camera" ? "lower" : scene.kind,
+    setPreview((scene) => prepareLiveVisual(scene, {
       text: stripTags(verse.text),
       secondText: secondTr ? stripTags(secondVerses.find((item) => item.verse === source.verse)?.text ?? "") : "",
       secondTranslation: translations.find((item) => item.id === secondTr)?.name ?? "",
@@ -195,7 +199,8 @@ function LiveStudio() {
   };
   const changeBackground = (bgId: string, target: "preview" | "standby") => {
     const bgUrl = media.find((item) => item.id === bgId)?.url ?? backgrounds.find((item) => item.id === bgId)?.full ?? "";
-    (target === "preview" ? setPreview : setStandby)((scene) => ({ ...scene, ...(target === "standby" ? { poster: false } : {}), settings: { ...scene.settings, bgId, bgUrl } }));
+    if (target === "preview") setPreview((scene) => prepareLiveVisual(scene, { settings: { ...scene.settings, bgId, bgUrl } }));
+    else setStandby((scene) => ({ ...scene, poster: false, settings: { ...scene.settings, bgId, bgUrl } }));
   };
   const backgroundPicker = (target: "preview" | "standby", value: string) => (
     <LiveBackgroundPicker label={t(target === "preview" ? "projection.slideBackground" : "live.standbyBackground")} value={value} media={media} onChange={(id) => changeBackground(id, target)} />
@@ -292,18 +297,12 @@ function LiveStudio() {
         <div className={`mt-4 grid items-center gap-3 ${focus ? "" : "md:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)]"}`}>
           <div className={`min-w-0 self-start ${focus ? "hidden" : ""}`}>
             <h2 className="mb-2 text-sm font-semibold">{t("live.previewScreen")}</h2>
-            <LiveScreen scene={preview} stream={stream} standby={standby} cameraOn={camOn} version={0} transition="cut" label={t("live.previewScreen")} inserted={clip} />
+            <LiveScreen scene={preview} stream={stream} standby={standby} cameraOn={camOn} version={0} transition="cut" label={t("live.previewScreen")} inserted={clip} preparation />
           </div>
           <div className={`grid grid-cols-2 gap-2 rounded-xl border border-border bg-card p-2 md:grid-cols-1 ${focus ? "hidden" : ""}`} role="group" aria-label={t("live.transitions")}>
             <span className="col-span-2 text-center text-xs font-semibold md:col-span-1">{t("live.transitions")}</span>
             <Button variant="secondary" onClick={() => take("fade")}><Clapperboard />{t("live.fade")}</Button>
             <Button variant="outline" onClick={() => take("cut")}><Zap />{t("live.cut")}</Button>
-            <span className="col-span-2 pt-1 text-center text-xs font-semibold md:col-span-1">{t("live.superpositions")}</span>
-            <Button variant={program.scene.kind === "lower" ? "secondary" : "outline"} aria-pressed={program.scene.kind === "lower"}
-              disabled={!preview.text.trim() && program.scene.kind !== "lower"} className="h-auto min-h-10 whitespace-normal px-2 text-xs"
-              onClick={() => setProgram((current) => takeLiveScene(current.scene.kind === "lower" ? { ...current.scene, kind: "camera" } : { ...preview, kind: "lower" }, current, "fade"))}>
-              <Layers />{t(program.scene.kind === "lower" ? "live.hideOverlay" : "live.showOverlay")}
-            </Button>
             <Button variant="outline" className="h-auto min-h-10 whitespace-normal px-2 text-xs" onClick={() => setProgram((current) => takeLiveScene({ ...current.scene, kind: "camera" }, current, "fade"))}><Radio />{t("live.backToCamera")}</Button>
           </div>
           <div className="min-w-0 self-start">
@@ -314,8 +313,9 @@ function LiveStudio() {
         {!focus && <><div className="mt-6 grid gap-6 md:grid-cols-2">
           <div className="grid h-fit gap-3 rounded-xl border border-border bg-card p-4">
             <h2 className="font-semibold">{t("live.prepare")}</h2>
-            <div className="grid grid-cols-3 gap-2" role="group" aria-label={t("live.sceneType")}>
-              {(["camera", "lower", "slide"] as LiveSceneKind[]).map((kind) => (
+            <p className="text-sm text-muted-foreground">{t("live.prepareHelp")}</p>
+            <div className="grid grid-cols-2 gap-2" role="group" aria-label={t("live.sceneType")}>
+              {(["camera", "slide"] as LiveSceneKind[]).map((kind) => (
                 <Button key={kind} type="button" variant="outline" aria-pressed={preview.kind === kind} className={`h-auto min-h-9 whitespace-normal px-2 text-xs ${preview.kind === kind ? "border-gold ring-2 ring-gold" : ""}`} onClick={() => setPreview((scene) => ({ ...scene, kind }))}>
                   {t(`live.scene.${kind}`)}
                 </Button>
@@ -323,7 +323,7 @@ function LiveStudio() {
             </div>
             <label className="grid gap-1 text-sm font-medium">
               {t("live.sceneText")}
-              <textarea value={preview.text} maxLength={600} rows={3} onChange={(event) => setPreview((scene) => ({ ...scene, text: event.target.value }))} placeholder={t("live.overlayPlaceholder")} className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
+              <textarea value={preview.text} maxLength={600} rows={3} onChange={(event) => setPreview((scene) => prepareLiveVisual(scene, { text: event.target.value }))} placeholder={t("live.overlayPlaceholder")} className="rounded-md border border-input bg-background px-3 py-2 text-sm" />
             </label>
             <label className="grid gap-1 text-sm font-medium">
               {t("live.sceneReference")}
@@ -337,7 +337,7 @@ function LiveStudio() {
           <div className="h-fit rounded-xl border border-border bg-card p-4">
             <h2 className="mb-3 font-semibold">{t("live.style")}</h2>
             <div className="mb-3">{backgroundPicker("preview", preview.settings.bgId)}</div>
-            <ProjectionStyleControls settings={preview.settings} onChangeSettings={(patch) => setPreview((scene) => ({ ...scene, settings: { ...scene.settings, ...patch } }))} />
+            <ProjectionStyleControls settings={preview.settings} fullScreenOnly onChangeSettings={(patch) => setPreview((scene) => prepareLiveVisual(scene, { settings: { ...scene.settings, ...patch } }))} />
           </div>
         </div>
         <div className="mt-4 rounded-xl border border-border bg-card p-4">

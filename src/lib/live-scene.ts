@@ -28,6 +28,17 @@ export const EMPTY_LIVE_SCENE: LiveScene = {
   settings: DEFAULT_PROJECTION_SETTINGS,
 };
 
+/** Any visual edit belongs to Preview, never directly to Program. */
+export function prepareLiveVisual(scene: LiveScene, patch: Partial<LiveScene>): LiveScene {
+  return { ...scene, ...patch, kind: "slide", poster: false,
+    settings: { ...scene.settings, ...patch.settings } };
+}
+
+/** Preview must not inherit the camera-off fallback reserved for the audience. */
+export function liveScreenScene(scene: LiveScene, cameraOn: boolean, standby: LiveScene, preparation = false): LiveScene {
+  return preparation ? scene : resolveLiveScene(scene, cameraOn, standby);
+}
+
 /** Camera scenes draw text over the video, so their backdrop must stay transparent. */
 export function liveSceneFrame(scene: LiveScene): ProjectionFrame {
   const lower = scene.kind === "lower";

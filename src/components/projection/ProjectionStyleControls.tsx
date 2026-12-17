@@ -7,9 +7,11 @@ import { PROJECTION_FONTS } from "@/lib/projection-fonts";
 export function ProjectionStyleControls({
   settings,
   onChangeSettings,
+  fullScreenOnly = false,
 }: {
   settings: ProjectionSettings;
   onChangeSettings: (patch: Partial<ProjectionSettings>) => void;
+  fullScreenOnly?: boolean;
 }) {
   const { t } = useI18n();
   const [colors, setColors] = useState<Record<string, string>>({});
@@ -26,7 +28,7 @@ export function ProjectionStyleControls({
   }, []);
   return (
     <div className="space-y-1">
-      <div className="space-y-1">
+      {!fullScreenOnly && <div className="space-y-1">
         <span className="text-xs opacity-80">{t("projection.layout")}</span>
         <div className="grid grid-cols-2 gap-2">
           {(["full", "lower-third"] as const).map((layout) => (
@@ -43,7 +45,7 @@ export function ProjectionStyleControls({
             </Button>
           ))}
         </div>
-      </div>
+      </div>}
       <label className="grid h-8 grid-cols-[1.05fr_1fr] items-center gap-3">
         <span className="flex justify-between text-xs opacity-80">
           <span>{t("projection.fontSize")}</span>

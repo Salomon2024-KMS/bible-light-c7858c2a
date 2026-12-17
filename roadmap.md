@@ -1,7 +1,7 @@
 # Roadmap
 
 - [ ] Appels & Réunions : quatrième bouton de Projection, création/code, grille, main levée en tête, couper tous les micros, retirer une personne (bloquée jusqu’à la fin), annonce des réunions ouvertes.
-- [ ] Studio Live : retirer « Caméra + bandeau », Préparation indépendante du Direct, visuel de la réunion précédente, vider la discussion entre deux directs.
+- [x] Studio Live : « Caméra + bandeau » retiré ; versets, fonds et couleurs s’affichent dans la Préparation sans modifier le Direct, même caméra coupée. Fondu/Coupe envoient le visuel ; Retour caméra le retire. Reprise du fond sauvegardé à l’entrée. 27 tests réussis ; régie vérifiée à 1280×1800 et 360×675 avec matériel/données simulés. Deux salles Cloud temporaires non publiques ont confirmé l’arrêt terminal, le nouveau code, la discussion vide et la conservation du visuel. Pas de suppression des messages historiques : ils restent attachés à l’ancienne session inaccessible hors antenne. Diffusion entre appareils physiques non testée ; applications Android/Windows non reconstruites, site à republier.
 - [ ] Ouverture : rejouer l’animation à chaque démarrage complet, pas au simple retour dans l’application.
 
 - [x] Lecteur spectateur : commandes façon YouTube, durée de pause -0:18, barre de retour au flux actuel, son et plein écran. Cinq tests réussis ; lecture d’un flux canvas simulé, pause, retour, son, plein écran et lisibilité vérifiés à 1280×1800, 635×497 et 360×720. Pas de DVR ni mesure exacte du retard réseau ; appareils distants réels et applications installées non testés/reconstruits. Site à republier.
