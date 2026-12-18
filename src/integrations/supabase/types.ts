@@ -217,10 +217,12 @@ export type Database = {
           hand_raised_at: string | null
           joined_at: string
           mic_on: boolean
+          parent_id: string | null
           removed: boolean
           role: string
           room_id: string
           seen_at: string
+          seq: number
           session: string
           user_id: string
         }
@@ -232,10 +234,12 @@ export type Database = {
           hand_raised_at?: string | null
           joined_at?: string
           mic_on?: boolean
+          parent_id?: string | null
           removed?: boolean
           role?: string
           room_id: string
           seen_at?: string
+          seq?: never
           session?: string
           user_id: string
         }
@@ -246,10 +250,12 @@ export type Database = {
           hand_raised_at?: string | null
           joined_at?: string
           mic_on?: boolean
+          parent_id?: string | null
           removed?: boolean
           role?: string
           room_id?: string
           seen_at?: string
+          seq?: never
           session?: string
           user_id?: string
         }
@@ -1564,7 +1570,11 @@ export type Database = {
     }
     Functions: {
       begin_live_video: { Args: { p_room: string }; Returns: string }
-      call_sync: { Args: { p_room: string }; Returns: Json }
+      call_pick_parent: {
+        Args: { p_avoid: string; p_room: string; p_user: string }
+        Returns: string
+      }
+      call_sync: { Args: { p_avoid?: string; p_room: string }; Returns: Json }
       close_live_video: { Args: { p_peer: string }; Returns: boolean }
       community_stats_summary: { Args: { period?: string }; Returns: Json }
       create_call_room: {
