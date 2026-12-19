@@ -65,6 +65,8 @@ import { Route as EtudeModelesRouteImport } from './routes/etude_.modeles'
 import { Route as EtudePlanRouteImport } from './routes/etude_.plan'
 import { Route as EtudeVersetRouteImport } from './routes/etude_.verset'
 import { Route as FilmsPlaylistRouteImport } from './routes/films_.$playlist'
+import { Route as FilmsPredicationRouteImport } from './routes/films_.predication'
+import { Route as FilmsSeriesRouteImport } from './routes/films_.series'
 import { Route as IaThreadIdRouteImport } from './routes/ia_.$threadId'
 import { Route as LieuxSlugRouteImport } from './routes/lieux_.$slug'
 import { Route as LiveIndexRouteImport } from './routes/live.index'
@@ -366,6 +368,16 @@ const FilmsPlaylistRoute = FilmsPlaylistRouteImport.update({
   path: '/films/$playlist',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FilmsPredicationRoute = FilmsPredicationRouteImport.update({
+  id: '/films_/predication',
+  path: '/films/predication',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FilmsSeriesRoute = FilmsSeriesRouteImport.update({
+  id: '/films_/series',
+  path: '/films/series',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IaThreadIdRoute = IaThreadIdRouteImport.update({
   id: '/ia_/$threadId',
   path: '/ia/$threadId',
@@ -523,6 +535,8 @@ export interface FileRoutesByFullPath {
   '/etude/plan': typeof EtudePlanRoute
   '/etude/verset': typeof EtudeVersetRoute
   '/films/$playlist': typeof FilmsPlaylistRoute
+  '/films/predication': typeof FilmsPredicationRoute
+  '/films/series': typeof FilmsSeriesRoute
   '/ia/$threadId': typeof IaThreadIdRoute
   '/lieux/$slug': typeof LieuxSlugRoute
   '/live/$code': typeof LiveCodeRoute
@@ -601,6 +615,8 @@ export interface FileRoutesByTo {
   '/etude/plan': typeof EtudePlanRoute
   '/etude/verset': typeof EtudeVersetRoute
   '/films/$playlist': typeof FilmsPlaylistRoute
+  '/films/predication': typeof FilmsPredicationRoute
+  '/films/series': typeof FilmsSeriesRoute
   '/ia/$threadId': typeof IaThreadIdRoute
   '/lieux/$slug': typeof LieuxSlugRoute
   '/live/$code': typeof LiveCodeRoute
@@ -680,6 +696,8 @@ export interface FileRoutesById {
   '/etude_/plan': typeof EtudePlanRoute
   '/etude_/verset': typeof EtudeVersetRoute
   '/films_/$playlist': typeof FilmsPlaylistRoute
+  '/films_/predication': typeof FilmsPredicationRoute
+  '/films_/series': typeof FilmsSeriesRoute
   '/ia_/$threadId': typeof IaThreadIdRoute
   '/lieux_/$slug': typeof LieuxSlugRoute
   '/live/$code': typeof LiveCodeRoute
@@ -760,6 +778,8 @@ export interface FileRouteTypes {
     | '/etude/plan'
     | '/etude/verset'
     | '/films/$playlist'
+    | '/films/predication'
+    | '/films/series'
     | '/ia/$threadId'
     | '/lieux/$slug'
     | '/live/$code'
@@ -838,6 +858,8 @@ export interface FileRouteTypes {
     | '/etude/plan'
     | '/etude/verset'
     | '/films/$playlist'
+    | '/films/predication'
+    | '/films/series'
     | '/ia/$threadId'
     | '/lieux/$slug'
     | '/live/$code'
@@ -916,6 +938,8 @@ export interface FileRouteTypes {
     | '/etude_/plan'
     | '/etude_/verset'
     | '/films_/$playlist'
+    | '/films_/predication'
+    | '/films_/series'
     | '/ia_/$threadId'
     | '/lieux_/$slug'
     | '/live/$code'
@@ -995,6 +1019,8 @@ export interface RootRouteChildren {
   EtudePlanRoute: typeof EtudePlanRoute
   EtudeVersetRoute: typeof EtudeVersetRoute
   FilmsPlaylistRoute: typeof FilmsPlaylistRoute
+  FilmsPredicationRoute: typeof FilmsPredicationRoute
+  FilmsSeriesRoute: typeof FilmsSeriesRoute
   IaThreadIdRoute: typeof IaThreadIdRoute
   LieuxSlugRoute: typeof LieuxSlugRoute
   LiveCodeRoute: typeof LiveCodeRoute
@@ -1413,6 +1439,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FilmsPlaylistRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/films_/predication': {
+      id: '/films_/predication'
+      path: '/films/predication'
+      fullPath: '/films/predication'
+      preLoaderRoute: typeof FilmsPredicationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/films_/series': {
+      id: '/films_/series'
+      path: '/films/series'
+      fullPath: '/films/series'
+      preLoaderRoute: typeof FilmsSeriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ia_/$threadId': {
       id: '/ia_/$threadId'
       path: '/ia/$threadId'
@@ -1611,6 +1651,8 @@ const rootRouteChildren: RootRouteChildren = {
   EtudePlanRoute: EtudePlanRoute,
   EtudeVersetRoute: EtudeVersetRoute,
   FilmsPlaylistRoute: FilmsPlaylistRoute,
+  FilmsPredicationRoute: FilmsPredicationRoute,
+  FilmsSeriesRoute: FilmsSeriesRoute,
   IaThreadIdRoute: IaThreadIdRoute,
   LieuxSlugRoute: LieuxSlugRoute,
   LiveCodeRoute: LiveCodeRoute,
