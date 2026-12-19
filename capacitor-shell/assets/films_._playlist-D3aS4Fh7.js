@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-DE3RlOCf.js";import{t}from"./link-CsoCYu39.js";import{n}from"./I18nProvider-BlCuHWj1.js";import{t as r}from"./AppScreen-DyPRa6-s.js";var i=e();function a(){let{t:e}=n();return(0,i.jsx)(r,{title:e(`films.playlists`),children:(0,i.jsx)(t,{to:`/films`,className:`text-primary underline`,children:e(`films.backPlaylists`)})})}export{a as t};

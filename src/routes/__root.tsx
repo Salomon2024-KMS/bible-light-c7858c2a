@@ -9,7 +9,7 @@ import {
   Scripts,
 } from "@tanstack/react-router";
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { startTransition, useEffect, type ReactNode } from "react";
 import { fullOfflineSync, registerOfflineShell } from "@/lib/offline";
 import "@/lib/pwa-install";
 
@@ -34,6 +34,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { syncPersonalData } from "@/lib/local-db";
 import { flushPendingReads } from "@/lib/personal";
 import { clearAuthReturn, getAuthReturn, rememberAuthReturn, safeAuthReturn } from "@/lib/auth-return";
+import { APP_LINK_EVENT, APP_READY_EVENT, appLinkPath, consumePendingAppLink } from "@/lib/app-links";
 import { consumePendingProjectionLink, projectionJoinKey, PROJECTION_LINK_EVENT } from "@/lib/projection-links";
 import {
   completeOAuthCallback,
@@ -202,6 +203,21 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const router = useRouter();
   const isProjectionOutput = useRouterState({ select: (state) => ["/projection/live", "/projection/watch"].includes(state.location.pathname) });
+  useEffect(() => {
+    const open = (href: string) => { startTransition(() => { void router.navigate({ href }); }); };
+    const pending = consumePendingAppLink();
+    // A cold link must wait for the first route's hydration, not change its SSR text.
+    const onReady = () => { if (pending) open(pending); };
+    if (window.__biblelightReadyHref === window.location.href) onReady();
+    else window.addEventListener(APP_READY_EVENT, onReady, { once: true });
+    const onLink = (event: Event) => {
+      const raw = (event as CustomEvent<unknown>).detail;
+      const path = typeof raw === "string" ? appLinkPath(raw) : null;
+      if (path) { consumePendingAppLink(); open(path); }
+    };
+    window.addEventListener(APP_LINK_EVENT, onLink);
+    return () => { window.removeEventListener(APP_READY_EVENT, onReady); window.removeEventListener(APP_LINK_EVENT, onLink); };
+  }, [router]);
   useEffect(() => {
     const open = (key: string) => { void router.navigate({ to: "/projection/watch", search: { remote: key } }); };
     const pending = consumePendingProjectionLink();

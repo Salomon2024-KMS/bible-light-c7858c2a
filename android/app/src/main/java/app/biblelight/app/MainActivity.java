@@ -80,13 +80,18 @@ public class MainActivity extends BridgeActivity {
         boolean nativeProjection = "app.biblelight.app".equals(data.getScheme()) && "projection".equals(data.getHost()) && "/live".equals(data.getPath());
         boolean webProjection = "https".equals(data.getScheme()) && "bible-light.lovable.app".equals(data.getHost()) && "/projection/live".equals(data.getPath());
         boolean oauth = "app.biblelight.app".equals(data.getScheme()) && "auth".equals(data.getHost());
-        if (!nativeProjection && !webProjection && !oauth) return;
+        String path = data.getPath();
+        boolean appLink = "https".equals(data.getScheme()) && "bible-light.lovable.app".equals(data.getHost())
+            && data.getUserInfo() == null && (data.getPort() == -1 || data.getPort() == 443)
+            && path != null && (path.equals("/live") || path.startsWith("/live/")
+                || path.equals("/communaute") || path.startsWith("/communaute/"));
+        if (!nativeProjection && !webProjection && !oauth && !appLink) return;
         if (!appPageLoaded) { pendingLink = intent; return; }
         final String quotedUrl = JSONObject.quote(data.toString());
         final WebView webView = getBridge() != null ? getBridge().getWebView() : null;
         if (webView == null) return;
-        final String pending = oauth ? "__biblelightOAuthCallback" : "__biblelightProjectionLink";
-        final String event = oauth ? "biblelight:oauth-callback" : "biblelight:projection-link";
+        final String pending = oauth ? "__biblelightOAuthCallback" : appLink ? "__biblelightAppLink" : "__biblelightProjectionLink";
+        final String event = oauth ? "biblelight:oauth-callback" : appLink ? "biblelight:app-link" : "biblelight:projection-link";
         webView.post(() -> webView.evaluateJavascript(
             "(function(){var u=" + quotedUrl + ";window." + pending + "=u;window.dispatchEvent(new CustomEvent('" + event + "',{detail:u}));})();",
             null

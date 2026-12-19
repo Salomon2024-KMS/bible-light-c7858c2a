@@ -141,7 +141,7 @@ export function DashboardShell({
                 <DropdownMenuLabel>{t("dash.notifications")}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link to="/live" className={hasLive ? "font-semibold text-live" : "text-muted-foreground"}>
+                  <Link to="/live" search={{ tab: "lives" }} className={hasLive ? "font-semibold text-live" : "text-muted-foreground"}>
                     <span aria-hidden="true" data-testid="live-menu-indicator" className={`mr-2 h-2 w-2 shrink-0 rounded-full ${hasLive ? "bg-live live-blink" : "bg-muted-foreground/40"}`} />
                     <span>{t("dash.notif.live")}</span>
                   </Link>

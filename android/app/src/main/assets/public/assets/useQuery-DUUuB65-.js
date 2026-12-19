@@ -1,0 +1,1 @@
+import{f as e,t}from"./useBaseQuery-9e4pGGaB.js";function n(n,r){return t(n,e,r)}export{n as t};

@@ -1831,6 +1831,27 @@ export type Database = {
         }
         Returns: boolean
       }
+      discover_communities: {
+        Args: { p_after?: string; p_query?: string }
+        Returns: {
+          avatar: string
+          description: string
+          id: string
+          invite_code: string
+          members: number
+          name: string
+          on_air: boolean
+        }[]
+      }
+      discover_live_rooms: {
+        Args: { p_after?: string; p_query?: string }
+        Returns: {
+          code: string
+          community_name: string
+          id: string
+          title: string
+        }[]
+      }
       edit_community_message: {
         Args: { p_body: string; p_message: string }
         Returns: Json

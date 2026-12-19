@@ -1,3 +1,4 @@
+import { markAppRouteReady } from "@/lib/app-links";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -67,6 +68,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
+  useEffect(() => { markAppRouteReady(); }, []);
   const { t, locale } = useI18n();
   const { theme, setTheme } = useTheme();
   const { data: books } = useQuery(booksQuery);

@@ -6,6 +6,15 @@ const readProjectFile = (path: string) =>
   readFileSync(resolve(process.cwd(), path), "utf8");
 
 describe("Android projection app association", () => {
+  it("declares verified live/community links and forwards them separately from OAuth", () => {
+    const manifest = readProjectFile("android/app/src/main/AndroidManifest.xml");
+    expect(manifest).toContain('android:autoVerify="true"');
+    for (const path of ["/live", "/communaute"]) expect(manifest).toContain(`android:pathPrefix="${path}"`);
+    const activity = readProjectFile("android/app/src/main/java/app/biblelight/app/MainActivity.java");
+    expect(activity).toContain('"biblelight:app-link"');
+    expect(activity).toContain('"__biblelightAppLink"');
+    expect(activity).toContain("pendingLink = intent");
+  });
   it("authorizes only the official package with the supplied Play signing certificate", () => {
     const associations: unknown = JSON.parse(readProjectFile("public/.well-known/assetlinks.json"));
     expect(associations).toEqual([{

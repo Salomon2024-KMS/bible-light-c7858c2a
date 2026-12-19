@@ -41,6 +41,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="bible-light.lovable.app" android:path="/projection/live" />
+                <data android:scheme="https" android:host="bible-light.lovable.app" android:pathPrefix="/live" />
+                <data android:scheme="https" android:host="bible-light.lovable.app" android:pathPrefix="/communaute" />
             </intent-filter>
         </activity>
 

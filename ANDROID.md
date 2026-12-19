@@ -19,6 +19,12 @@
 5. Utiliser **la clé de publication existante** `biblelight-release-key.jks`, alias `key0`, avec vos mots de passe habituels. Ne pas créer une nouvelle clé pour cette mise à jour et ne jamais l'ajouter au dépôt.
 6. Choisir **release** et conserver l'AAB indiqué par Android Studio (généralement `android/app/release/app-release.aab`).
 
+## Liens directs et communautés
+
+Les liens HTTPS `/live`, `/live/CODE`, `/communaute` et `/communaute/rejoindre/CODE` sont déclarés dans les App Links Android. Le récepteur traite les démarrages et reprises sans détourner les retours Google ni les liens de projection.
+
+Après reconstruction, tester l’AAB installé **depuis Google Play (piste interne)**, application fermée puis déjà ouverte, en cliquant des liens WhatsApp/SMS. Vérifier que le domaine utilise toujours le certificat **de signature Play** déclaré dans `public/.well-known/assetlinks.json`. Sans application, le même lien doit ouvrir le site. Les préférences Android « Ouvrir les liens compatibles » et les navigateurs internes de certaines applications peuvent empêcher une ouverture automatique ; aucune garantie absolue sans essai réel.
+
 ## Vérifications avant publication
 
 - Installer une version de test sur téléphone réel et lancer l'application en mode avion, dès le premier démarrage.
