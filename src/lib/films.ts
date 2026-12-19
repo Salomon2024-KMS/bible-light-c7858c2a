@@ -1,3 +1,16 @@
+import mylesPortrait from "@/assets/preaching/myles-munroe.jpeg.asset.json";
+import jacquesPortrait from "@/assets/preaching/jacques-amessan.jpeg.asset.json";
+import athomsPortrait from "@/assets/preaching/athoms-mbuma.jpeg.asset.json";
+import michaelPortrait from "@/assets/preaching/michael-orokpo.jpeg.asset.json";
+
+/** Owner-confirmed portraits; video playlists are added only from supplied sources. */
+export const PREACHERS = [
+  { id: "myles-munroe", name: "Myles Munroe", titleKey: "films.preaching.pastor", portrait: mylesPortrait.url, position: "50% 15%" },
+  { id: "jacques-amessan", name: "Jacques Amessan", titleKey: "films.preaching.evangelist", portrait: jacquesPortrait.url, position: "50% 0%" },
+  { id: "athoms-mbuma", name: "Athom’s Mbuma", titleKey: "films.preaching.doctor", portrait: athomsPortrait.url, position: "50% 0%" },
+  { id: "michael-orokpo", name: "Michael Orokpo", titleKey: "films.preaching.apostle", portrait: michaelPortrait.url, position: "50% 8%" },
+] as const;
+
 /** Free Bible films (YouTube, or `drive` files from the owner's shared Drive folder) published by their rights holders' official channels (embedded, never re-hosted). */
 export type FilmSection = "jesus" | "ot" | "nt" | "kids" | "series" | "chosen1" | "marche" | "commandments" | "rivka" | "verites";
 export type Film = { id: string; title: string; duration: string; source: string; section: FilmSection; drive?: boolean };

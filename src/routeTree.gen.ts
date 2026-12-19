@@ -81,6 +81,7 @@ import { Route as StrongIdRouteImport } from './routes/strong.$id'
 import { Route as CommunauteRejoindreCodeRouteImport } from './routes/communaute.rejoindre.$code'
 import { Route as ComprendreDisciplineSlugRouteImport } from './routes/comprendre_.discipline.$slug'
 import { Route as EtudePlansIdRouteImport } from './routes/etude_.plans.$id'
+import { Route as FilmsPredicationPreacherRouteImport } from './routes/films_.predication_.$preacher'
 import { Route as ManuelBookIdChapterRouteImport } from './routes/manuel_.$bookId_.$chapter'
 import { Route as ManuelBrochureCodeRouteImport } from './routes/manuel_.brochure.$code'
 import { Route as ManuelSectionCategoryRouteImport } from './routes/manuel_.section.$category'
@@ -449,6 +450,12 @@ const EtudePlansIdRoute = EtudePlansIdRouteImport.update({
   path: '/etude/plans/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FilmsPredicationPreacherRoute =
+  FilmsPredicationPreacherRouteImport.update({
+    id: '/films_/predication_/$preacher',
+    path: '/films/predication/$preacher',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ManuelBookIdChapterRoute = ManuelBookIdChapterRouteImport.update({
   id: '/manuel_/$bookId_/$chapter',
   path: '/manuel/$bookId/$chapter',
@@ -553,6 +560,7 @@ export interface FileRoutesByFullPath {
   '/communaute/rejoindre/$code': typeof CommunauteRejoindreCodeRoute
   '/comprendre/discipline/$slug': typeof ComprendreDisciplineSlugRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
+  '/films/predication/$preacher': typeof FilmsPredicationPreacherRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel/brochure/$code': typeof ManuelBrochureCodeRoute
   '/manuel/section/$category': typeof ManuelSectionCategoryRoute
@@ -633,6 +641,7 @@ export interface FileRoutesByTo {
   '/communaute/rejoindre/$code': typeof CommunauteRejoindreCodeRoute
   '/comprendre/discipline/$slug': typeof ComprendreDisciplineSlugRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
+  '/films/predication/$preacher': typeof FilmsPredicationPreacherRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel/brochure/$code': typeof ManuelBrochureCodeRoute
   '/manuel/section/$category': typeof ManuelSectionCategoryRoute
@@ -714,6 +723,7 @@ export interface FileRoutesById {
   '/communaute/rejoindre/$code': typeof CommunauteRejoindreCodeRoute
   '/comprendre_/discipline/$slug': typeof ComprendreDisciplineSlugRoute
   '/etude_/plans/$id': typeof EtudePlansIdRoute
+  '/films_/predication_/$preacher': typeof FilmsPredicationPreacherRoute
   '/manuel_/$bookId_/$chapter': typeof ManuelBookIdChapterRoute
   '/manuel_/brochure/$code': typeof ManuelBrochureCodeRoute
   '/manuel_/section/$category': typeof ManuelSectionCategoryRoute
@@ -796,6 +806,7 @@ export interface FileRouteTypes {
     | '/communaute/rejoindre/$code'
     | '/comprendre/discipline/$slug'
     | '/etude/plans/$id'
+    | '/films/predication/$preacher'
     | '/manuel/$bookId/$chapter'
     | '/manuel/brochure/$code'
     | '/manuel/section/$category'
@@ -876,6 +887,7 @@ export interface FileRouteTypes {
     | '/communaute/rejoindre/$code'
     | '/comprendre/discipline/$slug'
     | '/etude/plans/$id'
+    | '/films/predication/$preacher'
     | '/manuel/$bookId/$chapter'
     | '/manuel/brochure/$code'
     | '/manuel/section/$category'
@@ -956,6 +968,7 @@ export interface FileRouteTypes {
     | '/communaute/rejoindre/$code'
     | '/comprendre_/discipline/$slug'
     | '/etude_/plans/$id'
+    | '/films_/predication_/$preacher'
     | '/manuel_/$bookId_/$chapter'
     | '/manuel_/brochure/$code'
     | '/manuel_/section/$category'
@@ -1037,6 +1050,7 @@ export interface RootRouteChildren {
   CommunauteRejoindreCodeRoute: typeof CommunauteRejoindreCodeRoute
   ComprendreDisciplineSlugRoute: typeof ComprendreDisciplineSlugRoute
   EtudePlansIdRoute: typeof EtudePlansIdRoute
+  FilmsPredicationPreacherRoute: typeof FilmsPredicationPreacherRoute
   ManuelBookIdChapterRoute: typeof ManuelBookIdChapterRoute
   ManuelBrochureCodeRoute: typeof ManuelBrochureCodeRoute
   ManuelSectionCategoryRoute: typeof ManuelSectionCategoryRoute
@@ -1551,6 +1565,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EtudePlansIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/films_/predication_/$preacher': {
+      id: '/films_/predication_/$preacher'
+      path: '/films/predication/$preacher'
+      fullPath: '/films/predication/$preacher'
+      preLoaderRoute: typeof FilmsPredicationPreacherRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/manuel_/$bookId_/$chapter': {
       id: '/manuel_/$bookId_/$chapter'
       path: '/manuel/$bookId/$chapter'
@@ -1669,6 +1690,7 @@ const rootRouteChildren: RootRouteChildren = {
   CommunauteRejoindreCodeRoute: CommunauteRejoindreCodeRoute,
   ComprendreDisciplineSlugRoute: ComprendreDisciplineSlugRoute,
   EtudePlansIdRoute: EtudePlansIdRoute,
+  FilmsPredicationPreacherRoute: FilmsPredicationPreacherRoute,
   ManuelBookIdChapterRoute: ManuelBookIdChapterRoute,
   ManuelBrochureCodeRoute: ManuelBrochureCodeRoute,
   ManuelSectionCategoryRoute: ManuelSectionCategoryRoute,
