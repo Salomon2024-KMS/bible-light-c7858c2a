@@ -39,7 +39,7 @@ function CallRoom() {
   const isHost = me?.role === "host";
   const ending = useRef(false);
   const exit = callExit(community);
-  const hangUp = () => { leave(); void navigate({ ...exit, replace: true }); };
+  const hangUp = () => { void leave().finally(() => { void navigate({ ...exit, replace: true }); }); };
   const endForAll = () => { ending.current = true; void moderate("end"); };
 
   // The moderator hears about each new raised hand once, by name.

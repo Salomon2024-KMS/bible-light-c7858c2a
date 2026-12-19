@@ -22,7 +22,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCommunity } from "@/hooks/useCommunity";
 import { supabase } from "@/integrations/supabase/client";
 import { booksQuery } from "@/lib/bible";
-import { attachmentKind, canEditInfo, canModerate, canPost, communityInviteUrl, dayKind, FILE_LIMITS, fileTooBig, formatBytes, sameDay, type CommunityMessage } from "@/lib/community";
+import { attachmentKind, canEditInfo, canModerate, canPost, canStartSession, communityInviteUrl, dayKind, FILE_LIMITS, fileTooBig, formatBytes, sameDay, type CommunityMessage } from "@/lib/community";
 
 export const Route = createFileRoute("/communaute/$id")({
   staticData: { sitemap: false },
@@ -148,7 +148,7 @@ function CommunityRoom() {
           <span className="block truncate text-xs text-muted-foreground">{membersLabel}</span>
         </button>
         <span className="flex shrink-0 items-center gap-1">
-          {moderator && !session && <Button size="sm" onClick={() => setPanel("start")}><Video />{t("community.startShort")}</Button>}
+          {canStartSession(role, "voice") && !session && <Button size="sm" onClick={() => setPanel("start")}><Video />{t("community.startShort")}</Button>}
           <DropdownMenu>
             <DropdownMenuTrigger asChild><Button size="icon" variant="ghost" aria-label={t("community.menu")}><MoreVertical /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -243,9 +243,9 @@ function CommunityRoom() {
       <AttachmentSheet open={panel === "attach"} onOpenChange={toggle("attach")} onFile={pickFile}
         onVerse={() => setPanel("verse")} onPrayer={() => { setPrayer(true); input.current?.focus(); }} />
       <FileComposer picked={picked} onClose={() => setPicked(null)} onSend={sendFile} />
-      <StartSessionSheet open={panel === "start"} onOpenChange={toggle("start")} community={community} user={user} />
+      <StartSessionSheet open={panel === "start"} onOpenChange={toggle("start")} community={community} user={user} canStartLive={canStartSession(role, "live")} />
       <GroupInfo open={panel === "info"} onOpenChange={toggle("info")} community={community} role={role} members={state.members} myId={user.id}
-        messages={state.messages} books={books} inviteUrl={url} inviteText={inviteText} canStart={moderator && !session}
+        messages={state.messages} books={books} inviteUrl={url} inviteText={inviteText} canStart={canStartSession(role, "voice") && !session}
         onPhoto={() => setPanel("photo")} onStart={() => setPanel("start")} onSearch={() => { setPanel(null); setSearch(""); }}
         onEdit={() => setPanel("edit")} onLeave={() => setPanel("leave")} onChanged={reload} onOpened={markOpened} />
       <PhotoViewer open={panel === "photo"} onOpenChange={toggle("photo")} community={community} />

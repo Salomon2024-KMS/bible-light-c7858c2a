@@ -36,9 +36,13 @@ export type MemberAction = "promote" | "demote" | "remove";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isCommunityId = (value: string) => UUID.test(value);
 
-/** Only the creator and the moderators may start a voice discussion or a live service. */
 export function canModerate(role: CommunityRole | null | undefined) {
   return role === "owner" || role === "moderator";
+}
+
+/** Every member may open a voice call; starting a live broadcast remains an administrator action. */
+export function canStartSession(role: CommunityRole | null | undefined, kind: SessionKind) {
+  return Boolean(role) && (kind === "voice" || canModerate(role));
 }
 
 /** A restricted group keeps the thread for its creator and moderators; otherwise every member writes. */

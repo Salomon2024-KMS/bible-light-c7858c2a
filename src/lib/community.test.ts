@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attachmentKind, canViewOnce, fileExtension, fileTooBig, mediaAccess, previewKey, canEditInfo, canEditMessage, canPost, dayKind, formatDuration, isSpeaking, toPeaks, voiceAccess, voiceFormat, voiceLevel, canModerate, inviteUrl, memberActions, mergeMessages, nextRing, parseVerseRef, type CommunityMessage, type IncomingSession } from "./community";
+import { attachmentKind, canViewOnce, fileExtension, fileTooBig, mediaAccess, previewKey, canEditInfo, canEditMessage, canPost, canStartSession, dayKind, formatDuration, isSpeaking, toPeaks, voiceAccess, voiceFormat, voiceLevel, canModerate, inviteUrl, memberActions, mergeMessages, nextRing, parseVerseRef, type CommunityMessage, type IncomingSession } from "./community";
 
 const incoming = (id: string, code: string): IncomingSession => ({
   community_id: "c", name: "Assemblée", avatar: null,
@@ -8,7 +8,17 @@ const incoming = (id: string, code: string): IncomingSession => ({
 const message = (id: string, at: string): CommunityMessage => ({ id, user_id: "u", display_name: "Paul", avatar_url: null, kind: "text", body: id, ref: null, created_at: at });
 
 describe("community rules", () => {
-  it("lets only the creator and moderators start a session", () => {
+  it("lets every member start a voice call, but only administrators start a live", () => {
+    expect(canStartSession("member", "voice")).toBe(true);
+    expect(canStartSession("moderator", "voice")).toBe(true);
+    expect(canStartSession("owner", "voice")).toBe(true);
+    expect(canStartSession(null, "voice")).toBe(false);
+    expect(canStartSession("member", "live")).toBe(false);
+    expect(canStartSession("moderator", "live")).toBe(true);
+    expect(canStartSession("owner", "live")).toBe(true);
+  });
+
+  it("keeps moderation with the creator and moderators", () => {
     expect(canModerate("owner")).toBe(true);
     expect(canModerate("moderator")).toBe(true);
     expect(canModerate("member")).toBe(false);

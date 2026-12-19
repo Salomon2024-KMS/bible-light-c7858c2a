@@ -218,6 +218,13 @@
       "when": 1797700213404,
       "tag": "0030_call_end_and_return_to_community",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797700583675,
+      "tag": "0031_community_members_start_and_empty_call_end",
+      "breakpoints": true
     }
   ]
 }

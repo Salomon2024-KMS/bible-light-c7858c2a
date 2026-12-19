@@ -9,12 +9,13 @@ import { supabase } from "@/integrations/supabase/client";
 import { ensureLiveRoom } from "@/lib/live-room";
 import type { SessionKind } from "@/lib/community";
 
-/** Bottom sheet where a moderator chooses between a group voice discussion and a live service. */
-export function StartSessionSheet({ open, onOpenChange, community, user }: {
+/** Every member may open a voice discussion; only administrators also see the live-service choice. */
+export function StartSessionSheet({ open, onOpenChange, community, user, canStartLive }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   community: { id: string; name: string };
   user: User;
+  canStartLive: boolean;
 }) {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -60,13 +61,15 @@ export function StartSessionSheet({ open, onOpenChange, community, user }: {
               <span className="block text-sm text-muted-foreground">{t("community.startVoiceDesc")}</span>
             </span>
           </button>
-          <button type="button" className={choice} disabled={busy !== null} onClick={() => void start("live")}>
-            <span className="grid size-12 place-items-center rounded-full bg-live text-live-foreground"><Radio /></span>
-            <span className="min-w-0">
-              <span className="block font-semibold">{t("community.startLive")}</span>
-              <span className="block text-sm text-muted-foreground">{t("community.startLiveDesc")}</span>
-            </span>
-          </button>
+          {canStartLive && (
+            <button type="button" className={choice} disabled={busy !== null} onClick={() => void start("live")}>
+              <span className="grid size-12 place-items-center rounded-full bg-live text-live-foreground"><Radio /></span>
+              <span className="min-w-0">
+                <span className="block font-semibold">{t("community.startLive")}</span>
+                <span className="block text-sm text-muted-foreground">{t("community.startLiveDesc")}</span>
+              </span>
+            </button>
+          )}
         </div>
       </DrawerContent>
     </Drawer>

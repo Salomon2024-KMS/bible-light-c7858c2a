@@ -153,7 +153,14 @@ export function useGroupCall(code: string, user: User | null, music: MediaStream
     await supabase.rpc("moderate_call", { p_room: room, p_action: action, p_user: target ?? user.id });
     await sync();
   }, [user, sync]);
-  const leave = useCallback(() => { teardown(true); setCall(null); setPhase("idle"); }, [teardown]);
+  const leave = useCallback(async () => {
+    const room = roomRef.current;
+    teardown(false);
+    setCall(null);
+    setPhase("idle");
+    // Wait for the departure to be recorded: the last person leaving closes the call for everyone.
+    if (room) await supabase.rpc("leave_call", { p_room: room });
+  }, [teardown]);
 
   // Listeners are told the music is on, so they keep the moderator's line open even with a closed microphone.
   const sharing = phase === "joined" && me?.role === "host" && musicOn && Boolean(music);
