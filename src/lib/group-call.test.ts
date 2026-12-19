@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canOpenMic, moderationChoices, isCallInitiator, newlyRaisedHands, orderParticipants, type CallParticipant } from "./group-call";
+import { CALL_SPEAKERS, isHeard, canOpenMic, moderationChoices, isCallInitiator, newlyRaisedHands, orderParticipants, type CallParticipant } from "./group-call";
 
 const person = (id: string, extra: Partial<CallParticipant> = {}): CallParticipant => ({
   user_id: id, session: id, display_name: id, avatar_url: null, role: "member", mic_on: false, can_speak: false,
@@ -44,5 +44,20 @@ describe("group call rules", () => {
     expect(moderationChoices({ role: "host", mic_on: true, hand_raised_at: null }, false)).toEqual([]);
     expect(moderationChoices({ role: "member", mic_on: true, hand_raised_at: null }, false)).toEqual(["revoke", "kick"]);
     expect(moderationChoices({ role: "member", mic_on: false, hand_raised_at: "2026-01-01T10:08:00Z" }, true)).toEqual(["grant", "lower", "kick"]);
+  });
+
+  it("keeps the moderator free to speak when every microphone is closed", () => {
+    expect(canOpenMic({ role: "host", can_speak: false }, true)).toBe(true);
+    expect(moderationChoices({ role: "host", mic_on: true, hand_raised_at: null }, true)).toEqual([]);
+  });
+
+  it("allows at least thirty open microphones besides the moderator", () => {
+    expect(CALL_SPEAKERS).toBeGreaterThanOrEqual(30);
+  });
+
+  it("silences a closed microphone unless that person plays the background music", () => {
+    expect(isHeard({ mic_on: false })).toBe(false);
+    expect(isHeard({ mic_on: true })).toBe(true);
+    expect(isHeard({ mic_on: false, music_on: true })).toBe(true);
   });
 });

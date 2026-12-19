@@ -9,7 +9,7 @@ import { silenceMusic } from "@/lib/music-channel";
 const SHOWN = 44;
 
 /** Records a voice message: quiet dots in silence, bars that follow the voice while someone speaks; paused, the take can be heard before sending or resuming. */
-export function VoiceRecorder({ onSend, onClose }: { onSend: (clip: VoiceClip) => Promise<void>; onClose: () => void }) {
+export function VoiceRecorder({ onSend, onClose, allowOnce = true, maxSeconds = VOICE_MAX_SECONDS }: { onSend: (clip: VoiceClip) => Promise<void>; onClose: () => void; allowOnce?: boolean; maxSeconds?: number }) {
   const { t } = useI18n();
   const [seconds, setSeconds] = useState(0);
   const [levels, setLevels] = useState<number[]>([]);
@@ -71,7 +71,7 @@ export function VoiceRecorder({ onSend, onClose }: { onSend: (clip: VoiceClip) =
           setSending(true);
           const clip: VoiceClip = {
             blob: new Blob(chunks, { type: format.type }), ext: format.ext,
-            seconds: Math.min(VOICE_MAX_SECONDS, Math.max(1, Math.round(elapsed.current / 1000))),
+            seconds: Math.min(maxSeconds, Math.max(1, Math.round(elapsed.current / 1000))),
             peaks: toPeaks(all.current), viewOnce: live.current.once,
           };
           void live.current.onSend(clip).catch(() => toast.error(live.current.sendError)).finally(() => live.current.onClose());
@@ -103,7 +103,7 @@ export function VoiceRecorder({ onSend, onClose }: { onSend: (clip: VoiceClip) =
           loudest = 0;
           setLevels(all.current.slice(-SHOWN));
           setSeconds(Math.floor(elapsed.current / 1000));
-          if (elapsed.current >= VOICE_MAX_SECONDS * 1000) { live.current.send = true; rec.stop(); }
+          if (elapsed.current >= maxSeconds * 1000) { live.current.send = true; rec.stop(); }
         }, 50);
       } catch {
         release();
@@ -156,7 +156,7 @@ export function VoiceRecorder({ onSend, onClose }: { onSend: (clip: VoiceClip) =
   const last = levels[levels.length - 1] ?? 0;
   const speaking = !paused && isSpeaking(last);
   const done = total ? Math.min(1, position / total) : 0;
-  const onceButton = (
+  const onceButton = !allowOnce ? null : (
     <button type="button" aria-pressed={once} aria-label={t("community.voiceOnce")}
       onClick={() => { setOnce(!once); if (!once) toast(t("community.voiceOnceOn")); }}
       className={`grid size-8 place-items-center rounded-full border-2 text-sm font-bold focus-visible:outline-2 focus-visible:outline-primary ${once ? "border-foreground bg-foreground text-background" : "border-muted-foreground text-muted-foreground"}`}>1</button>

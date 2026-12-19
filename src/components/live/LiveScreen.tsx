@@ -15,7 +15,9 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
   /** Inserted local video; only the Program screen mixes its sound into the broadcast. */
   inserted?: HTMLVideoElement | null; mixInserted?: boolean;
   preparation?: boolean;
-}>(({ scene, stream, cameraOn, standby, version, transition, label, inserted = null, mixInserted = false, preparation = false }, ref) => {
+  /** Background music and voice messages put on air; mixed under the microphone on the Program screen only. */
+  extraAudio?: MediaStream | null;
+}>(({ scene, stream, cameraOn, standby, version, transition, label, inserted = null, mixInserted = false, preparation = false, extraAudio = null }, ref) => {
   const { t } = useI18n();
   const canvas = useRef<HTMLCanvasElement>(null);
   const video = useRef<HTMLVideoElement>(null);
@@ -25,6 +27,9 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
   const audio = useRef<AudioContext | null>(null);
   const destination = useRef<MediaStreamAudioDestinationNode | null>(null);
   const microphone = useRef<MediaStreamAudioSourceNode | null>(null);
+  const extra = useRef<MediaStreamAudioSourceNode | null>(null);
+  const extraStream = useRef<MediaStream | null>(null);
+  extraStream.current = mixInserted ? extraAudio : null;
   current.current = { scene, stream, cameraOn, standby, version, transition, inserted, preparation, source: t("brand.source") };
   const connectAudio = () => {
     microphone.current?.disconnect();
@@ -33,6 +38,11 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
     if (audio.current && destination.current && input?.getAudioTracks().length) {
       microphone.current = audio.current.createMediaStreamSource(input);
       microphone.current.connect(destination.current);
+    }
+    extra.current?.disconnect(); extra.current = null;
+    if (audio.current && destination.current && extraStream.current?.getAudioTracks().length) {
+      extra.current = audio.current.createMediaStreamSource(extraStream.current);
+      extra.current.connect(destination.current);
     }
     clip.current?.disconnect(); clip.current = null;
     const el = current.current.inserted as (HTMLVideoElement & { captureStream?: () => MediaStream }) | null;
@@ -48,6 +58,7 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
     capture.current = null;
     microphone.current?.disconnect(); microphone.current = null;
     clip.current?.disconnect(); clip.current = null;
+    extra.current?.disconnect(); extra.current = null;
     void audio.current?.close(); audio.current = null; destination.current = null;
   };
   useImperativeHandle(ref, () => ({ capture: () => {
@@ -66,6 +77,7 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
     if (video.current) { video.current.srcObject = stream; if (stream) void video.current.play().catch(() => {}); }
     connectAudio();
   }, [stream]);
+  useEffect(() => { connectAudio(); }, [extraAudio]);
   useEffect(() => {
     if (!inserted) return;
     const reconnect = () => connectAudio();

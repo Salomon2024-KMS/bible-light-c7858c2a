@@ -4,6 +4,7 @@ import { motion, useDragControls } from "motion/react";
 import logo from "@/assets/bible-light-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useAiLauncherEnabled } from "@/lib/ai-launcher-pref";
 
 const STORAGE_KEY = "bible-light.ai-launcher-position";
 const SIZE = 45;
@@ -35,6 +36,7 @@ export function AiLauncher() {
   const dragControls = useDragControls();
   const moved = useRef(false);
   const [position, setPosition] = useState<Position | null>(null);
+  const enabled = useAiLauncherEnabled();
 
   useEffect(() => {
     const saved = window.localStorage.getItem(STORAGE_KEY);
@@ -50,7 +52,7 @@ export function AiLauncher() {
     return () => window.removeEventListener("resize", keepInView);
   }, []);
 
-  if (!position || location.pathname.startsWith("/ia") || location.pathname === "/projection" || location.pathname === "/projection/studio" || location.pathname.startsWith("/live") || location.pathname.startsWith("/appels/") || location.pathname.startsWith("/communaute/")) return null;
+  if (!enabled || !position || location.pathname.startsWith("/ia") || location.pathname === "/projection" || location.pathname === "/projection/studio" || location.pathname.startsWith("/live") || location.pathname.startsWith("/appels/") || location.pathname.startsWith("/communaute/")) return null;
 
   return (
     <motion.div

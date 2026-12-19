@@ -204,6 +204,13 @@
       "when": 1797690989995,
       "tag": "0028_discover_communities_and_live_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797694587038,
+      "tag": "0029_calls_host_mic_music_live_voice",
+      "breakpoints": true
     }
   ]
 }

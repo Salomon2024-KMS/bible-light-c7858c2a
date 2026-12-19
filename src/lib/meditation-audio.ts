@@ -256,6 +256,14 @@ function resolveAudioUrl(url: string): string {
   return url;
 }
 
+/** A playable address for a catalogue track; stored tracks get a short-lived private link. */
+export async function meditationTrackUrl(track: MeditationTrack): Promise<string | null> {
+  if (!track.url.startsWith("storage:")) return resolveAudioUrl(track.url);
+  const { getMeditationAudioUrl } = await import("@/lib/meditation-admin.functions");
+  const { url } = await getMeditationAudioUrl({ data: { path: track.url.slice(8) } }).catch(() => ({ url: null }));
+  return url;
+}
+
 function startTrack(id: string, title: string) {
   const track = meditationTracks.find((t) => t.id === id);
   if (!track) return;

@@ -15,7 +15,10 @@ function avatarOf(user: User) {
 }
 
 /** One participant's side of a group audio call: room state, audio links and the local microphone. */
-export function useGroupCall(code: string, user: User | null) {
+type Mix = { ctx: AudioContext; out: MediaStreamAudioDestinationNode; mic: MediaStreamAudioSourceNode | null; music: MediaStreamAudioSourceNode | null };
+
+/** `music` is the moderator's background music; it travels on the moderator's own line, under the voice. */
+export function useGroupCall(code: string, user: User | null, music: MediaStream | null = null, musicOn = false) {
   const [phase, setPhase] = useState<CallPhase>("idle");
   const [call, setCall] = useState<OpenCall | null>(null);
   const [speaking, setSpeaking] = useState<string[]>([]);
@@ -27,16 +30,45 @@ export function useGroupCall(code: string, user: User | null) {
   const timers = useRef<{ sync?: ReturnType<typeof setTimeout>; level?: ReturnType<typeof setInterval> }>({});
   const active = useRef(false);
 
+  const mixRef = useRef<Mix | null>(null);
+  const musicRef = useRef<MediaStream | null>(null);
+
+  /** Sends the microphone alone, or the microphone and the music together while music is playing. */
+  const publish = useCallback(() => {
+    const mic = trackRef.current;
+    const tune = musicRef.current;
+    if (!tune) {
+      if (mixRef.current) { void mixRef.current.ctx.close().catch(() => {}); mixRef.current = null; }
+      meshRef.current?.setTrack(mic);
+      return;
+    }
+    try {
+      if (!mixRef.current) {
+        const ctx = new AudioContext();
+        mixRef.current = { ctx, out: ctx.createMediaStreamDestination(), mic: null, music: null };
+      }
+      const mix = mixRef.current;
+      void mix.ctx.resume().catch(() => {});
+      mix.mic?.disconnect(); mix.music?.disconnect();
+      mix.mic = mic ? mix.ctx.createMediaStreamSource(new MediaStream([mic])) : null;
+      mix.mic?.connect(mix.out);
+      mix.music = mix.ctx.createMediaStreamSource(tune);
+      mix.music.connect(mix.out);
+      meshRef.current?.setTrack(mix.out.stream.getAudioTracks()[0] ?? mic);
+    } catch { meshRef.current?.setTrack(mic); }
+  }, []);
+
   const releaseMic = useCallback(() => {
     trackRef.current?.stop();
     trackRef.current = null;
-    meshRef.current?.setTrack(null);
-  }, []);
+    publish();
+  }, [publish]);
 
   const teardown = useCallback((notify: boolean) => {
     active.current = false;
     clearTimeout(timers.current.sync);
     clearInterval(timers.current.level);
+    musicRef.current = null;
     releaseMic();
     meshRef.current?.close();
     meshRef.current = null;
@@ -69,7 +101,7 @@ export function useGroupCall(code: string, user: User | null) {
         const track = stream.getAudioTracks()[0] ?? null;
         if (!active.current || !track) { track?.stop(); return; }
         trackRef.current = track;
-        meshRef.current?.setTrack(track);
+        publish();
         setMicError(false);
       } catch {
         setMicError(true);
@@ -78,7 +110,7 @@ export function useGroupCall(code: string, user: User | null) {
     } else if (me && !me.mic_on && trackRef.current && !acquiring.current) {
       releaseMic();
     }
-  }, [user, teardown, releaseMic]);
+  }, [user, teardown, releaseMic, publish]);
 
   const loop = useCallback(async () => {
     await sync().catch(() => {});
@@ -120,6 +152,16 @@ export function useGroupCall(code: string, user: User | null) {
     await sync();
   }, [user, sync]);
   const leave = useCallback(() => { teardown(true); setCall(null); setPhase("idle"); }, [teardown]);
+
+  // Listeners are told the music is on, so they keep the moderator's line open even with a closed microphone.
+  const sharing = phase === "joined" && me?.role === "host" && musicOn && Boolean(music);
+  useEffect(() => {
+    const room = roomRef.current;
+    if (phase !== "joined" || !room) return;
+    musicRef.current = sharing ? music : null;
+    publish();
+    void supabase.rpc("set_call_music", { p_room: room, p_on: sharing });
+  }, [phase, sharing, music, publish]);
 
   useEffect(() => {
     const bye = () => teardown(true);

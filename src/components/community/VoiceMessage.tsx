@@ -13,7 +13,7 @@ const RATES = [1, 1.5, 2];
 const FLAT = Array.from({ length: VOICE_PEAKS }, () => 12);
 
 /** A voice message in the thread: play, follow the wave, change speed; listen-once messages close after one hearing. */
-export function VoiceMessage({ message, mine, onOpened }: { message: CommunityMessage; mine: boolean; onOpened?: ((id: string) => void) | undefined }) {
+export function VoiceMessage({ message, mine, onOpened, bucket = "community-media" }: { message: CommunityMessage; mine: boolean; onOpened?: ((id: string) => void) | undefined; bucket?: string }) {
   const { t } = useI18n();
   const total = message.meta?.seconds ?? 0;
   const peaks = message.meta?.peaks?.length ? message.meta.peaks : FLAT;
@@ -50,7 +50,7 @@ export function VoiceMessage({ message, mine, onOpened }: { message: CommunityMe
         if (error) throw error;
         if (!data) { setStatus("idle"); onOpened?.(message.id); return; }
       }
-      const { data: blob, error } = await supabase.storage.from("community-media").download(message.ref ?? "");
+      const { data: blob, error } = await supabase.storage.from(bucket).download(message.ref ?? "");
       if (error || !blob) throw error ?? new Error("download");
       url.current = URL.createObjectURL(blob);
       const el = new Audio(url.current);

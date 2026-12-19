@@ -11,6 +11,8 @@ export type CallParticipant = {
   avatar_url: string | null;
   role: "host" | "member";
   mic_on: boolean;
+  /** The moderator is playing background music: their line stays open even with the microphone closed. */
+  music_on?: boolean;
   can_speak: boolean;
   hand_raised_at: string | null;
   joined_at: string;
@@ -36,6 +38,14 @@ export function orderParticipants(list: CallParticipant[]): CallParticipant[] {
 export function canOpenMic(person: Pick<CallParticipant, "role" | "can_speak">, mutedAll: boolean) {
   return person.role === "host" || !mutedAll || person.can_speak;
 }
+
+/** A closed microphone is silenced on every phone, unless that person is playing the meeting's background music. */
+export function isHeard(person: Pick<CallParticipant, "mic_on" | "music_on">) {
+  return person.mic_on || Boolean(person.music_on);
+}
+
+/** Open microphones allowed at once, besides the moderator's. */
+export const CALL_SPEAKERS = 30;
 
 /** Hands raised since the previous refresh: each one is announced once to the moderator. */
 export function newlyRaisedHands(known: ReadonlySet<string>, list: CallParticipant[]) {
@@ -208,7 +218,7 @@ export class CallMesh {
       if (!this.peers.has(id) && isCallInitiator(this.me, id)) void this.offer(id, person.session);
       // A closed microphone stays silent here even if the other phone keeps sending.
       const peer = this.peers.get(id);
-      if (peer) peer.audio.muted = !person.mic_on;
+      if (peer) peer.audio.muted = !isHeard(person);
     }
   }
 

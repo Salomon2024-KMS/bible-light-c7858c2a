@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, HandHeart, LoaderCircle, LogIn, Mic, MoreVertical, Paperclip, Pencil, Radio, Search, Send, Video, X } from "lucide-react";
+import { ArrowLeft, HandHeart, LoaderCircle, LogIn, Mic, MoreVertical, Paperclip, Pencil, Phone, Radio, Search, Send, Video, X } from "lucide-react";
 import { AttachmentSheet } from "@/components/community/AttachmentSheet";
 import { CommunityForm, type CommunityFormValues } from "@/components/community/CommunityForm";
 import { FileComposer, type PickedFile } from "@/components/community/FileComposer";
@@ -175,14 +175,16 @@ function CommunityRoom() {
       )}
 
       {session && (
-        <div role="status" className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b border-live bg-live/10 px-4 py-2">
-          {session.kind === "voice" ? <Mic className="size-5 text-live" /> : <Radio className="size-5 text-live" />}
+        <div role="status" className={`grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 border-b px-4 py-2.5 ${session.kind === "voice" ? "border-call bg-call/10" : "border-live bg-live/10"}`}>
+          {session.kind === "voice"
+            ? <span className="grid size-10 place-items-center rounded-full bg-call text-call-foreground"><Phone className="size-5" /></span>
+            : <Radio className="size-5 text-live" />}
           <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold">{t(session.kind === "voice" ? "community.voiceNow" : "community.liveNow")}</span>
-            <span className="block truncate text-xs text-muted-foreground">{t("community.connected").replace("{n}", String(session.people))}</span>
+            <span className="block truncate text-sm font-semibold">{t(session.kind === "voice" ? "community.callNow" : "community.liveNow")}</span>
+            <span className="block truncate text-xs text-muted-foreground">{t(session.kind === "voice" ? "community.callPeople" : "community.connected").replace("{n}", String(session.people))}</span>
           </span>
           {session.kind === "voice" ? (
-            <Button asChild size="sm"><Link to="/appels/$code" params={{ code: session.code }}>{t("community.join")}</Link></Button>
+            <Button asChild size="sm" className="rounded-full bg-call px-5 text-call-foreground hover:bg-call/90"><Link to="/appels/$code" params={{ code: session.code }}>{t("community.join")}</Link></Button>
           ) : session.started_by === user.id ? (
             <Button asChild size="sm"><Link to="/projection/studio">{t("community.openStudio")}</Link></Button>
           ) : (

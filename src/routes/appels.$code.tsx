@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Hand, LoaderCircle, LogIn, Mic, MicOff, MoreVertical, PhoneOff, Share2, UserX, VolumeX, Volume2 } from "lucide-react";
+import { Hand, LoaderCircle, LogIn, Mic, MicOff, MoreVertical, Music, PhoneOff, Share2, UserX, VolumeX, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
@@ -9,6 +9,8 @@ import { UserAvatar } from "@/components/profile/UserAvatar";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuth } from "@/hooks/useAuth";
 import { useGroupCall } from "@/hooks/useGroupCall";
+import { MusicMenu } from "@/components/live/MusicMenu";
+import { useAudioBus } from "@/lib/live-audio-bus";
 import { CALL_CAPACITY, callShareUrl, canOpenMic, moderationChoices, newlyRaisedHands, orderParticipants, type CallParticipant } from "@/lib/group-call";
 
 export const Route = createFileRoute("/appels/$code")({
@@ -30,7 +32,8 @@ function CallRoom() {
   const { code } = Route.useParams();
   const { user, ready } = useAuth();
   const navigate = useNavigate();
-  const { phase, call, me, speaking, micError, join, leave, toggleMic, toggleHand, moderate } = useGroupCall(code, user);
+  const music = useAudioBus();
+  const { phase, call, me, speaking, micError, join, leave, toggleMic, toggleHand, moderate } = useGroupCall(code, user, music.state.stream, music.state.playing);
   const [kicking, setKicking] = useState<CallParticipant | null>(null);
   const announced = useRef(new Set<string>());
   const isHost = me?.role === "host";
@@ -132,6 +135,7 @@ function CallRoom() {
               <span className="w-full truncate text-sm font-semibold">{p.display_name}{p.user_id === me.user_id ? ` (${t("call.you")})` : ""}</span>
               <span className="flex items-center gap-1 text-xs text-muted-foreground">
                 {p.mic_on ? <Mic className="size-4 text-gold" aria-label={t("call.micOpen")} /> : <MicOff className="size-4" aria-label={t("call.micClosed")} />}
+                {p.music_on && <Music className="size-4 text-gold" aria-label={t("music.button")} />}
                 {p.role === "host" && t("call.moderator")}
               </span>
             </li>
@@ -147,6 +151,7 @@ function CallRoom() {
         {!isHost && (
           <Button size="icon" className="size-12 rounded-full" variant={me.hand_raised_at ? "default" : "outline"} aria-pressed={Boolean(me.hand_raised_at)} aria-label={me.hand_raised_at ? t("call.handLower") : t("call.handRaise")} onClick={toggleHand}><Hand /></Button>
         )}
+        {isHost && <MusicMenu bus={music.bus} state={music.state} compact />}
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button size="icon" variant="outline" className="size-12 rounded-full" aria-label={t("call.share")}><Share2 /></Button></DropdownMenuTrigger>
           <DropdownMenuContent align="center" side="top">

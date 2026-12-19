@@ -217,6 +217,7 @@ export type Database = {
           hand_raised_at: string | null
           joined_at: string
           mic_on: boolean
+          music_on: boolean
           parent_id: string | null
           removed: boolean
           role: string
@@ -234,6 +235,7 @@ export type Database = {
           hand_raised_at?: string | null
           joined_at?: string
           mic_on?: boolean
+          music_on?: boolean
           parent_id?: string | null
           removed?: boolean
           role?: string
@@ -250,6 +252,7 @@ export type Database = {
           hand_raised_at?: string | null
           joined_at?: string
           mic_on?: boolean
+          music_on?: boolean
           parent_id?: string | null
           removed?: boolean
           role?: string
@@ -832,7 +835,11 @@ export type Database = {
           body: string
           created_at: string
           display_name: string
+          edited_at: string | null
           id: string
+          kind: string
+          meta: Json | null
+          ref: string | null
           room_id: string
           user_id: string
         }
@@ -842,7 +849,11 @@ export type Database = {
           body: string
           created_at?: string
           display_name?: string
+          edited_at?: string | null
           id?: string
+          kind?: string
+          meta?: Json | null
+          ref?: string | null
           room_id: string
           user_id?: string
         }
@@ -851,7 +862,11 @@ export type Database = {
           body?: string
           created_at?: string
           display_name?: string
+          edited_at?: string | null
           id?: string
+          kind?: string
+          meta?: Json | null
+          ref?: string | null
           room_id?: string
           user_id?: string
         }
@@ -1778,6 +1793,10 @@ export type Database = {
       }
       call_sync: { Args: { p_avoid?: string; p_room: string }; Returns: Json }
       can_read_community_media: { Args: { p_name: string }; Returns: boolean }
+      can_use_live_voice: {
+        Args: { p_name: string; p_write: boolean }
+        Returns: boolean
+      }
       close_live_video: { Args: { p_peer: string }; Returns: boolean }
       community_active_session: { Args: { p_community: string }; Returns: Json }
       community_can_post: {
@@ -1855,6 +1874,10 @@ export type Database = {
       edit_community_message: {
         Args: { p_body: string; p_message: string }
         Returns: Json
+      }
+      edit_live_message: {
+        Args: { p_body: string; p_message: string }
+        Returns: boolean
       }
       has_role: {
         Args: {
@@ -1988,6 +2011,21 @@ export type Database = {
       }
       send_call_signal: {
         Args: { p_kind: string; p_payload: Json; p_room: string; p_to: string }
+        Returns: boolean
+      }
+      send_live_voice: {
+        Args: {
+          p_avatar: string
+          p_name: string
+          p_path: string
+          p_peaks: Json
+          p_room: string
+          p_seconds: number
+        }
+        Returns: Json
+      }
+      set_call_music: {
+        Args: { p_on: boolean; p_room: string }
         Returns: boolean
       }
       set_call_state: {

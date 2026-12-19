@@ -7,6 +7,8 @@ import { TranslationPrefs } from "@/components/profile/TranslationPrefs";
 import { ReminderSettings } from "@/components/plan/ReadingReminder";
 import { AccountData } from "@/components/account/AccountData";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { setAiLauncherEnabled, useAiLauncherEnabled } from "@/lib/ai-launcher-pref";
 import { useAuth } from "@/hooks/useAuth";
 import { useI18n } from "@/i18n/I18nProvider";
 import { locales, type LocaleCode } from "@/i18n/locales";
@@ -38,6 +40,7 @@ function AccountSettingsPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const aiBubble = useAiLauncherEnabled();
   const avatarSrc = (user?.user_metadata?.["avatar_url"] || user?.user_metadata?.["picture"]) as string | undefined;
   const displayName = String(user?.user_metadata?.["display_name"] || user?.email || t("profile.title"));
 
@@ -133,6 +136,19 @@ function AccountSettingsPage() {
                 {l.label}
               </button>
             ))}
+          </div>
+        </section>
+
+        <section className="dashboard-panel">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            {t("settings.ai.title")}
+          </p>
+          <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+            <label htmlFor="ai-bubble" className="min-w-0">
+              <span className="block text-sm font-semibold text-foreground">{t("settings.ai.bubble")}</span>
+              <span className="block text-xs text-muted-foreground">{t("settings.ai.bubbleHint")}</span>
+            </label>
+            <Switch id="ai-bubble" checked={aiBubble} onCheckedChange={setAiLauncherEnabled} />
           </div>
         </section>
 

@@ -26,6 +26,9 @@ import { LiveChat } from "@/components/live/LiveChat";
 import { decideLiveRequest, liveDisplayName, useLiveAudience, useLiveRequests, useLivePresence, useLiveRoomOnAir } from "@/lib/live-chat";
 import { supabase } from "@/integrations/supabase/client";
 import { setLiveRegie, useLiveControl } from "@/lib/live-control";
+import { MusicMenu } from "@/components/live/MusicMenu";
+import { useAudioBus } from "@/lib/live-audio-bus";
+import { LIVE_VOICE_BUCKET, type LiveMessage } from "@/lib/live-chat";
 
 export const Route = createFileRoute("/projection_/studio")({
   staticData: { sitemap: false },
@@ -54,6 +57,13 @@ function LiveStudio() {
   const [busy, setBusy] = useState(false);
   const [outputError, setOutputError] = useState(false);
   const output = useRef<LiveOutputHandle>(null);
+  const music = useAudioBus();
+  /** The preacher's choice only: one listener's voice message goes into the broadcast sound. */
+  const airVoice = async (message: LiveMessage) => {
+    const { data, error } = await supabase.storage.from(LIVE_VOICE_BUCKET).download(message.ref ?? "");
+    if (error || !data) throw error ?? new Error("download");
+    await music.bus.playClip(data);
+  };
   const [media, setMedia] = useState<ProjectionMedia[]>([]);
   const backgrounds = projectionBackgrounds();
   useEffect(() => { void loadProjectionMedia().then(setMedia).catch(() => {}); }, []);
@@ -227,6 +237,7 @@ function LiveStudio() {
             <span role="status" className="sr-only">{t(onAir ? "live.onAir" : "live.ready")}</span>
             <LiveAudience members={audience} onAir={remote ? remoteOnAir : onAir} hostName={hostName} onToggleRegie={remote || !room ? undefined : (m) => void setLiveRegie(room.id, m.user_id, m.role !== "regie").catch(() => {})} />
             <Button variant={focus ? "secondary" : "outline"} aria-pressed={focus} onClick={() => setFocus((v) => !v)}><Focus />{t(focus ? "live.openRegie" : "live.focusMode")}</Button>
+            {!remote && <MusicMenu bus={music.bus} state={music.state} />}
             {!remote && <Popover>
               <PopoverTrigger asChild><Button variant="outline"><Settings2 />{t("live.manage")}</Button></PopoverTrigger>
               <PopoverContent align="end" className="w-80 max-w-[calc(100vw-2rem)] max-h-[calc(100dvh-2rem)] overflow-y-auto space-y-3">
@@ -307,7 +318,7 @@ function LiveStudio() {
           </div>
           <div className="min-w-0 self-start">
             <h2 className="mb-2 flex items-center gap-2 text-sm font-semibold"><span className={`inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-xs ${onAir ? "bg-live text-live-foreground" : "bg-muted"}`}>{onAir && <span className="live-blink size-1.5 rounded-full bg-live-foreground" aria-hidden="true" />}{t(onAir ? "live.onAir" : "live.ready")}</span>{t("live.programScreen")}</h2>
-            <LiveScreen ref={output} scene={program.scene} stream={stream} standby={standby} cameraOn={camOn} version={program.version} transition={program.transition} label={t("live.programScreen")} inserted={clip} mixInserted />
+            <LiveScreen ref={output} scene={program.scene} stream={stream} standby={standby} cameraOn={camOn} version={program.version} transition={program.transition} label={t("live.programScreen")} inserted={clip} mixInserted extraAudio={music.state.stream} />
           </div>
         </div>
         {!focus && <><div className="mt-6 grid gap-6 md:grid-cols-2">
@@ -395,7 +406,7 @@ function LiveStudio() {
       )}
 
       </aside>}
-      <LiveChat roomId={(remote ? remoteOnAir : onAir) ? room?.id ?? null : null} displayName={hostName} userId={user?.id} />
+      <LiveChat roomId={(remote ? remoteOnAir : onAir) ? room?.id ?? null : null} displayName={hostName} userId={user?.id} onAirVoice={remote ? undefined : airVoice} />
     </div>
   );
 }
