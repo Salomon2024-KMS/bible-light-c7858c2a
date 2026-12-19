@@ -1,0 +1,74 @@
+# Sources complémentaires des anciennes archives
+
+Extraction documentaire, pas attribution à l’utilisateur. Des archives contiennent des exemples, d’anciennes analyses et des adresses techniques : seules les références à des contenus sont retenues ici. Disponibilité et droits non revérifiés.
+
+Chercher le contexte dans l’archive citée avant d’attribuer un titre ou un statut.
+
+- <http://www.kingjamesfrancaise.net/',false,2> — conversations-partie-1.md
+- <http://www.kingjamesfrancaise.net/remository/KJF_WHOLE_BIBLE_2022.pdf> — conversations-partie-1.md
+- <https://archive.org/> — conversations-partie-2.md
+- <https://archive.org/account/s3.php> — conversations-partie-1.md
+- <https://archive.org/advancedsearch.php> — conversations-partie-1.md
+- <https://archive.org/advancedsearch.php?q=kikongo+AND+bible> — conversations-partie-2.md
+- <https://archive.org/advancedsearch.php?q=kikongo+bible+OR+kongo+bible+OR+kituba+bible> — conversations-partie-2.md
+- <https://archive.org/advancedsearch.php?q=kisongo> — conversations-partie-2.md
+- <https://archive.org/advancedsearch.php?q=mot-cle&fl[]=identifier&fl[]=title&output=json> — conversations-partie-1.md
+- <https://archive.org/details/CHOURAQUIGenese> — conversations-partie-1.md
+- <https://archive.org/details/bible-kongo'> — conversations-partie-1.md
+- <https://archive.org/developers/changes.html> — conversations-partie-1.md
+- <https://archive.org/developers/tutorial-get-ia-credentials.html> — conversations-partie-1.md
+- <https://archive.org/download/NtestamenteYipiaYaNkamboWetuNiMupu/Ntestamente_yipia_ya_nkambo_wetu_ni_mupu_djvu.txt'> — conversations-partie-2.md
+- <https://archive.org/download/bible-kongo/bible-kongo_scandata.xml> — conversations-partie-1.md
+- <https://archive.org/download/bible-kongo/scrdownloader.com_j2gk7yp4x3_djvu.txt> — conversations-partie-1.md
+- <https://archive.org/download/bible-kongo/scrdownloader.com_j2gk7yp4x3_scandata.xml> — conversations-partie-1.md
+- <https://archive.org/download/identifiant/fichier.pdf> — conversations-partie-1.md
+- <https://archive.org/metadata/bible-kongo> — conversations-partie-1.md
+- <https://archive.org/metadata/identifiant-du-document> — conversations-partie-1.md
+- <https://bible.helloao.org/api> — conversations-partie-1.md
+- <https://bible.helloao.org/api/BSB/books.json').json()['books'> — conversations-partie-1.md
+- <https://bible.helloao.org/api/available_commentaries.json> — conversations-partie-1.md, conversations-partie-3.md
+- <https://bible.helloao.org/api/available_translations.json> — conversations-partie-1.md
+- <https://bible.helloao.org/api/c/jamieson-fausset-brown/2SA/22.json> — conversations-partie-3.md
+- <https://bible.helloao.org/api/c/matthew-henry/JHN/1.json> — conversations-partie-1.md, conversations-partie-3.md
+- <https://bible.helloao.org/api/c/matthew-henry/JHN/3.json> — conversations-partie-1.md
+- <https://bible.helloao.org/api/fra_lsg/JHN/3.json> — conversations-partie-2.md
+- <https://bible.helloao.org/api/fra_lsg/books.json> — conversations-partie-2.md
+- <https://bible.helloao.org/api/fra_lsg/books.json').json()['books'> — conversations-partie-1.md
+- <https://bible.helloao.org/api/fra_lsg/complete.json> — conversations-partie-1.md
+- <https://bible.helloao.org/api/fra_ost/complete.json> — conversations-partie-1.md
+- <https://bible.helloao.org/api/grc_bre/books.json> — conversations-partie-1.md
+- <https://drive.google.com/drive/folders/1T64G6X_q3OOt5STdl0OqeF9lr6wQ-Hsf?usp=sharing> — conversations-partie-2.md
+- <https://drive.google.com/file/d/12ruFvgu6seIHbw66Pgb0POd2o41s83GH/view?usp=drive_link> — conversations-partie-2.md
+- <https://drive.google.com/file/d/1TZTwuwmh_w1GYEcIurmVbvE1v9S2NYJH/view?usp=drive_link> — conversations-partie-2.md
+- <https://ebible.org/Scriptures/details.php?id=fraLSG> — conversations-partie-1.md, conversations-partie-2.md
+- <https://ebible.org/Scriptures/details.php?id=fra_fob> — conversations-partie-1.md
+- <https://ebible.org/Scriptures/details.php?id=frajnd> — conversations-partie-1.md
+- <https://ebible.org/Scriptures/details.php?id=grcsbl',false,15,true> — conversations-partie-1.md
+- <https://ebible.org/Scriptures/details.php?id=hboWLC',false,14,true> — conversations-partie-1.md
+- <https://ebible.org/Scriptures/details.php?id=lin',false,12> — conversations-partie-1.md
+- <https://ebible.org/Scriptures/details.php?id=lin',false,13> — conversations-partie-1.md
+- <https://ebible.org/Scriptures/details.php?id=lin',false,9> — conversations-partie-1.md
+- <https://ebible.org/Scriptures/details.php?id=swhonen',false,10> — conversations-partie-1.md
+- <https://ebible.org/Scriptures/eng-kjv2006_usfm.zip> — conversations-partie-1.md
+- <https://ebible.org/engkjv2006/',has_strongs=True,sort=5> — conversations-partie-1.md
+- <https://singpraises.net/collections/ln/hymns-and-childrens-songs?edition=2002> — conversations-partie-1.md
+- <https://www.biblafrique.net/Lingala/Chant/Index_alphabetique-Lingala.htm> — conversations-partie-1.md
+- <https://www.bible.com/api/bible/versions?language_tag=lua'> — conversations-partie-1.md
+- <https://www.bible.com/languages'> — conversations-partie-1.md
+- <https://www.bibliorama.org/la-bible-chouraqui/> — conversations-partie-1.md
+- <https://www.mcreveil.org/Quiz/QuizBiblique.php> — conversations-partie-2.md
+- <https://www.mcreveil.org/Quiz/functions/quiz.js> — conversations-partie-2.md
+- <https://www.wiebefamily.org/GHT.htm> — conversations-partie-1.md
+- <https://www.youtube.com/@Xenderpianoofficial/videos'> — conversations-partie-2.md
+- <https://www.youtube.com/results?search_query=CHANT+DU+COEUR+LIZIBA+BY+XENDER+PIANO+COVER'> — conversations-partie-2.md
+- <https://www.youtube.com/watch?v=> — conversations-partie-2.md
+- <https://www.youtube.com/watch?v=THptsJxOhMI'> — conversations-partie-2.md
+- <https://www.youtube.com/watch?v=sPfIzyb0a5s> — conversations-partie-2.md
+- <https://www.youtube.com/watch?v=sPfIzyb0a5s'> — conversations-partie-2.md
+- <https://www.youtube.com/watch?v=w9CU39FZ3L4'> — conversations-partie-2.md
+- <https://youtu.be/THptsJxOhMI> — conversations-partie-2.md
+- <https://youtu.be/THptsJxOhMI?si=oywAZWXy_BRSF2mo> — conversations-partie-2.md
+- <https://youtu.be/sPfIzyb0a5s> — conversations-partie-2.md
+- <https://youtu.be/sPfIzyb0a5s?si=xDLJI0TPBgCMA37l> — conversations-partie-2.md
+- <https://youtu.be/w9CU39FZ3L4> — conversations-partie-2.md
+- <https://youtu.be/w9CU39FZ3L4?si=l-rIRgaqmOE-oOrT> — conversations-partie-2.md

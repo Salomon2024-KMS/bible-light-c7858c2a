@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Passation du 19 décembre : répertoire de liens sourcés, annexes catalogue/sources anciennes, synthèse des conversations récentes et guide de reprise. Transcription littérale complète du chat récent non disponible ; limite explicitée dans la partie 4.
+
 - [ ] Appels & Réunions : quatrième bouton de Projection, création/code, grille, main levée en tête, couper tous les micros, retirer une personne (bloquée jusqu’à la fin), annonce des réunions ouvertes.
 - [x] Studio Live : « Caméra + bandeau » retiré ; versets, fonds et couleurs s’affichent dans la Préparation sans modifier le Direct, même caméra coupée. Fondu/Coupe envoient le visuel ; Retour caméra le retire. Reprise du fond sauvegardé à l’entrée. 27 tests réussis ; régie vérifiée à 1280×1800 et 360×675 avec matériel/données simulés. Deux salles Cloud temporaires non publiques ont confirmé l’arrêt terminal, le nouveau code, la discussion vide et la conservation du visuel. Pas de suppression des messages historiques : ils restent attachés à l’ancienne session inaccessible hors antenne. Diffusion entre appareils physiques non testée ; applications Android/Windows non reconstruites, site à republier.
 - [ ] Ouverture : rejouer l’animation à chaque démarrage complet, pas au simple retour dans l’application.
