@@ -86,3 +86,32 @@ describe("French-only curated quiz pools", () => {
     }
   });
 });
+describe("stage progression", () => {
+  it("passes a stage at 7 out of 10 and not below", async () => {
+    const { isStagePassed } = await import("./quiz-rounds");
+    expect(isStagePassed(7, 10)).toBe(true);
+    expect(isStagePassed(6, 10)).toBe(false);
+  });
+  it("opens the next stage only after the previous one is passed", async () => {
+    const { recordStageScore, stageUnlocked } = await import("./quiz-rounds");
+    expect(stageUnlocked({}, "truefalse", "jesus", 0)).toBe(true);
+    expect(stageUnlocked({}, "truefalse", "jesus", 1)).toBe(false);
+    const failed = recordStageScore({}, "truefalse", "jesus", 0, 6);
+    expect(stageUnlocked(failed, "truefalse", "jesus", 1)).toBe(false);
+    const passed = recordStageScore(failed, "truefalse", "jesus", 0, 7);
+    expect(stageUnlocked(passed, "truefalse", "jesus", 1)).toBe(true);
+    expect(stageUnlocked(passed, "truefalse", "jesus", 2)).toBe(false);
+    // A later weaker attempt never takes back a passed stage.
+    expect(stageUnlocked(recordStageScore(passed, "truefalse", "jesus", 0, 2), "truefalse", "jesus", 1)).toBe(true);
+  });
+  it("covers every question of every quiz exactly once across its stages", async () => {
+    const { quizStageCount, quizStageQuestions } = await import("./quiz-rounds");
+    for (const category of QUIZ_CATEGORIES) {
+      const count = quizStageCount(category, "jesus");
+      const all = Array.from({ length: count }, (_, s) => quizStageQuestions(category, "jesus", s)).flat();
+      expect(all).toEqual(quizPool(category, "jesus"));
+    }
+    expect(quizStageCount("truefalse")).toBe(4);
+    expect(quizStageCount("mcreveil")).toBe(45);
+  });
+});

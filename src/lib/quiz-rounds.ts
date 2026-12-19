@@ -77,3 +77,52 @@ export function buildQuizRound(category: QuizCategory, hero: HeroId = "jesus", r
 export function isQuizAnswerCorrect(question: QuizQuestion, choice: number): boolean {
   return question.answers.includes(choice);
 }
+// Stage progression: every quiz is a fixed ladder of stages; a stage opens only
+// once the previous one is passed, so progress means the same thing on each visit.
+export const STAGE_PASS_RATIO = 0.7;
+export type StageProgress = Record<string, number[]>; // track key -> best score per stage
+
+export const stageSize = (category: QuizCategory): number => (category === "heroes" ? 6 : 10);
+export const stageTrackKey = (category: QuizCategory, hero: HeroId = "jesus"): string =>
+  category === "heroes" ? `${category}:${hero}` : category;
+export const stagePassMark = (total: number): number => Math.ceil(total * STAGE_PASS_RATIO);
+export const isStagePassed = (score: number, total: number): boolean => total > 0 && score >= stagePassMark(total);
+
+export function quizStageCount(category: QuizCategory, hero: HeroId = "jesus"): number {
+  return Math.max(1, Math.floor(quizPool(category, hero).length / stageSize(category)));
+}
+
+/** Questions of one stage in source order; the last stage absorbs the remainder. */
+export function quizStageQuestions(category: QuizCategory, hero: HeroId, stage: number): QuizQuestion[] {
+  const pool = quizPool(category, hero);
+  const size = stageSize(category);
+  const count = quizStageCount(category, hero);
+  if (stage < 0 || stage >= count) return [];
+  return pool.slice(stage * size, stage === count - 1 ? pool.length : (stage + 1) * size);
+}
+
+export function buildQuizStage(category: QuizCategory, hero: HeroId, stage: number, rng = Math.random): QuizQuestion[] {
+  return shuffle(quizStageQuestions(category, hero, stage), rng).map((item) => {
+    // Keep MC Réveil untouched, including the position of “Aucune bonne réponse”.
+    if (category === "mcreveil" || category === "truefalse") return item;
+    const indices = shuffle(item.options.map((_, i) => i), rng);
+    return { ...item, options: indices.map((i) => item.options[i] ?? ""), answers: item.answers.map((i) => indices.indexOf(i)) };
+  });
+}
+
+export function stageBest(progress: StageProgress, category: QuizCategory, hero: HeroId, stage: number): number {
+  return progress[stageTrackKey(category, hero)]?.[stage] ?? 0;
+}
+export function stageCleared(progress: StageProgress, category: QuizCategory, hero: HeroId, stage: number): boolean {
+  return isStagePassed(stageBest(progress, category, hero, stage), quizStageQuestions(category, hero, stage).length);
+}
+export function stageUnlocked(progress: StageProgress, category: QuizCategory, hero: HeroId, stage: number): boolean {
+  return stage === 0 || stageCleared(progress, category, hero, stage - 1);
+}
+export function recordStageScore(progress: StageProgress, category: QuizCategory, hero: HeroId, stage: number, score: number): StageProgress {
+  const key = stageTrackKey(category, hero);
+  const best = [...(progress[key] ?? [])];
+  for (let i = 0; i <= stage; i++) best[i] = best[i] ?? 0;
+  best[stage] = Math.max(best[stage] ?? 0, score);
+  return { ...progress, [key]: best };
+}
