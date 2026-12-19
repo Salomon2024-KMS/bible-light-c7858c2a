@@ -3,7 +3,7 @@
 ## Version préparée
 
 - Application officielle : `app.biblelight.app`.
-- Version : **1.5.0**, code **27**. Vérifier que ce code est supérieur au plus grand code déjà envoyé à Play Console, y compris dans les pistes de test ; sinon l'augmenter avant compilation.
+- Version : **1.5.1**, code **28**. Vérifier que ce code est supérieur au plus grand code déjà envoyé à Play Console, y compris dans les pistes de test ; sinon l'augmenter avant compilation.
 - Nouvelles Bibles embarquées : Parole Vivante (Nouveau Testament), Segond 21, Semeur, Français courant, Parole de Vie et Jérusalem.
 - Interface à reconstruire : douze raccourcis Accueil, trois boutons par ligne sur Accueil et Étude, projection biblique.
 - Application gratuite, sans publicité et sans offre Premium active.
