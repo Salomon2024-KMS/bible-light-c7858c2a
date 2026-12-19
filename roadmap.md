@@ -1,7 +1,8 @@
 # Roadmap
 
 - [x] Prédication : quatre cartes avec portraits au buste confirmés (Myles, Jacques, Athom’s, Michael), pages individuelles Prédications / Analyses ; chargement des quatre photos, ouverture et retours vérifiés à 1280×1800 et affichage à 635×537. Android/Windows non reconstruits.
-- [ ] Prédication — remplir les playlists : en attente des liens YouTube ou Drive du propriétaire pour chacun des quatre prédicateurs.
+- [x] Prédication — Athom’s Mbuma : deux playlists YouTube et 33 vidéos fournies, titres vérifiés ; ouverture des lecteurs, précédent/suivant et retours vérifiés dans l’aperçu, huit tests réussis. Talk Table classé dans Analyses, autres vidéos dans Prédications. Lecture intégrale YouTube et Android/Windows non vérifiés/reconstruits.
+- [ ] Prédication — autres prédicateurs : en attente des liens pour Myles Munroe, Jacques Amessan et Michael Orokpo.
 
 - [x] Appels de communauté : tout membre peut lancer une discussion vocale ; le lanceur non administrateur peut seulement quitter ; l’arrêt général reste réservé aux administrateurs ; le départ de la dernière personne termine automatiquement l’appel. 28 tests réussis ; affichage membre simulé et départ réel de la dernière personne vérifiés dans l’aperçu. Parcours avec un second compte membre non testé ; Android/Windows non reconstruits.
 
