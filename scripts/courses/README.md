@@ -26,4 +26,12 @@ Limites connues :
 
 Non intégrés : fiche de cours Louvain (3 p., descriptif administratif), FP-2020press (illisible), doublon Focant.
 
-Disciplines encore sans cours : syntaxe, pragmatique, démonologie, catéchèse, parénèse, chronologie, sociologie (aucun PDF du dossier ne leur correspond).
+## Lot 3 (hors dossier Drive, sources libres vérifiées)
+
+- Démonologie : « Les stratégies spirituelles » et Catéchèse : « Les fondements de la foi » (Harvestime, PDF de globalchristians.org/french ; diffusion gratuite autorisée, vente interdite ; traduction française d'origine parfois maladroite, non corrigée).
+- Parénèse : « La vie chrétienne pratique » (Shepherds Global Classroom ; reproduction numérique gratuite autorisée sans modification du contenu).
+- Chronologie : article « Chronologie biblique » d'E. Mangenot (Dictionnaire de la Bible de Vigouroux, domaine public, texte Wikisource) et Sociologie : E. Stapfer, « La Palestine au temps de Jésus-Christ » (1885, domaine public, transcription mediterranee-antique.fr), produits par `import-web.py` ; tableaux en lignes `| a | b |` rendues par `RichLesson`.
+- Les PDF se placent dans `<work>/pdf/<file_id>.pdf` (le `file_id` de ces configs est un nom libre, pas un identifiant Drive).
+- Écartés : éditions ThéoTeX (licence interdisant la rediffusion), numérisation Google de Stapfer (reconnaissance de texte trop fautive).
+
+Disciplines encore sans cours : syntaxe et pragmatique. Décision du propriétaire (19 décembre 2026) : attendre un cours clairement libre et rédigé en français ; ne pas reprendre le précis de syntaxe d'É. Lounès (sans autorisation écrite) ni traduire un article anglais.

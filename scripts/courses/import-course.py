@@ -323,6 +323,7 @@ for title, c in m:
 ren = cfg.get("rename", {})
 res = [(ren.get(t, t), c) for t, c in res]
 for pat, rep in cfg.get("retitle", []): res = [(re.sub(pat, rep, t), c) for t, c in res]
+for pat, rep in cfg.get("fix", []): res = [(t, re.sub(pat, rep, c)) for t, c in res]  # content repairs (superscripts split from their line)
 os.makedirs(os.path.join(WORK, "out"), exist_ok=True)
 json.dump(dict(slug=slug, title=cfg["title"], author=cfg.get("author", ""), description=cfg.get("description"), sort=cfg["sort"], discipline=cfg["discipline"], chapters=res),
           open(os.path.join(WORK, "out", slug + ".json"), "w"), ensure_ascii=False)

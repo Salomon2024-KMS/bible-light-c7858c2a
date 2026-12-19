@@ -1,0 +1,36 @@
+{
+ "slug": "strategies-spirituelles-harvestime",
+ "title": "Les stratégies spirituelles : manuel de combat spirituel",
+ "author": "Harvestime International Institute",
+ "discipline": "demonologie",
+ "sort": 1210,
+ "skip": [
+  "1-4"
+ ],
+ "chapter": {
+  "tiers": [
+   [
+    "S",
+    24
+   ]
+  ]
+ },
+ "merge_below": 1500,
+ "file_id": "harvestime-spiritual-warfare-fr",
+ "description": "Cours de Harvestime International Institute sur le combat spirituel, Satan et les démons. Diffusion libre et gratuite autorisée par l’éditeur ; traduction française d’origine. Source : globalchristians.org/french.",
+ "rename": {
+  "LES OBJECTFS: · L’APPEL AUX ARMES · CHAPITRE UN — LA GUERRE INVISIBLE": "CHAPITRE UN — LA GUERRE INVISIBLE",
+  "L’INVASION · CHAPITRE QUATORZE — L’ENTRÉE DANS LA ZONE DE COMBAT:": "CHAPITRE QUATORZE — L’ENTRÉE DANS LA ZONE DE COMBAT",
+  "LE COMBAT SPIRITUEL LA FORMATION SUPERIEURE · CHAPITRE DIX-NEUF — LE TRANSFERT DES ESPRITS": "CHAPITRE DIX-NEUF — LE TRANSFERT DES ESPRITS"
+ },
+ "retitle": [
+  [
+   "^(CHAPITRE [A-Z-]+)[.:]? —",
+   "\\1 —"
+  ],
+  [
+   "\\.$",
+   ""
+  ]
+ ]
+}

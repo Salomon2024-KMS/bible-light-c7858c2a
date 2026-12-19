@@ -1,0 +1,28 @@
+{
+ "slug": "vie-chretienne-pratique",
+ "title": "La vie chrétienne pratique",
+ "author": "Shepherds Global Classroom",
+ "discipline": "parenese",
+ "sort": 1280,
+ "skip": [
+  "1-6"
+ ],
+ "chapter": {
+  "tiers": [
+   [
+    "S",
+    18
+   ]
+  ]
+ },
+ "dropch": "^(Ressources Recommandées|Registre|Formulaire|Les cours de)",
+ "sidebar": true,
+ "file_id": "sgc-PCL-1E-fr",
+ "description": "Cours de Shepherds Global Classroom (Dr Stephen K. Gibson) sur la conduite chrétienne au quotidien. Reproduction numérique gratuite autorisée sans modification. Source : shepherdsglobal.org.",
+ "retitle": [
+  [
+   "^(Leçon \\d+) ",
+   "\\1 — "
+  ]
+ ]
+}

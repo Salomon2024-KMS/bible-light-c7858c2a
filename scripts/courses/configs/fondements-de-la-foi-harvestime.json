@@ -1,0 +1,41 @@
+{
+ "slug": "fondements-de-la-foi-harvestime",
+ "title": "Les fondements de la foi",
+ "author": "Harvestime International Institute",
+ "discipline": "catechese",
+ "sort": 1250,
+ "skip": [
+  "1-5"
+ ],
+ "chapter": {
+  "re": "^CHAPITRE\\s"
+ },
+ "merge_below": 1500,
+ "file_id": "harvestime-foundations-of-faith-fr",
+ "description": "Cours de Harvestime International Institute sur les doctrines fondamentales d’Hébreux 6:1-3. Diffusion libre et gratuite autorisée par l’éditeur. Source : globalchristians.org/french.",
+ "rename": {
+  "CHAPITRE DEUX — LE RENONCEMENT AUX ŒUVRES MORTES :": "CHAPITRE DEUX — LE RENONCEMENT AUX ŒUVRES MORTES : 1re PARTIE",
+  "CHAPITRE TROIS — LE RENONCEMENT AUX ŒUVRES MORTES :": "CHAPITRE TROIS — LE RENONCEMENT AUX ŒUVRES MORTES : 2e PARTIE",
+  "CHAPITRE QUATRE — LA FOI EN DIEU OBJECTIFS :": "CHAPITRE QUATRE — LA FOI EN DIEU",
+  "CHAPITRE CINQ": "CHAPITRE CINQ — LA DOCTRINE DES BAPTÊMES : 1re PARTIE",
+  "CHAPITRE SIX": "CHAPITRE SIX — LA DOCTRINE DES BAPTÊMES : 2e PARTIE",
+  "CHAPITRE SEPT — L’IMPOSITION DES MAINS OBJECTIFS:": "CHAPITRE SEPT — L’IMPOSITION DES MAINS",
+  "CHAPITRE HUIT": "CHAPITRE HUIT — LA RÉSURRECTION DES MORTS : 1re PARTIE",
+  "CHAPITRE NEUF": "CHAPITRE NEUF — LA RÉSURRECTION DES MORTS : 2e PARTIE",
+  "CHAPITRE DIX — LE JUGEMENT ETERNEL OBJECTIFS:": "CHAPITRE DIX — LE JUGEMENT ÉTERNEL"
+ },
+ "fix": [
+  [
+   "(?m)^(?:ère|ème|ere|eme)\\n\\n",
+   ""
+  ],
+  [
+   "(?m)^## (.*) 1 PARTIE$",
+   "## \\1 1re PARTIE"
+  ],
+  [
+   "(?m)^## (.*) 2 PARTIE$",
+   "## \\1 2e PARTIE"
+  ]
+ ]
+}
