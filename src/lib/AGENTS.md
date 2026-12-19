@@ -8,3 +8,7 @@
 - Mobile detection lives in `src/lib/mobile-app.ts` (VITE_MOBILE plus a runtime Capacitor/localhost check), so local-first paths never depend on one build flag.
 - Online HelloAO Bible translations (`src/lib/online-bibles.ts`) appear below offline versions, load the active chapter immediately, and silently cache the full Bible (`complete.simple.json`) in IndexedDB for offline reading.
 - Embedded offline Bibles (`src/lib/embedded-bibles.ts`) serve static JSON from `public/data/bibles/<id>.json` (mirrored to `capacitor-shell/data/bibles/`) with zero network calls; NT-only versions mask Old Testament books in pickers and redirect OT positions to Matthew 1.
+
+# Online backgrounds
+
+- New online backgrounds (`on-*`) are versioned as WebP in `public/bg-online/` and listed in `src/lib/bg-online.json` with relative paths; this keeps them portable through GitHub without account-bound asset storage (provenance in `scripts/backgrounds/`).

@@ -18,8 +18,8 @@ import { Route as ApplicationRouteImport } from './routes/application'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BibleRouteImport } from './routes/bible'
 import { Route as ChronologieRouteImport } from './routes/chronologie'
+import { Route as ClassementRouteImport } from './routes/classement'
 import { Route as CommentairesRouteImport } from './routes/commentaires'
-import { Route as CommunauteRouteImport } from './routes/communaute'
 import { Route as ComparerRouteImport } from './routes/comparer'
 import { Route as ComprendreRouteImport } from './routes/comprendre'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
@@ -56,6 +56,8 @@ import { Route as TrouverBibleRouteImport } from './routes/trouver-bible'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AppelsIndexRouteImport } from './routes/appels.index'
 import { Route as AppelsCodeRouteImport } from './routes/appels.$code'
+import { Route as CommunauteIndexRouteImport } from './routes/communaute.index'
+import { Route as CommunauteIdRouteImport } from './routes/communaute.$id'
 import { Route as ComprendrePillarRouteImport } from './routes/comprendre_.$pillar'
 import { Route as EtudeGuideRouteImport } from './routes/etude_.guide'
 import { Route as EtudeModelesRouteImport } from './routes/etude_.modeles'
@@ -73,6 +75,7 @@ import { Route as ProjectionLiveRouteImport } from './routes/projection_.live'
 import { Route as ProjectionStudioRouteImport } from './routes/projection_.studio'
 import { Route as ProjectionWatchRouteImport } from './routes/projection_.watch'
 import { Route as StrongIdRouteImport } from './routes/strong.$id'
+import { Route as CommunauteRejoindreCodeRouteImport } from './routes/communaute.rejoindre.$code'
 import { Route as ComprendreDisciplineSlugRouteImport } from './routes/comprendre_.discipline.$slug'
 import { Route as EtudePlansIdRouteImport } from './routes/etude_.plans.$id'
 import { Route as ManuelBookIdChapterRouteImport } from './routes/manuel_.$bookId_.$chapter'
@@ -127,14 +130,14 @@ const ChronologieRoute = ChronologieRouteImport.update({
   path: '/chronologie',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClassementRoute = ClassementRouteImport.update({
+  id: '/classement',
+  path: '/classement',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CommentairesRoute = CommentairesRouteImport.update({
   id: '/commentaires',
   path: '/commentaires',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CommunauteRoute = CommunauteRouteImport.update({
-  id: '/communaute',
-  path: '/communaute',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ComparerRoute = ComparerRouteImport.update({
@@ -317,6 +320,16 @@ const AppelsCodeRoute = AppelsCodeRouteImport.update({
   path: '/appels/$code',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CommunauteIndexRoute = CommunauteIndexRouteImport.update({
+  id: '/communaute/',
+  path: '/communaute/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunauteIdRoute = CommunauteIdRouteImport.update({
+  id: '/communaute/$id',
+  path: '/communaute/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ComprendrePillarRoute = ComprendrePillarRouteImport.update({
   id: '/comprendre_/$pillar',
   path: '/comprendre/$pillar',
@@ -402,6 +415,11 @@ const StrongIdRoute = StrongIdRouteImport.update({
   path: '/strong/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CommunauteRejoindreCodeRoute = CommunauteRejoindreCodeRouteImport.update({
+  id: '/communaute/rejoindre/$code',
+  path: '/communaute/rejoindre/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ComprendreDisciplineSlugRoute =
   ComprendreDisciplineSlugRouteImport.update({
     id: '/comprendre_/discipline/$slug',
@@ -454,8 +472,8 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
   '/chronologie': typeof ChronologieRoute
+  '/classement': typeof ClassementRoute
   '/commentaires': typeof CommentairesRoute
-  '/communaute': typeof CommunauteRoute
   '/comparer': typeof ComparerRoute
   '/comprendre': typeof ComprendreRoute
   '/confidentialite': typeof ConfidentialiteRoute
@@ -491,6 +509,7 @@ export interface FileRoutesByFullPath {
   '/trouver-bible': typeof TrouverBibleRoute
   '/api/chat': typeof ApiChatRoute
   '/appels/$code': typeof AppelsCodeRoute
+  '/communaute/$id': typeof CommunauteIdRoute
   '/comprendre/$pillar': typeof ComprendrePillarRoute
   '/etude/guide': typeof EtudeGuideRoute
   '/etude/modeles': typeof EtudeModelesRoute
@@ -508,7 +527,9 @@ export interface FileRoutesByFullPath {
   '/projection/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
   '/appels/': typeof AppelsIndexRoute
+  '/communaute/': typeof CommunauteIndexRoute
   '/live/': typeof LiveIndexRoute
+  '/communaute/rejoindre/$code': typeof CommunauteRejoindreCodeRoute
   '/comprendre/discipline/$slug': typeof ComprendreDisciplineSlugRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
@@ -528,8 +549,8 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
   '/chronologie': typeof ChronologieRoute
+  '/classement': typeof ClassementRoute
   '/commentaires': typeof CommentairesRoute
-  '/communaute': typeof CommunauteRoute
   '/comparer': typeof ComparerRoute
   '/comprendre': typeof ComprendreRoute
   '/confidentialite': typeof ConfidentialiteRoute
@@ -565,6 +586,7 @@ export interface FileRoutesByTo {
   '/trouver-bible': typeof TrouverBibleRoute
   '/api/chat': typeof ApiChatRoute
   '/appels/$code': typeof AppelsCodeRoute
+  '/communaute/$id': typeof CommunauteIdRoute
   '/comprendre/$pillar': typeof ComprendrePillarRoute
   '/etude/guide': typeof EtudeGuideRoute
   '/etude/modeles': typeof EtudeModelesRoute
@@ -582,7 +604,9 @@ export interface FileRoutesByTo {
   '/projection/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
   '/appels': typeof AppelsIndexRoute
+  '/communaute': typeof CommunauteIndexRoute
   '/live': typeof LiveIndexRoute
+  '/communaute/rejoindre/$code': typeof CommunauteRejoindreCodeRoute
   '/comprendre/discipline/$slug': typeof ComprendreDisciplineSlugRoute
   '/etude/plans/$id': typeof EtudePlansIdRoute
   '/manuel/$bookId/$chapter': typeof ManuelBookIdChapterRoute
@@ -603,8 +627,8 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/bible': typeof BibleRoute
   '/chronologie': typeof ChronologieRoute
+  '/classement': typeof ClassementRoute
   '/commentaires': typeof CommentairesRoute
-  '/communaute': typeof CommunauteRoute
   '/comparer': typeof ComparerRoute
   '/comprendre': typeof ComprendreRoute
   '/confidentialite': typeof ConfidentialiteRoute
@@ -640,6 +664,7 @@ export interface FileRoutesById {
   '/trouver-bible': typeof TrouverBibleRoute
   '/api/chat': typeof ApiChatRoute
   '/appels/$code': typeof AppelsCodeRoute
+  '/communaute/$id': typeof CommunauteIdRoute
   '/comprendre_/$pillar': typeof ComprendrePillarRoute
   '/etude_/guide': typeof EtudeGuideRoute
   '/etude_/modeles': typeof EtudeModelesRoute
@@ -657,7 +682,9 @@ export interface FileRoutesById {
   '/projection_/watch': typeof ProjectionWatchRoute
   '/strong/$id': typeof StrongIdRoute
   '/appels/': typeof AppelsIndexRoute
+  '/communaute/': typeof CommunauteIndexRoute
   '/live/': typeof LiveIndexRoute
+  '/communaute/rejoindre/$code': typeof CommunauteRejoindreCodeRoute
   '/comprendre_/discipline/$slug': typeof ComprendreDisciplineSlugRoute
   '/etude_/plans/$id': typeof EtudePlansIdRoute
   '/manuel_/$bookId_/$chapter': typeof ManuelBookIdChapterRoute
@@ -679,8 +706,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bible'
     | '/chronologie'
+    | '/classement'
     | '/commentaires'
-    | '/communaute'
     | '/comparer'
     | '/comprendre'
     | '/confidentialite'
@@ -716,6 +743,7 @@ export interface FileRouteTypes {
     | '/trouver-bible'
     | '/api/chat'
     | '/appels/$code'
+    | '/communaute/$id'
     | '/comprendre/$pillar'
     | '/etude/guide'
     | '/etude/modeles'
@@ -733,7 +761,9 @@ export interface FileRouteTypes {
     | '/projection/watch'
     | '/strong/$id'
     | '/appels/'
+    | '/communaute/'
     | '/live/'
+    | '/communaute/rejoindre/$code'
     | '/comprendre/discipline/$slug'
     | '/etude/plans/$id'
     | '/manuel/$bookId/$chapter'
@@ -753,8 +783,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bible'
     | '/chronologie'
+    | '/classement'
     | '/commentaires'
-    | '/communaute'
     | '/comparer'
     | '/comprendre'
     | '/confidentialite'
@@ -790,6 +820,7 @@ export interface FileRouteTypes {
     | '/trouver-bible'
     | '/api/chat'
     | '/appels/$code'
+    | '/communaute/$id'
     | '/comprendre/$pillar'
     | '/etude/guide'
     | '/etude/modeles'
@@ -807,7 +838,9 @@ export interface FileRouteTypes {
     | '/projection/watch'
     | '/strong/$id'
     | '/appels'
+    | '/communaute'
     | '/live'
+    | '/communaute/rejoindre/$code'
     | '/comprendre/discipline/$slug'
     | '/etude/plans/$id'
     | '/manuel/$bookId/$chapter'
@@ -827,8 +860,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/bible'
     | '/chronologie'
+    | '/classement'
     | '/commentaires'
-    | '/communaute'
     | '/comparer'
     | '/comprendre'
     | '/confidentialite'
@@ -864,6 +897,7 @@ export interface FileRouteTypes {
     | '/trouver-bible'
     | '/api/chat'
     | '/appels/$code'
+    | '/communaute/$id'
     | '/comprendre_/$pillar'
     | '/etude_/guide'
     | '/etude_/modeles'
@@ -881,7 +915,9 @@ export interface FileRouteTypes {
     | '/projection_/watch'
     | '/strong/$id'
     | '/appels/'
+    | '/communaute/'
     | '/live/'
+    | '/communaute/rejoindre/$code'
     | '/comprendre_/discipline/$slug'
     | '/etude_/plans/$id'
     | '/manuel_/$bookId_/$chapter'
@@ -902,8 +938,8 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BibleRoute: typeof BibleRoute
   ChronologieRoute: typeof ChronologieRoute
+  ClassementRoute: typeof ClassementRoute
   CommentairesRoute: typeof CommentairesRoute
-  CommunauteRoute: typeof CommunauteRoute
   ComparerRoute: typeof ComparerRoute
   ComprendreRoute: typeof ComprendreRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
@@ -939,6 +975,7 @@ export interface RootRouteChildren {
   TrouverBibleRoute: typeof TrouverBibleRoute
   ApiChatRoute: typeof ApiChatRoute
   AppelsCodeRoute: typeof AppelsCodeRoute
+  CommunauteIdRoute: typeof CommunauteIdRoute
   ComprendrePillarRoute: typeof ComprendrePillarRoute
   EtudeGuideRoute: typeof EtudeGuideRoute
   EtudeModelesRoute: typeof EtudeModelesRoute
@@ -956,7 +993,9 @@ export interface RootRouteChildren {
   ProjectionWatchRoute: typeof ProjectionWatchRoute
   StrongIdRoute: typeof StrongIdRoute
   AppelsIndexRoute: typeof AppelsIndexRoute
+  CommunauteIndexRoute: typeof CommunauteIndexRoute
   LiveIndexRoute: typeof LiveIndexRoute
+  CommunauteRejoindreCodeRoute: typeof CommunauteRejoindreCodeRoute
   ComprendreDisciplineSlugRoute: typeof ComprendreDisciplineSlugRoute
   EtudePlansIdRoute: typeof EtudePlansIdRoute
   ManuelBookIdChapterRoute: typeof ManuelBookIdChapterRoute
@@ -1032,18 +1071,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChronologieRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/classement': {
+      id: '/classement'
+      path: '/classement'
+      fullPath: '/classement'
+      preLoaderRoute: typeof ClassementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/commentaires': {
       id: '/commentaires'
       path: '/commentaires'
       fullPath: '/commentaires'
       preLoaderRoute: typeof CommentairesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/communaute': {
-      id: '/communaute'
-      path: '/communaute'
-      fullPath: '/communaute'
-      preLoaderRoute: typeof CommunauteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/comparer': {
@@ -1298,6 +1337,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppelsCodeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/communaute/': {
+      id: '/communaute/'
+      path: '/communaute'
+      fullPath: '/communaute/'
+      preLoaderRoute: typeof CommunauteIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/communaute/$id': {
+      id: '/communaute/$id'
+      path: '/communaute/$id'
+      fullPath: '/communaute/$id'
+      preLoaderRoute: typeof CommunauteIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/comprendre_/$pillar': {
       id: '/comprendre_/$pillar'
       path: '/comprendre/$pillar'
@@ -1417,6 +1470,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StrongIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/communaute/rejoindre/$code': {
+      id: '/communaute/rejoindre/$code'
+      path: '/communaute/rejoindre/$code'
+      fullPath: '/communaute/rejoindre/$code'
+      preLoaderRoute: typeof CommunauteRejoindreCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/comprendre_/discipline/$slug': {
       id: '/comprendre_/discipline/$slug'
       path: '/comprendre/discipline/$slug'
@@ -1486,8 +1546,8 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BibleRoute: BibleRoute,
   ChronologieRoute: ChronologieRoute,
+  ClassementRoute: ClassementRoute,
   CommentairesRoute: CommentairesRoute,
-  CommunauteRoute: CommunauteRoute,
   ComparerRoute: ComparerRoute,
   ComprendreRoute: ComprendreRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
@@ -1523,6 +1583,7 @@ const rootRouteChildren: RootRouteChildren = {
   TrouverBibleRoute: TrouverBibleRoute,
   ApiChatRoute: ApiChatRoute,
   AppelsCodeRoute: AppelsCodeRoute,
+  CommunauteIdRoute: CommunauteIdRoute,
   ComprendrePillarRoute: ComprendrePillarRoute,
   EtudeGuideRoute: EtudeGuideRoute,
   EtudeModelesRoute: EtudeModelesRoute,
@@ -1540,7 +1601,9 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectionWatchRoute: ProjectionWatchRoute,
   StrongIdRoute: StrongIdRoute,
   AppelsIndexRoute: AppelsIndexRoute,
+  CommunauteIndexRoute: CommunauteIndexRoute,
   LiveIndexRoute: LiveIndexRoute,
+  CommunauteRejoindreCodeRoute: CommunauteRejoindreCodeRoute,
   ComprendreDisciplineSlugRoute: ComprendreDisciplineSlugRoute,
   EtudePlansIdRoute: EtudePlansIdRoute,
   ManuelBookIdChapterRoute: ManuelBookIdChapterRoute,

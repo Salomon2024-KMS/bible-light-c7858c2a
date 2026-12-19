@@ -6,10 +6,23 @@ import { useI18n } from "@/i18n/I18nProvider";
 const IMG = /^\[\[img:([^|\]]+)\|?([^\]]*)\]\]$/;
 
 export function lessonSpeechParagraphs(content: string): string[] {
-  return content.split(/\n+/).map((x) => x.trim().replace(/^## /, "")).filter((x) => x && !IMG.test(x));
+  return content.split(/\n+/).map((x) => x.trim().replace(/^(## |> )/, "")).filter((x) => x && !IMG.test(x));
 }
 
-export function RichLesson({ content }: { content: string }) {
+/** A paragraph that opens the share sheet on a tap, without disturbing a text selection in progress. */
+export function tapProps(onTap: () => void) {
+  return {
+    role: "button" as const,
+    tabIndex: 0,
+    onClick: () => { if (!window.getSelection()?.toString().trim()) onTap(); },
+    onKeyDown: (e: { key: string; preventDefault: () => void }) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(); } },
+  };
+}
+export const TAPPED = "bg-accent/60";
+
+type Props = { content: string; selected?: number | null; onSelect?: (index: number, text: string) => void };
+
+export function RichLesson({ content, selected, onSelect }: Props) {
   const { t } = useI18n();
   const [zoom, setZoom] = useState<{ src: string; alt: string } | null>(null);
   const blocks = content.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
@@ -18,7 +31,10 @@ export function RichLesson({ content }: { content: string }) {
       {blocks.map((b, i) => {
         const m = IMG.exec(b);
         if (!m && b.startsWith("## ")) return <h3 key={i} className="mb-3 mt-8 text-lg font-semibold text-primary">{b.slice(3)}</h3>;
-        if (!m) return <p key={i} className="mb-4 whitespace-pre-line">{b}</p>;
+        const tap = onSelect ? tapProps(() => onSelect(i, b.replace(/^> /, ""))) : {};
+        const on = selected === i;
+        if (!m && b.startsWith("> ")) return <blockquote key={i} {...tap} aria-pressed={onSelect ? on : undefined} className={`my-5 rounded-lg border-l-4 border-gold px-4 py-3 text-base leading-7 transition-colors ${on ? TAPPED : "bg-muted"} ${onSelect ? "cursor-pointer" : ""}`}>{b.slice(2)}</blockquote>;
+        if (!m) return <p key={i} {...tap} aria-pressed={onSelect ? on : undefined} className={`-mx-2 mb-4 whitespace-pre-line rounded-lg px-2 transition-colors ${on ? TAPPED : ""} ${onSelect ? "cursor-pointer" : ""}`}>{b}</p>;
         const src = m[1]!; const alt = m[2] ?? "";
         return (
           <figure key={i} className="my-6">

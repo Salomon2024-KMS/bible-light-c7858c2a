@@ -94,3 +94,6 @@ use the editor.
 - Comprendre la Bible: disciplines in `src/lib/disciplines.ts`; `course` manual_books show only there.
 - Course visuals: `[[img:URL|alt]]` lines (`RichLesson`), skipped by speech; no PDFs.
 - Light film/Superbook: YouTube or owner Drive preview embeds (`films.ts`, `superbook.ts`).
+- Communauté (`src/lib/community.ts`) reuses call/live rooms via `community_sessions`; writes use member-checked RPCs, verses are read server-side.
+- Schema SQL lives in `supabase/migrations/`, applied unchanged so production replays it.
+- Community files: private `community-media` bucket; RPCs read the stored size/type, storage policies enforce membership and view-once.

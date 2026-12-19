@@ -1,0 +1,35 @@
+{
+ "slug": "expressions-de-la-bible",
+ "title": "Les expressions de la Bible",
+ "author": "Thomas Reyser",
+ "discipline": "etymologie",
+ "sort": 1081,
+ "description": "L’origine biblique et le sens des expressions passées dans la langue courante, livre après livre.",
+ "start": 4,
+ "chapter": {
+  "at": {
+   "4": "Introduction",
+   "7": "Le livre de la Genèse : Adam et Ève",
+   "19": "Le livre de la Genèse : Noé et le Déluge",
+   "24": "Espérances de l’exode",
+   "27": "Préceptes du Lévitique",
+   "31": "L’héritage du désert",
+   "34": "L’héritage des livres historiques",
+   "39": "Témoignages des prophètes",
+   "43": "Vérités des psaumes",
+   "47": "Proverbes bibliques",
+   "50": "Les épreuves et la sagesse de Daniel",
+   "53": "Sagesses des évangiles",
+   "59": "Le Sermon sur la montagne",
+   "64": "Paraboles",
+   "69": "Autour de la Passion",
+   "77": "Héritage des apôtres",
+   "80": "Conclusion",
+   "82": "Bibliographie",
+   "83": "Quiz",
+   "85": "Réponses du quiz"
+  }
+ },
+ "file_id": "1jn_hoBDBKJ7mNp6zkZJK-7LBjmTwenBS",
+ "end": 86
+}

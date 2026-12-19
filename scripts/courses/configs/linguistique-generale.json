@@ -1,0 +1,19 @@
+{
+ "slug": "linguistique-generale",
+ "title": "Introduction à la linguistique générale",
+ "author": "",
+ "discipline": "linguistique",
+ "sort": 1060,
+ "end": 17,
+ "chapter": {
+  "tiers": [
+   [
+    "S",
+    12
+   ]
+  ]
+ },
+ "first": "Introduction",
+ "merge_below": 2500,
+ "file_id": "18Df4XdZO4-vryeIwYsZqj52akLCy3jSI"
+}

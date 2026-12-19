@@ -22,6 +22,16 @@ export function claimMusicChannel(channel: MusicChannel) {
   return { ready, current: () => owner === channel && version === attempt };
 }
 
+/** A voice message is not a music engine: it only silences whatever music is playing. */
+export function silenceMusic() {
+  const previous = owner;
+  if (!previous) return;
+  owner = null;
+  ++version;
+  void stops.get(previous)?.();
+  notify();
+}
+
 export const ownsMusicChannel = (channel: MusicChannel) => owner === channel;
 export function releaseMusicChannel(channel: MusicChannel) {
   if (owner !== channel) return;

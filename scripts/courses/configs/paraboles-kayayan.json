@@ -1,0 +1,13 @@
+{
+ "slug": "paraboles-kayayan",
+ "title": "Introduction aux paraboles",
+ "author": "Aaron Kayayan",
+ "discipline": "didactique",
+ "sort": 1240,
+ "chapter": {
+  "re": "^\\d+\\.\\s?\\S"
+ },
+ "first": "Introduction aux paraboles",
+ "merge_below": 4000,
+ "file_id": "1NeNTxMcVmeA7gO2WT2egsc4GyeEImcy2"
+}

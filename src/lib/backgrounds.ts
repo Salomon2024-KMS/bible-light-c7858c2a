@@ -1,4 +1,5 @@
 import collection from "@/lib/bg-collection.json";
+import onlineCollection from "@/lib/bg-online.json";
 import bibleshowCollection from "@/lib/bibleshow-bg.json";
 import light from "@/assets/bg/light.jpg";
 import mystery from "@/assets/bg/mystery.jpg";
@@ -60,7 +61,8 @@ export const exclusiveBackgrounds = (cat?: BgCategory): Background[] =>
 
 
 /** Online worship backgrounds (text-free, no event flyers, CDN-hosted HD + thumbnails). */
-const COLLECTION = collection as { id: string; cat: BgCategory; full: string; thumb: string }[];
+/** `on-*` images are versioned in `public/bg-online/` so the catalog travels with the repository. */
+const COLLECTION = [...collection, ...onlineCollection] as { id: string; cat: BgCategory; full: string; thumb: string }[];
 const ONLINE_IDS = new Set(COLLECTION.map((image) => image.id));
 
 /** Source is catalog provenance, independent of installed-shell cache availability. */

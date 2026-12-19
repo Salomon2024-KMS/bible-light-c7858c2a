@@ -1,0 +1,14 @@
+{
+ "slug": "manuel-traduction-biblique",
+ "title": "Manuel de traduction biblique",
+ "author": "Katharine Barnwell — Société Internationale de Linguistique",
+ "discipline": "linguistique",
+ "sort": 1061,
+ "chapter": {
+  "re": "^CHAPITRE \\d+$"
+ },
+ "first": "Avant-propos",
+ "merge_below": 1500,
+ "keeprun": "^CHAPITRE #$",
+ "file_id": "1LzQ5Gg96yxYgMLxqueGEWx7CYAtqQ1zY"
+}

@@ -1,0 +1,27 @@
+{
+ "slug": "exegese-academique-et-pastorale-bdv",
+ "title": "Exégèse académique et pastorale ecclésiale",
+ "author": "Fédération biblique catholique — Bulletin Dei Verbum 108-109",
+ "discipline": "exegese",
+ "sort": 1022,
+ "description": "Dix contributions sur le dialogue entre l’étude savante de la Bible et sa lecture dans les communautés.",
+ "start": 3,
+ "end": 57,
+ "columns": 2,
+ "drop": "^(digital|BDV( .*)?|Édition française.*|.*n\\. 108-109|[A-ZÉÈÀÊÔÎÇŒ«»’'\\s:,?()0-9.]{6,})$",
+ "chapter": {
+  "at": {
+   "3": "Éditorial",
+   "4": "Exégèse et herméneutique : deux moments d’un unique processus interprétatif",
+   "14": "Pastorale et exégèse biblique",
+   "21": "Exégèse et pastorale : l’importance de la pragmatique dans la pastorale biblique",
+   "27": "Exégèse contextuelle et lecture croyante de la Bible",
+   "33": "Vers un divorce entre exégèse et lecture populaire de la Bible ? L’expérience brésilienne hier et aujourd’hui",
+   "40": "« Elle est vivante, la parole de Dieu, et efficace » : l’exégèse et la pastorale biblique en Italie",
+   "46": "Le projet de recherche international Evangelium und Kultur",
+   "47": "« Lectio continua » entre lecture biblique en pastorale et exégèse scientifique",
+   "55": "Expérience de lecture croyante de la Parole de Dieu dans le diocèse de Santander"
+  }
+ },
+ "file_id": "1zIc9zVO2AiGrR3JJPRCuCCs50BV0A14N"
+}

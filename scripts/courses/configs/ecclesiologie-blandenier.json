@@ -1,0 +1,13 @@
+{
+ "slug": "ecclesiologie-blandenier",
+ "title": "Cours d’ecclésiologie",
+ "author": "Jacques Blandenier",
+ "discipline": "ecclesiologie",
+ "sort": 1190,
+ "chapter": {
+  "re": "^Chapitre \\d+ ?:",
+  "anyline": true
+ },
+ "columns": 2,
+ "file_id": "1jM2R1A455d5HbuFw3dXvK6deQj7pJKfy"
+}

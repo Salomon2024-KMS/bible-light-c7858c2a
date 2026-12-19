@@ -1,0 +1,15 @@
+{
+ "slug": "homiletique-logos",
+ "title": "L’art de prêcher",
+ "author": "Ernst Dominique — Institut biblique Logos",
+ "discipline": "homiletique",
+ "sort": 1230,
+ "skip": [
+  "1-3"
+ ],
+ "chapter": {
+  "re": "^Leçon \\d+$"
+ },
+ "keeprun": "^Leçon #$",
+ "file_id": "1wkcxT7j1sIdBB5Ok41SHJFgbTwlJM4Me"
+}

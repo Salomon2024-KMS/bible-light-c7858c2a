@@ -4,6 +4,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ImageIcon, Moon, Pause, Sun, Volume2 } from "lucide-react";
 import { HymnPlayButton } from "@/components/manual/HymnPlayButton";
 import { RichLesson, lessonSpeechParagraphs } from "@/components/manual/RichLesson";
+import { PassageSheet } from "@/components/manual/PassageSheet";
+import { passageSource } from "@/lib/passage";
+import { useI18n } from "@/i18n/I18nProvider";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { MeditationButton } from "@/components/bible/MeditationPlayer";
 import { useBibleAudio } from "@/hooks/useBibleAudio";
@@ -40,6 +43,9 @@ function LessonPage() {
   const paras = lessonSpeechParagraphs(ch?.content ?? "");
   const audio = useBibleAudio({ id: `manual:${bookId}:${n}`, texts: paras, lang: "fr-FR", title: ch?.title ?? data?.book.title ?? "Manuel", onChapterEnd: () => {} });
   const [sel, setSel] = useState("");
+  const { t } = useI18n();
+  const [tapped, setTapped] = useState<{ index: number; text: string } | null>(null);
+  useEffect(() => setTapped(null), [bookId, n]);
   useEffect(() => {
     const on = () => {
       const t = window.getSelection()?.toString().trim() ?? "";
@@ -83,7 +89,7 @@ function LessonPage() {
       </div>
       {sel ? (
         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={share} className="fixed bottom-24 left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
-          <ImageIcon className="h-4 w-4" /> Partager en photo
+          <ImageIcon className="h-4 w-4" /> {t("passage.image")}
         </button>
       ) : null}
       {!data || !ch ? (
@@ -96,7 +102,13 @@ function LessonPage() {
             {heading ? <h1 className="mt-1 break-words font-display text-3xl font-semibold leading-tight">{heading}</h1> : <h1 className="sr-only">{unit} {ch.number}</h1>}
           </header>
           <div className="mt-4 hairline-gold" />
-          {ch.content ? <RichLesson content={ch.content} /> : <div className="mt-6 text-[17px] leading-8">Contenu de la leçon à venir.</div>}
+          {ch.content ? <RichLesson content={ch.content} selected={tapped?.index ?? null} onSelect={(index, text) => setTapped({ index, text })} /> : <div className="mt-6 text-[17px] leading-8">Contenu de la leçon à venir.</div>}
+          <PassageSheet
+            text={tapped?.text ?? null}
+            title={heading || `${unit} ${label(ch)}`}
+            source={passageSource({ title: data.book.title, place: `${unit} ${label(ch)}`, author: data.book.author ? authorLabel(data.book.author) : undefined })}
+            onClose={() => setTapped(null)}
+          />
           <nav className="mt-10 grid grid-cols-2 gap-3">
             {prev ? (
               <Link to="/manuel/$bookId/$chapter" params={{ bookId, chapter: String(prev.number) }} className="flex items-center gap-2 rounded-xl border border-border bg-card p-3 text-sm">

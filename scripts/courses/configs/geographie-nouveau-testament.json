@@ -1,0 +1,20 @@
+{
+ "slug": "geographie-nouveau-testament",
+ "title": "Présentation géographique et archéologique du Nouveau Testament",
+ "author": "EBIOR (2010)",
+ "discipline": "geographie",
+ "sort": 1310,
+ "skip": [
+  "1-2"
+ ],
+ "chapter": {
+  "tiers": [
+   [
+    "S",
+    24
+   ]
+  ]
+ },
+ "dropch": "^(Bibliographie|Webographie|Table des|Index)",
+ "file_id": "1opEGNQYKDHeB8pCqnWHohr0MLaomWuY6"
+}

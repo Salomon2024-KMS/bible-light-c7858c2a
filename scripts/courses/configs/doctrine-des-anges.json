@@ -1,0 +1,13 @@
+{
+ "slug": "doctrine-des-anges",
+ "title": "La doctrine biblique des anges",
+ "author": "Aaron Kayayan",
+ "discipline": "angelologie",
+ "sort": 1200,
+ "chapter": {
+  "re": "^\\d+\\. \\S"
+ },
+ "first": "La doctrine biblique des anges",
+ "merge_below": 3000,
+ "file_id": "1USDUO8r7gHNwOWioI9yXv_64nVGvKvcp"
+}

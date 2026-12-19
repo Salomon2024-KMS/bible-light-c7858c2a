@@ -1,0 +1,12 @@
+{
+ "slug": "theorie-des-figures",
+ "title": "La théorie des figures dans l’exégèse biblique ancienne",
+ "author": "Louis Panier (CADIR-Lyon)",
+ "discipline": "typologie",
+ "sort": 1290,
+ "chapter": {
+  "re": "^\\d\\. [A-ZÉ]{2}"
+ },
+ "first": "Présentation",
+ "file_id": "1XiAhoQXEkZMCRfOpNdrrnuMHdwRq91uC"
+}

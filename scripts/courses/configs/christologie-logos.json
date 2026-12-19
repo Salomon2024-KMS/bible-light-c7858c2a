@@ -1,0 +1,23 @@
+{
+ "slug": "christologie-logos",
+ "title": "La doctrine de Christ",
+ "author": "Scott Nelson — Institut biblique Logos",
+ "discipline": "christologie",
+ "sort": 1150,
+ "skip": [
+  "1-4"
+ ],
+ "chapter": {
+  "tiers": [
+   [
+    "S",
+    18
+   ],
+   [
+    "S",
+    16
+   ]
+  ]
+ },
+ "file_id": "1dIRTOF1ybrfg30LHoStWAyFKCC5LHmWo"
+}

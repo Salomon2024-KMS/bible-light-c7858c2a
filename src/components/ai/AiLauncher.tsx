@@ -50,7 +50,7 @@ export function AiLauncher() {
     return () => window.removeEventListener("resize", keepInView);
   }, []);
 
-  if (!position || location.pathname.startsWith("/ia") || location.pathname === "/projection" || location.pathname === "/projection/studio" || location.pathname.startsWith("/live") || location.pathname.startsWith("/appels/")) return null;
+  if (!position || location.pathname.startsWith("/ia") || location.pathname === "/projection" || location.pathname === "/projection/studio" || location.pathname.startsWith("/live") || location.pathname.startsWith("/appels/") || location.pathname.startsWith("/communaute/")) return null;
 
   return (
     <motion.div

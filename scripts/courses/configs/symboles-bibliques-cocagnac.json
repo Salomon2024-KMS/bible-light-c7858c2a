@@ -1,0 +1,43 @@
+{
+ "slug": "symboles-bibliques-cocagnac",
+ "title": "Les symboles bibliques — lexique théologique",
+ "author": "Maurice Cocagnac",
+ "discipline": "lexicographie",
+ "sort": 1091,
+ "description": "Lexique des grands symboles de la Bible : lumière, feu, eau, souffle, terre, arbres, animaux, corps, objets et nombres.",
+ "start": 4,
+ "columns": 2,
+ "chapter": {
+  "at": {
+   "4": "Préface",
+   "6": "Introduction",
+   "9": "La lumière",
+   "29": "Le feu",
+   "45": "L’eau",
+   "58": "Le vent, le souffle, l’esprit",
+   "77": "La terre",
+   "99": "Le ciel, la montagne, la montée vers Dieu, la cité de gloire",
+   "117": "L’arbre",
+   "131": "La vigne, le vin, la coupe, le sang",
+   "147": "Le pain du corps et celui de l’esprit",
+   "156": "Le bestiaire biblique",
+   "180": "L’amour de Dieu pour son peuple",
+   "204": "Le cœur, le corps",
+   "237": "Le travail des hommes",
+   "251": "Le repos de Dieu",
+   "261": "Le geste prophétique",
+   "281": "L’huile, l’onction",
+   "289": "Les bruits, les cris, le son des instruments",
+   "306": "La joie et la fête, la danse et le tambour",
+   "315": "La maladie, la mort et la résurrection",
+   "349": "La tente, l’arche d’alliance, les premiers sanctuaires",
+   "363": "Le temple"
+  }
+ },
+ "noimg": true,
+ "dehyph": true,
+ "file_id": "1Pt5SCmL9OVBT2At2Y-3W14zmDLWf2-h3",
+ "end": 379,
+ "colsplit": "auto",
+ "drop": "^\\W*\\d*\\s*(LES SYMBOLES BIBLIQUES|LA LUMIÈRE|LE FEU|L'EAU|LE VENT, LE SOUFFLE, L'ESPRIT|LA TERRE|LE CIEL, LA MONTAGNE.*|L'ARBRE|LA VIGNE, LE VIN, LA COUPE, LE SANG|LE PAIN DU CORPS ET CELUI DE L'ESPRIT|LE BESTIAIRE BIBLIQUE|L'AMOUR DE DIEU POUR SON PEUPLE|LE C(Œ|CE)UR, LE CORPS|LE TRAVAIL DES HOMMES|LE REPOS DE DIEU|LE GESTE PROPHÉTIQUE|L'HUILE, L'ONCTION|LES BRUITS, LES CRIS.*|LA JOIE ET LA FÊTE.*|LA MALADIE, LA MORT.*|LA \\w+, L'ARCHE D'ALLIANCE.*|LE TEMPLE)\\s*\\d*\\W*$"
+}

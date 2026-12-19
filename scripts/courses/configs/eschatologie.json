@@ -1,0 +1,21 @@
+{
+ "slug": "eschatologie",
+ "title": "Eschatologie",
+ "author": "Shepherds Global Classroom",
+ "discipline": "eschatologie",
+ "sort": 1180,
+ "skip": [
+  "1-4"
+ ],
+ "chapter": {
+  "tiers": [
+   [
+    "S",
+    18
+   ]
+  ]
+ },
+ "dropch": "^(Documents recommandés|Formulaire)",
+ "sidebar": true,
+ "file_id": "1H6O86uF30oLDK4NqXw33d9zoEycdkGZB"
+}

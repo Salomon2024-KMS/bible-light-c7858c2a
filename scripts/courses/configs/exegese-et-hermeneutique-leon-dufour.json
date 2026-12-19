@@ -1,0 +1,24 @@
+{
+ "slug": "exegese-et-hermeneutique-leon-dufour",
+ "title": "Exégèse et herméneutique (extrait)",
+ "author": "Xavier Léon-Dufour, Roland Barthes, Paul Beauchamp et al.",
+ "discipline": "hermeneutique",
+ "sort": 1034,
+ "description": "Avant-propos, présentation et soirée préliminaire d’un congrès sur les méthodes de lecture de la Bible.",
+ "start": 6,
+ "end": 38,
+ "drop": "Retrouver ce titre sur Numilog",
+ "chapter": {
+  "at": {
+   "6": "Avant-propos",
+   "10": "Présentation",
+   "16": "Soirée préliminaire — Les témoins de l’auditeur"
+  }
+ },
+ "skip": [
+  8,
+  9
+ ],
+ "noimg": true,
+ "file_id": "1cFOO4EV1IgQikTw3Pgl36aLItsAGoFs7"
+}

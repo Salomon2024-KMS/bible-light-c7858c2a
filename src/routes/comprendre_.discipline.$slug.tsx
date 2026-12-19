@@ -28,7 +28,8 @@ function DisciplinePage() {
   const x = disciplineBySlug(slug);
   const { data: books } = useQuery({ ...manualBooksQuery("course"), enabled: !!x?.courses.length });
   if (!x) return null;
-  const courses = (books ?? []).filter((b) => x.courses.includes(b.id));
+  const courses = x.courses.flatMap((id) => (books ?? []).filter((b) => b.id === id));
+  const numbered = courses.length > 1;
   return (
     <AppScreen title={x.title} subtitle={t(`understand.pillar.${x.pillar}`)}>
       <Link to="/comprendre/$pillar" params={{ pillar: x.pillar }} className="mb-3 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
@@ -45,11 +46,11 @@ function DisciplinePage() {
       <h3 className="mt-6 font-display text-lg font-semibold">{t("understand.courses")}</h3>
       {courses.length ? (
         <ul className="mt-3 space-y-2">
-          {courses.map((b) => (
+          {courses.map((b, i) => (
             <li key={b.id}>
               <Link to="/manuel/$bookId" params={{ bookId: b.id }} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-card px-4 py-3 hover:border-gold">
                 <BookOpen className="size-5 shrink-0 text-primary" />
-                <span className="min-w-0"><span className="block font-semibold">{b.title}</span><span className="block text-xs text-muted-foreground">{authorLabel(b.author)}</span></span>
+                <span className="min-w-0"><span className="block font-semibold">{numbered ? `${t("understand.course.n").replace("{n}", String(i + 1))} ` : ""}{b.title}</span><span className="block text-xs text-muted-foreground">{authorLabel(b.author)}</span></span>
                 <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
               </Link>
             </li>

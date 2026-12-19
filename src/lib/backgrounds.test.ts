@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import collection from "./bg-collection.json";
+import cdnCollection from "./bg-collection.json";
+import onlineCollection from "./bg-online.json";
 import { BG_CATEGORIES, projectionBackgrounds, shareBackgrounds, SHARE_BLACK_PANEL_IDS } from "./backgrounds";
+
+const collection = [...cdnCollection, ...onlineCollection];
 
 describe("existing background catalog", () => {
   it("keeps all existing collections available for projection without thumbnail duplicates", () => {
@@ -55,4 +58,12 @@ describe("existing background catalog", () => {
     expect(shareBackgrounds(undefined, "online")).toHaveLength(collection.length);
   });
 
+  it("serves every repository-hosted online visual from a relative project path", () => {
+    expect(onlineCollection.length).toBeGreaterThan(0);
+    for (const image of onlineCollection) {
+      expect(image.full).toBe(`/bg-online/${image.id}.webp`);
+      expect(image.thumb).toBe(`/bg-online/${image.id}-t.webp`);
+      expect(BG_CATEGORIES.some((category) => category.id === image.cat)).toBe(true);
+    }
+  });
 });

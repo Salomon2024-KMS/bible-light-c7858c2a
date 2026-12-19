@@ -1,0 +1,21 @@
+{
+ "slug": "introduction-apologetique",
+ "title": "Introduction à l’apologétique",
+ "author": "Shepherds Global Classroom",
+ "discipline": "apologetique",
+ "sort": 1270,
+ "skip": [
+  "1-4"
+ ],
+ "chapter": {
+  "tiers": [
+   [
+    "S",
+    18
+   ]
+  ]
+ },
+ "sidebar": true,
+ "dropch": "^(Documents recommandés|Formulaire|Les cours de)",
+ "file_id": "1m7INirnjFv2Pq8yfp28XSojYT1HOxqtx"
+}

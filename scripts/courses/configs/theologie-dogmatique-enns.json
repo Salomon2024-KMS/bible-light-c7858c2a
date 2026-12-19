@@ -1,0 +1,25 @@
+{
+ "slug": "theologie-dogmatique-enns",
+ "title": "Introduction à la théologie — Théologie dogmatique",
+ "author": "Paul Enns",
+ "discipline": "theologie-dogmatique",
+ "sort": 1133,
+ "description": "Les grands systèmes doctrinaux comparés : calvinisme, arminianisme, théologie de l’alliance, dispensationalisme, catholicisme.",
+ "start": 1077,
+ "end": 1256,
+ "chapter": {
+  "at": {
+   "1077": "32. Introduction à la théologie dogmatique",
+   "1085": "33. Théologie calviniste",
+   "1116": "34. Théologie arminienne",
+   "1146": "35. Théologie de l'Alliance",
+   "1185": "36. Théologie dispensationaliste",
+   "1226": "37. Théologie catholique dogmatique"
+  }
+ },
+ "imgminh": 90,
+ "maximg": 0.8,
+ "body": 19,
+ "file_id": "1kehT_BocU7RRYJO2T-wWbcFuOWbpB1NB",
+ "ytol": 8
+}

@@ -1,0 +1,24 @@
+{
+ "slug": "theologie-historique-enns",
+ "title": "Introduction à la théologie — Théologie historique",
+ "author": "Paul Enns",
+ "discipline": "theologie-historique",
+ "sort": 1141,
+ "description": "Comment la doctrine chrétienne s’est formulée au fil des siècles : Église ancienne, Moyen Âge, Réforme, époque moderne.",
+ "start": 923,
+ "end": 1075,
+ "chapter": {
+  "at": {
+   "923": "27. Introduction à la théologie historique",
+   "935": "28. Théologie ancienne",
+   "993": "29. Théologie médiévale",
+   "1018": "30. Théologie de la Réforme",
+   "1059": "31. Théologie moderne"
+  }
+ },
+ "imgminh": 90,
+ "maximg": 0.8,
+ "body": 19,
+ "file_id": "1kehT_BocU7RRYJO2T-wWbcFuOWbpB1NB",
+ "ytol": 8
+}

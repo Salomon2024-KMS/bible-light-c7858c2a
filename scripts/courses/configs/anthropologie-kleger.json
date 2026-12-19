@@ -1,0 +1,28 @@
+{
+ "slug": "anthropologie-kleger",
+ "title": "Anthropologie biblique",
+ "author": "Roland Kleger",
+ "discipline": "anthropologie",
+ "sort": 1221,
+ "skip": [
+  1
+ ],
+ "strip": "^(?:5|[1-5][05]) (?=\\S)",
+ "chapter": {
+  "tiers": [
+   [
+    "S",
+    20
+   ],
+   [
+    "S",
+    18
+   ]
+  ]
+ },
+ "merge_below": 6000,
+ "rename": {
+  "Roland Kleger Docteur en Théologie": "Introduction"
+ },
+ "file_id": "1PRYFLa7WAazSaENnR8wX62o5DxupiYRe"
+}

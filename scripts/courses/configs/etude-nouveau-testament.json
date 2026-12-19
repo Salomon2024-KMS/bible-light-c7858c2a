@@ -1,0 +1,23 @@
+{
+ "slug": "etude-nouveau-testament",
+ "title": "Étude de base de la Bible : le Nouveau Testament",
+ "author": "Harvestime International Institute",
+ "discipline": "histoire",
+ "sort": 1330,
+ "skip": [
+  "1-3"
+ ],
+ "chapter": {
+  "tiers": [
+   [
+    "S",
+    26
+   ]
+  ]
+ },
+ "merge_below": 1500,
+ "rename": {
+  "CHAPITRE DIX-HUIT": "CHAPITRE DIX-HUIT — I ET II PIERRE"
+ },
+ "file_id": "1N5Iws4__E3G120z9-88sC21nAIuTcZFt"
+}

@@ -1,0 +1,14 @@
+{
+ "slug": "interpretation-bible-eglise",
+ "title": "L’interprétation de la Bible dans l’Église",
+ "author": "Commission biblique pontificale (1993)",
+ "discipline": "critique-historique",
+ "sort": 1340,
+ "skip": [
+  1
+ ],
+ "chapter": {
+  "re": "^(INTRODUCTION|CONCLUSION|[IVX]+\\. [A-ZÉ]|[A-F]\\. [A-ZÉ])"
+ },
+ "file_id": "1H0RB198KRkyl6UDeYSyev3L0VtHuf5ks"
+}

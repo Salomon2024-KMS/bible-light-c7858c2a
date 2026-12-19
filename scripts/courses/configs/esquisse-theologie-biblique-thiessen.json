@@ -1,0 +1,24 @@
+{
+ "slug": "esquisse-theologie-biblique-thiessen",
+ "title": "Esquisse de théologie biblique",
+ "author": "Henry C. Thiessen, révisé par Vernon D. Doerksen",
+ "discipline": "theologie-systematique",
+ "sort": 1123,
+ "description": "Un exposé classique et ordonné des doctrines bibliques : théisme, Bible, Dieu, anges, homme, salut, Église et derniers temps.",
+ "mode": "ocr",
+ "start": 15,
+ "chapter": {
+  "re": "^\\W{0,3}CHAPITRE\\s+[IVXL1l]+\\W{0,2}$",
+  "anyline": true
+ },
+ "headgap": 3,
+ "merge_below": 2500,
+ "file_id": "1ZvrDcP3tWeB4ei9avnO84pXu0gaGVmNH",
+ "end": 462,
+ "retitle": [
+  [
+   "^\\W*CHAPITRE",
+   "Chapitre"
+  ]
+ ]
+}

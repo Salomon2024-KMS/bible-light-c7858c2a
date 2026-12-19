@@ -10,6 +10,9 @@ import { PageLoader } from "@/components/layout/PageLoader";
 import { useBibleAudio } from "@/hooks/useBibleAudio";
 import { useI18n } from "@/i18n/I18nProvider";
 import { brochureDetailQuery, normalizeSearch } from "@/lib/brochures";
+import { PassageSheet } from "@/components/manual/PassageSheet";
+import { TAPPED, tapProps } from "@/components/manual/RichLesson";
+import { passageSource } from "@/lib/passage";
 
 export const Route = createFileRoute("/manuel_/brochure/$code")({
   staticData: { sitemap: false },
@@ -42,11 +45,13 @@ function BrochureReaderPage() {
   const [jumpVal, setJumpVal] = useState("");
   const [activePara, setActivePara] = useState<number | null>(null);
   const [sel, setSel] = useState("");
+  const [tapped, setTapped] = useState<{ num: number; text: string } | null>(null);
 
   useEffect(() => {
     setFindQuery("");
     setJumpVal("");
     setActivePara(null);
+    setTapped(null);
   }, [code]);
 
   useEffect(() => {
@@ -175,7 +180,7 @@ function BrochureReaderPage() {
 
       {sel ? (
         <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={share} className="fixed bottom-24 left-1/2 z-40 inline-flex -translate-x-1/2 items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
-          <ImageIcon className="h-4 w-4" /> Partager en photo
+          <ImageIcon className="h-4 w-4" /> {t("passage.image")}
         </button>
       ) : null}
 
@@ -217,10 +222,14 @@ function BrochureReaderPage() {
                 <p
                   key={num}
                   id={`p-${num}`}
-                  className={`scroll-mt-28 break-words rounded-lg transition-colors ${
-                    activePara === num || (normFind && matchingNums.has(num))
-                      ? "bg-accent/60 px-2.5 py-1.5"
-                      : ""
+                  {...tapProps(() => setTapped({ num, text }))}
+                  aria-pressed={tapped?.num === num}
+                  className={`scroll-mt-28 cursor-pointer break-words rounded-lg transition-colors ${
+                    tapped?.num === num
+                      ? `${TAPPED} px-2.5 py-1.5`
+                      : activePara === num || (normFind && matchingNums.has(num))
+                        ? "bg-accent/60 px-2.5 py-1.5"
+                        : ""
                   }`}
                 >
                   <span className="mr-2 select-none font-mono text-xs font-semibold text-gold">§{num}</span>
@@ -228,6 +237,12 @@ function BrochureReaderPage() {
                 </p>
               ))}
           </div>
+          <PassageSheet
+            text={tapped?.text ?? null}
+            title={data.meta.t}
+            source={passageSource({ title: `${data.meta.t} (${data.meta.c})`, place: tapped ? `§${tapped.num}` : undefined, author: "W. M. Branham" })}
+            onClose={() => setTapped(null)}
+          />
           <p className="mt-8 border-t border-border pt-4 text-xs text-muted-foreground">
             {t("manual.brochure.source")} · {t("manual.brochure.offlineReady")}
           </p>

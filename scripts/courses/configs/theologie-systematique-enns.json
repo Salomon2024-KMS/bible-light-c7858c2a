@@ -1,0 +1,29 @@
+{
+ "slug": "theologie-systematique-enns",
+ "title": "Introduction à la théologie — Théologie systématique",
+ "author": "Paul Enns",
+ "discipline": "theologie-systematique",
+ "sort": 1122,
+ "description": "Les grandes doctrines de la Bible exposées par thèmes : la Bible, Dieu, Christ, le Saint-Esprit, les anges, l’homme et le péché, le salut, l’Église, les derniers temps.",
+ "start": 304,
+ "end": 921,
+ "chapter": {
+  "at": {
+   "304": "17. Introduction à la théologie systématique",
+   "318": "18. Bibliologie : doctrine de la Bible",
+   "393": "19. Théologie proprement dite : doctrine de Dieu",
+   "486": "20. Christologie : doctrine du Christ",
+   "546": "21. Pneumatologie : doctrine du Saint-Esprit",
+   "634": "22. Angélologie : doctrine des anges, de Satan et des démons",
+   "669": "23. Anthropologie et hamartiologie : doctrines de l'homme et du péché",
+   "710": "24. Sotériologie : doctrine du salut",
+   "761": "25. Ecclésiologie : doctrine de l'Église",
+   "818": "26. Eschatologie : doctrine des choses dernières"
+  }
+ },
+ "imgminh": 90,
+ "maximg": 0.8,
+ "body": 19,
+ "file_id": "1kehT_BocU7RRYJO2T-wWbcFuOWbpB1NB",
+ "ytol": 8
+}

@@ -29,6 +29,7 @@ Bible Light est conçue pour les lecteurs chrétiens, étudiants bibliques, past
 ## Optional
 
 - [Assistant biblique IA](https://bible-light.lovable.app/ia): Questions bibliques accompagnées de références vérifiées.
-- [Communauté](https://bible-light.lovable.app/communaute): Aperçu de la communauté Bible Light.
+- [Communauté](https://bible-light.lovable.app/communaute): Groupes, discussion, appels vocaux et cultes en direct.
+- [Classement](https://bible-light.lovable.app/classement): Utilisateurs les plus actifs de Bible Light.
 - [Installer l'application](https://bible-light.lovable.app/application): Guide d'installation sur mobile (Android / PWA) et ordinateur (Windows, macOS).
 - [Politique de confidentialité](https://bible-light.lovable.app/confidentialite): Informations sur la protection des données personnelles.

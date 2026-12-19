@@ -1,0 +1,27 @@
+{
+ "slug": "directives-sources-chretiennes",
+ "title": "Préparer l’édition d’un texte ancien — Directives des Sources chrétiennes",
+ "author": "Institut des Sources chrétiennes",
+ "discipline": "philologie",
+ "sort": 1052,
+ "description": "Comment on établit, traduit et annote un texte ancien : texte original, apparat critique, références bibliques, traduction, notes et index.",
+ "start": 9,
+ "chapter": {
+  "at": {
+   "9": "Préambule",
+   "10": "Avant tout et en bref",
+   "12": "I. Le volume de Sources chrétiennes, du « manuscrit » à l’impression",
+   "24": "II. Règles typographiques et formelles",
+   "48": "III. L’introduction",
+   "52": "IV. La bibliographie",
+   "54": "V. Le texte ancien",
+   "62": "VI. L’apparat scripturaire",
+   "63": "VII. L’apparat critique",
+   "73": "VIII. La traduction",
+   "76": "IX. L’annotation",
+   "79": "X. Les index et la table des matières",
+   "86": "Notice bibliographique et annexes"
+  }
+ },
+ "file_id": "1sjvrzfgdNFWjZ10lEhFUx1EpTug0OR7w"
+}

@@ -72,6 +72,10 @@ input[type="search"]::-webkit-search-results-decoration {
   --color-destructive: var(--destructive);
   --color-live: var(--live);
   --color-live-foreground: var(--live-foreground);
+  --color-call: var(--call);
+  --color-call-foreground: var(--call-foreground);
+  --color-viewer: var(--viewer);
+  --color-viewer-foreground: var(--viewer-foreground);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -116,6 +120,10 @@ input[type="search"]::-webkit-search-results-decoration {
   --destructive: oklch(0.577 0.245 27.325);
   --live: oklch(0.58 0.24 29);
   --live-foreground: oklch(1 0 0);
+  --call: oklch(0.6 0.17 150);
+  --call-foreground: oklch(1 0 0);
+  --viewer: oklch(0.13 0.01 265);
+  --viewer-foreground: oklch(0.97 0 0);
   --destructive-foreground: oklch(0.985 0.008 85);
   --border: oklch(0.9 0.014 85);
   --input: oklch(0.9 0.014 85);
@@ -164,6 +172,10 @@ input[type="search"]::-webkit-search-results-decoration {
   --destructive: oklch(0.704 0.191 22.216);
   --live: oklch(0.6 0.24 29);
   --live-foreground: oklch(1 0 0);
+  --call: oklch(0.6 0.17 150);
+  --call-foreground: oklch(1 0 0);
+  --viewer: oklch(0.13 0.01 265);
+  --viewer-foreground: oklch(0.97 0 0);
   --destructive-foreground: oklch(0.96 0.012 85);
   --border: oklch(0.96 0.012 85 / 12%);
   --input: oklch(0.96 0.012 85 / 16%);

@@ -195,7 +195,7 @@ function Index() {
 
         <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-3">
           <NavigationTile to="/etude/plan" icon={RI.plan} title={t("home.plan")} />
-          <NavigationTile to="/communaute" icon={RI.stats} title={t("stats.title")} />
+          <NavigationTile to="/classement" icon={RI.stats} title={t("stats.title")} />
           <NavigationTile to="/quiz" icon={RI.trophy} title={t("quiz.title")} />
           <NavigationTile to="/commentaires" icon={RI.commentary} title={t("study.tab.commentary")} />
           <NavigationTile to="/dictionnaire" icon={RI.dictionary} title={t("tile.dictionary")} />

@@ -1,0 +1,16 @@
+{
+ "slug": "pneumatologie-owen",
+ "title": "Pneumatologie — résumé de l’œuvre de John Owen",
+ "author": "John Owen (résumé)",
+ "discipline": "pneumatologie",
+ "sort": 1160,
+ "start": 11,
+ "end": 196,
+ "chapter": {
+  "re": "^Chapitre \\d+ Résumé"
+ },
+ "drop": "Bookey|Scanner pour télécharger|Essai gratuit|texte complet et l'audio",
+ "noimg": true,
+ "merge_below": 3000,
+ "file_id": "1EOZfxAya4Z1J-ssY_3SgqsmMDhBrqLvP"
+}

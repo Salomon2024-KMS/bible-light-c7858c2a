@@ -162,6 +162,41 @@
       "when": 1797565929782,
       "tag": "0022_call_tribune_500",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797682505206,
+      "tag": "0023_communities",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797682522485,
+      "tag": "0024_community_whatsapp_messages",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797682535340,
+      "tag": "0025_community_voice_open_once",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797682547132,
+      "tag": "0026_community_attachments",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797682560590,
+      "tag": "0027_community_history_for_newcomers",
+      "breakpoints": true
     }
   ]
 }

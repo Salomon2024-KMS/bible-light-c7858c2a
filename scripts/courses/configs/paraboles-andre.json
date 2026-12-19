@@ -1,0 +1,21 @@
+{
+ "slug": "paraboles-andre",
+ "title": "L’enseignement pratique des paraboles",
+ "author": "Georges André",
+ "discipline": "didactique",
+ "sort": 1241,
+ "skip": [
+  "1-2"
+ ],
+ "chapter": {
+  "tiers": [
+   [
+    "S",
+    16
+   ]
+  ]
+ },
+ "dropch": "Table des matières|^Introduction$",
+ "merge_below": 3000,
+ "file_id": "1ApQFespaSmfyILiqaKVk7xRNKLrKYaaw"
+}

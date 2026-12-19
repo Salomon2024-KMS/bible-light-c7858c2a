@@ -1,0 +1,32 @@
+{
+ "slug": "theologie-contemporaine-enns",
+ "title": "Introduction à la théologie — Théologie contemporaine",
+ "author": "Paul Enns",
+ "discipline": "theologie-historique",
+ "sort": 1142,
+ "description": "Les courants théologiques des XIXe, XXe et XXIe siècles, suivis d’un glossaire des termes de théologie.",
+ "start": 1257,
+ "end": 1661,
+ "chapter": {
+  "at": {
+   "1257": "38. Introduction à la théologie contemporaine",
+   "1267": "39. Théologie libérale",
+   "1290": "40. Théologie néo-orthodoxe",
+   "1323": "41. Théologies radicales",
+   "1353": "42. Théologies de l’histoire",
+   "1363": "43. Théologies socialistes",
+   "1383": "44. Théologie catholique",
+   "1411": "45. Théologie conservatrice",
+   "1453": "46. Féminisme évangélique",
+   "1494": "47. Théologie charismatique",
+   "1544": "48. L'Église émergente",
+   "1581": "Épilogue",
+   "1586": "Glossaire"
+  }
+ },
+ "imgminh": 90,
+ "maximg": 0.8,
+ "body": 19,
+ "file_id": "1kehT_BocU7RRYJO2T-wWbcFuOWbpB1NB",
+ "ytol": 8
+}

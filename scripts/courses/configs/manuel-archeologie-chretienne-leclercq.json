@@ -1,0 +1,37 @@
+{
+ "slug": "manuel-archeologie-chretienne-leclercq",
+ "title": "Manuel d’archéologie chrétienne (tome 1)",
+ "author": "Dom Henri Leclercq",
+ "discipline": "archeologie",
+ "sort": 1303,
+ "description": "Histoire, sources et méthodes de l’archéologie chrétienne, des origines au VIIIe siècle : catacombes, influences juive et classique, monuments.",
+ "start": 11,
+ "chapter": {
+  "tiers": [
+   [
+    "S",
+    15
+   ],
+   [
+    "S",
+    11
+   ]
+  ]
+ },
+ "noimg": true,
+ "dehyph": true,
+ "file_id": "1KfmkZCy7xPyV3a5_dN0kYGAKwmoXd_Ee",
+ "end": 590,
+ "rename": {
+  "PREFACE": "Préface",
+  "IL CHRONOLOGIE (1)": "II. Chronologie (1)",
+  "IL CHRONOLOGIE (2)": "II. Chronologie (2)",
+  "I ■ BU (1)": "III. Basiliques (1)",
+  "I ■ BU (2)": "III. Basiliques (2)",
+  "FRANGE": "France",
+  "GRÈGE": "Grèce",
+  "AFRIQUE DU NORD <": "Afrique du Nord",
+  "ROME ^ÉGLISES)": "Rome (églises)",
+  "' ABRÉVIATIONS EMPLOYÉES DANS LE CLASSEMENT DES MONUMENTS": "Abréviations employées dans le classement des monuments"
+ }
+}

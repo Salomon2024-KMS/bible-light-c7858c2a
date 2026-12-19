@@ -1,0 +1,21 @@
+{
+ "slug": "archeologie-biblique-barrois",
+ "title": "Manuel d’archéologie biblique (extrait)",
+ "author": "Augustin-Georges Barrois",
+ "discipline": "archeologie",
+ "sort": 1301,
+ "description": "Avant-propos et introduction : objet, méthode et chronologie de l’archéologie biblique, aperçu historique et état de l’exploration.",
+ "start": 8,
+ "end": 54,
+ "drop": "Retrouver ce titre sur Numilog",
+ "chapter": {
+  "at": {
+   "8": "Avant-propos",
+   "10": "Introduction — Objet, méthode, chronologie",
+   "24": "Aperçu historique",
+   "35": "État de l’exploration"
+  }
+ },
+ "noimg": true,
+ "file_id": "1pouRex3wHVw55Thz6pU-rXF2PZjNSoNq"
+}

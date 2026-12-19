@@ -1,0 +1,14 @@
+{
+ "slug": "christologie-end",
+ "title": "Cours de christologie",
+ "author": "Équipes Notre-Dame — Équipe satellite de formation chrétienne",
+ "discipline": "christologie",
+ "sort": 1151,
+ "skip": [
+  "1-3"
+ ],
+ "chapter": {
+  "re": "^(TABLE \\d+|INTRODUCTION)"
+ },
+ "file_id": "1ELXyBg6U3EilkmjVSHNp2roB5AspUhno"
+}
