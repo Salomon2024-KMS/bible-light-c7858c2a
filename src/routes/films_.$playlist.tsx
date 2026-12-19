@@ -14,7 +14,7 @@ export const Route = createFileRoute("/films_/$playlist")({
     return { section, items: FILMS.filter((film) => film.section === section) };
   },
   head: ({ loaderData }) => {
-    const title = `${loaderData?.items[0]?.title ?? "Playlist"} | Light film`;
+    const title = `${loaderData?.items[0]?.title ?? "Playlist"} | Light Films`;
     return { meta: [
       { title }, { name: "description", content: "Les vidéos de cette playlist biblique dans l’ordre." },
       { property: "og:title", content: title },
@@ -29,7 +29,7 @@ export const Route = createFileRoute("/films_/$playlist")({
 
 function PlaylistMissing() {
   const { t } = useI18n();
-  return <AppScreen title={t("films.playlists")}><Link to="/films" className="text-primary underline">{t("films.backPlaylists")}</Link></AppScreen>;
+  return <AppScreen title={t("films.playlists")}><Link to="/films/series" className="text-primary underline">{t("films.backPlaylists")}</Link></AppScreen>;
 }
 
 function PlaylistPage() {
@@ -41,7 +41,7 @@ function PlaylistPage() {
   return (
     <AppScreen title={title} subtitle={`${items.length} ${t("films.videos")}`}>
       {playing && <FilmPlaylistPlayer playing={playing} items={items} label={title} onSelect={setPlaying} onClose={() => setPlaying(null)} />}
-      <Link to="/films" className="inline-flex items-center gap-2 rounded-lg text-sm text-primary focus-visible:outline-2 focus-visible:outline-ring">
+      <Link to="/films/series" className="inline-flex items-center gap-2 rounded-lg text-sm text-primary focus-visible:outline-2 focus-visible:outline-ring">
         <ArrowLeft className="size-4" />{t("films.backPlaylists")}
       </Link>
       {cover && <section className="card-premium overflow-hidden">

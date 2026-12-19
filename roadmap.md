@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Light Films : hub à deux cartes, huit playlists actuelles conservées dans Série et film, Prédication en attente de liens ; navigation, épisodes et retours vérifiés dans l’aperçu à 1280×1800 et 635×537. Applications Android/Windows non reconstruites.
+
+
 - [x] Bible de Yéhoshoua ha Mashiah (BJC) hors ligne : 66 livres, 31 167 versets, 2 891 titres, 4 718 notes d’étude, 66 introductions, dictionnaire de 456 mots (`/dictionnaire-bym`). Lecture, notes, introduction et dictionnaire vérifiés dans l’aperçu.
 - [x] Visuels : tous les fonds photo passent en ligne ; l’application Android n’en embarque plus (couleurs unies et images importées restent sans Internet).
 - [ ] Visuels en ligne sur Android : à vérifier sur un téléphone après republication du site et nouvelle version Android (affichage des fonds, export du Partage, Studio Live).
