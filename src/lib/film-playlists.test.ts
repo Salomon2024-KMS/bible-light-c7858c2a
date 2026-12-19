@@ -18,11 +18,12 @@ describe("film playlists", () => {
     const chosen = FILMS.filter((film) => film.section === "chosen1" && !film.title.includes("Épisode 2 :"));
     expect(playlistCover(chosen)).toBe(chosen[0]);
   });
-  it("preserves all 34 videos, showing only the children's film in Superbook", () => {
-    expect(FILMS).toHaveLength(34);
-    expect(new Set(FILMS.map((film) => film.id)).size).toBe(34);
+  it("preserves the 34 original videos and 42 Vérités Bibliques videos, showing only the children's film in Superbook", () => {
+    expect(FILMS).toHaveLength(76);
+    expect(FILMS.filter((film) => film.section === "verites")).toHaveLength(42);
+    expect(new Set(FILMS.map((film) => film.id)).size).toBe(76);
     expect(FILMS.filter((film) => film.section === "kids").map((film) => film.id)).toEqual(["F0roNsuZgOk"]);
-    expect(FILMS.filter((film) => FILM_SECTIONS.includes(film.section))).toHaveLength(33);
+    expect(FILMS.filter((film) => FILM_SECTIONS.includes(film.section))).toHaveLength(75);
   });
   it("keeps all eight Chosen episodes and their Drive source in order", () => {
     const items = FILMS.filter((film) => film.section === "chosen1");
