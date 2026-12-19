@@ -141,3 +141,18 @@ describe("Programme de culte", () => {
     expect(item.frame.clearText).toBe(false);
   });
 });
+describe("Paragraphe d'un livre projeté", () => {
+  it("becomes a free-text item signed with its source, cut on a word to fit the screen", async () => {
+    const { PASSAGE_PROJECTION_MAX, passageProgramItem } = await import("./projection-program");
+    const source = "Les Généraux de Dieu · Chapitre 2 — Roberts Liardon";
+    const short = passageProgramItem("Ils sont  allés.", source, { ...DEFAULT_PROJECTION_SETTINGS, secondTr: "kjv" });
+    expect(short.kind).toBe("text");
+    expect(short.source).toBeUndefined();
+    expect(short.frame.text).toBe("Ils sont allés.");
+    expect(short.frame.reference).toBe(source);
+    expect(short.frame.settings.secondTr).toBe("");
+    const long = passageProgramItem("parole ".repeat(400), source, DEFAULT_PROJECTION_SETTINGS);
+    expect(long.frame.text.length).toBeLessThanOrEqual(PASSAGE_PROJECTION_MAX);
+    expect(long.frame.text.endsWith("parole…")).toBe(true);
+  });
+});

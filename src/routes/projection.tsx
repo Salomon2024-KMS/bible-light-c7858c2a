@@ -70,6 +70,7 @@ const searchSchema = z.object({
   c: z.coerce.number().int().min(1).optional(),
   v: z.coerce.number().int().min(1).optional(),
   share: z.boolean().optional(),
+  item: z.string().optional(),
 });
 
 export const Route = createFileRoute("/projection")({
@@ -468,6 +469,15 @@ function ProjectionPage() {
     setPublishedFrame(nextFrame);
     channelRef.current?.send({ type: "frame", frame: nextFrame });
   };
+  // A paragraph sent from a book arrives as a saved program item: show it once the program is loaded.
+  const openedItem = useRef("");
+  useEffect(() => {
+    if (programBusy || !search.item || openedItem.current === search.item) return;
+    const item = programRef.current.items.find((entry) => entry.id === search.item);
+    if (!item) return;
+    openedItem.current = search.item;
+    playProgramItem(item);
+  }, [programBusy, search.item]);
   const saveItem = async (item: ProgramItem, display: boolean) => {
     const next = upsertProgramItem(programRef.current, item);
     try {

@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { projectionFrameSchema, type ProjectionFrame } from "./projection-sync";
+import { passageForImage } from "./passage";
 import {
   DEFAULT_PROJECTION_SETTINGS,
   loadProjectionQueue,
+  loadProjectionSettings,
   type ProjectionSettings,
 } from "./projection";
 
@@ -129,6 +131,31 @@ export function snapshotItem(
       },
     },
   };
+}
+/** A screen holds less than a shared picture: longer paragraphs are cut on a word. */
+export const PASSAGE_PROJECTION_MAX = 600;
+/** A tapped paragraph of a book becomes a free-text program item signed with its source. */
+export function passageProgramItem(
+  text: string,
+  source: string,
+  settings: ProjectionSettings,
+): ProgramItem {
+  return snapshotItem("text", source, {
+    text: passageForImage(text, PASSAGE_PROJECTION_MAX),
+    secondText: "",
+    reference: source,
+    translation: "",
+    secondTranslation: "",
+    blackout: false,
+    clearText: false,
+    settings: { ...settings, secondTr: "" },
+  });
+}
+/** Appends the paragraph to the saved program and returns the item to display. */
+export async function addPassageToProgram(text: string, source: string): Promise<string> {
+  const item = passageProgramItem(text, source, loadProjectionSettings());
+  await saveProgram(upsertProgramItem(await loadProgram(), item));
+  return item.id;
 }
 export function resolveProgramFrame(item: ProgramItem, media: ProjectionMedia[]): ProjectionFrame {
   const background = media.find((entry) => entry.id === item.frame.settings.bgId);
