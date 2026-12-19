@@ -96,6 +96,11 @@ const fr = {
   "films.preaching.theme.gifts": "Les dons spirituels",
   "films.preaching.theme.message": "Notre message",
   "films.preaching.theme.growth": "Prière et croissance spirituelle",
+  "films.preaching.theme.rebuild": "Rebâtir, s’enraciner et gestes barrières",
+  "films.preaching.theme.generosity": "Générosité, offrandes et dîmes",
+  "films.preaching.theme.worship": "Adoration, reconnaissance et cultes",
+  "films.preaching.theme.dreams": "Songes, visions et langages de Dieu",
+  "films.preaching.theme.bible": "Études bibliques et Actes des Apôtres",
 
   "films.openPlaylist": "Voir la playlist",
   "films.backPlaylists": "Retour aux playlists",
@@ -2051,6 +2056,11 @@ const en: Dict = {
   "films.preaching.theme.gifts": "Spiritual gifts",
   "films.preaching.theme.message": "Our message",
   "films.preaching.theme.growth": "Prayer and spiritual growth",
+  "films.preaching.theme.rebuild": "Rebuilding, roots and protective practices",
+  "films.preaching.theme.generosity": "Generosity, offerings and tithes",
+  "films.preaching.theme.worship": "Worship, gratitude and services",
+  "films.preaching.theme.dreams": "Dreams, visions and God's languages",
+  "films.preaching.theme.bible": "Bible studies and Acts of the Apostles",
 
   "films.openPlaylist": "View playlist",
   "films.backPlaylists": "Back to playlists",

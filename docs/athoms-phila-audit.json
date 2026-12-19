@@ -1,0 +1,1671 @@
+{
+  "source": "https://www.youtube.com/@phila_cite_dexaucement",
+  "checkedAt": "2026-12-19",
+  "raw": {
+    "videos": 650,
+    "streams": 1572
+  },
+  "rule": {
+    "minSeconds": 3600,
+    "maxSecondsExclusive": 10800,
+    "nameInTitle": true
+  },
+  "channelEligibleEntries": 103,
+  "channelDistinctTitles": 97,
+  "totalSelected": 117,
+  "method": "Metadata-only title deduplication; preserve numbered sessions and distinct titles. Full recordings not reviewed. Existing supplied links outside this channel keep their original eligibility rule.",
+  "excludedDuplicates": [
+    {
+      "id": "jP1ntBbKx1I",
+      "title": "Salela Bongo | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "replacement": "CVlKOFfpfDU"
+    },
+    {
+      "id": "1ZQx66GtvGE",
+      "title": "Exousia - Jr 2 | Athom's Mbuma, Doctor | Phila - City of Answered Prayer",
+      "replacement": "s70FnyVhK3k"
+    },
+    {
+      "id": "to_xAsSewLE",
+      "title": "Salela Bongo | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "replacement": "CVlKOFfpfDU"
+    },
+    {
+      "id": "2qcBeAzwdUc",
+      "title": "Exousia - Jr 4 | Dr. Athom's Mbuma, Senior Pastor | Phila - Cité d’Exaucement",
+      "replacement": "hKGSa1Wusv4"
+    },
+    {
+      "id": "eXxx2jqq964",
+      "title": "LES GESTES BARRIÈRES \"SESSION SPÉCIALE\" | Athom's MBUMA | Phila Cité d'Exaucement \"",
+      "replacement": "j4jT-NdycAU"
+    },
+    {
+      "id": "ht2m6LQiJDw",
+      "title": "Salela Bongo (4)| Athom's Mbuma, Pasteur | Phila - Cité d’Exaucement",
+      "replacement": "27zmc5CuLks"
+    },
+    {
+      "id": "mYIRzEJhUYc",
+      "title": "Salela Bongo (2) | Athoms Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "replacement": "0NalVpV5l2k"
+    },
+    {
+      "id": "jFPY7XgsAIE",
+      "title": "Exousia - Jr 6 | Athom's Mbuma, Docteur | Phila - Cité d'Exaucement",
+      "replacement": "PNE5zP8o-Uk"
+    }
+  ],
+  "playlists": [
+    {
+      "id": "faith",
+      "titleKey": "films.preaching.theme.faith",
+      "videos": [
+        {
+          "id": "MrCEGI-lElk",
+          "title": "Comment vas-tu en tant que terre ? | Pst. Athoms Mbuma",
+          "source": "Église Plénitude"
+        },
+        {
+          "id": "Bx058SWvkaM",
+          "title": "Où est-il tombé ? | Pst. Athoms Mbuma",
+          "source": "Église Plénitude"
+        },
+        {
+          "id": "vIucsvJubB8",
+          "title": "Ranime le don que tu as reçu ! | Pst. Athoms Mbuma",
+          "source": "Église Plénitude"
+        },
+        {
+          "id": "pxkeynQNVGg",
+          "title": "Like Moses | Dr. Athom’s Mbuma | Phila - City of Answered Prayers",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 5292,
+          "tab": "videos"
+        },
+        {
+          "id": "AYbynbRX0t8",
+          "title": "Like Abraham | Doctor Athom's Mbuma | Phila - City of Fulfillment",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 4482,
+          "tab": "videos"
+        },
+        {
+          "id": "8ouupjXl3Ds",
+          "title": "Mobeko oyo eleki likolo | Dr. Athom's Mbuma, Senior Pastor | Phila-Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7868,
+          "tab": "streams"
+        },
+        {
+          "id": "HDNpZLHc26Q",
+          "title": "A Higher Law | Dr. Athom's Mbuma, Senior Pastor | Phila-City of Answered Prayers",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6862,
+          "tab": "streams"
+        },
+        {
+          "id": "sk_m-mkDKbc",
+          "title": "La croix, l’Esprit, la Foi et la Fin | Pst. Athom's MBUMA  | Phila Cité d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3862,
+          "tab": "streams"
+        },
+        {
+          "id": "hm-0v4wnqU8",
+          "title": "Qui meurt gagne | Pst ATHOM'S MBUMA  | Phila Cité d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6754,
+          "tab": "streams"
+        },
+        {
+          "id": "db32b_v2GOc",
+          "title": "Qui va payer ?  | Pst. Athoms MBUMA   |   Phila Cité d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7806,
+          "tab": "streams"
+        },
+        {
+          "id": "gRX97yxXa90",
+          "title": "Emmanuel | Pst. Athoms MBUMA| Phila Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6027,
+          "tab": "streams"
+        },
+        {
+          "id": "LdhuiRR9fDU",
+          "title": "Do not be afraid | Pastor Athoms MBUMA | Phila City of Fulfillment",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 5059,
+          "tab": "streams"
+        }
+      ]
+    },
+    {
+      "id": "salela",
+      "titleKey": "films.preaching.theme.salela",
+      "videos": [
+        {
+          "id": "a34eIy9ulgU",
+          "title": "Salela Bongo(01) - Athom's Mbuma, Docteur",
+          "source": "Athom's et Nadège"
+        },
+        {
+          "id": "CVlKOFfpfDU",
+          "title": "Salela Bongo| Athom's MBUMA, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d'Exaucement",
+          "duration": 6800
+        },
+        {
+          "id": "GzSaTUUE9Hk",
+          "title": "Salela Bongo(2) Mentalité ya Mbongo - Athoms Mbuma, Docteur",
+          "source": "Athom's et Nadège"
+        },
+        {
+          "id": "27zmc5CuLks",
+          "title": "Salela Bongo (4) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d'Exaucement",
+          "duration": 6873
+        },
+        {
+          "id": "IpWvCqdJqsA",
+          "title": "Salela Bongo, Mentalité ya mosala | Athom’s Mbuma| Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 5189,
+          "tab": "videos"
+        },
+        {
+          "id": "hcrfU_7G_XY",
+          "title": "Salela Bongo, Mentalité ya Musala (3)| Athom's Mbuma, Pasteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3801,
+          "tab": "videos"
+        },
+        {
+          "id": "0NalVpV5l2k",
+          "title": "Salela Bongo (2) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7536,
+          "tab": "streams"
+        },
+        {
+          "id": "WIibt7KMBYo",
+          "title": "Salela Bongo (3) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7093,
+          "tab": "streams"
+        },
+        {
+          "id": "9dMwBSazmRs",
+          "title": "Salela Bongo (1) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6995,
+          "tab": "streams"
+        }
+      ]
+    },
+    {
+      "id": "exousia",
+      "titleKey": "films.preaching.theme.exousia",
+      "videos": [
+        {
+          "id": "3owEP67ncbQ",
+          "title": "EXOUSIA (1) : Comprendre les signes et la Foi avec Pasteur Athoms MBUMA",
+          "source": "Phila-Cité d'Exaucement"
+        },
+        {
+          "id": "1L8v5xy-B60",
+          "title": "EXOUSIA (2) : Pourquoi les signes et quels sont-ils ? avec Pasteur Athoms MBUMA",
+          "source": "Phila-Cité d'Exaucement"
+        },
+        {
+          "id": "F_lOS2jlgpg",
+          "title": "EXOUSIA (3) : Autres signes et comment les développer ? Pasteur Athoms MBUMA",
+          "source": "Phila-Cité d'Exaucement",
+          "duration": 4130
+        },
+        {
+          "id": "KO66pYkfLlk",
+          "title": "EXOUSIA (5) : Comment devenir un signe ? avec Pasteur Athoms MBUMA",
+          "source": "Phila-Cité d'Exaucement",
+          "duration": 4920
+        },
+        {
+          "id": "hrKTs2jrMg0",
+          "title": "Exousia - Jr 1 | Athom's Mbuma, Docteur | Phila - Cité d'Exaucement",
+          "source": "Phila-Cité d'Exaucement",
+          "duration": 3811
+        },
+        {
+          "id": "UXnUyY9JFK8",
+          "title": "Exousia - Jr 3 | Dr. Athom's Mbuma, Senior Pastor | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d'Exaucement",
+          "duration": 4409
+        },
+        {
+          "id": "hKGSa1Wusv4",
+          "title": "Exousia - Jr 4 | Athom's Mbuma, Docteur | Phila - Cité d'Exaucement",
+          "source": "Phila-Cité d'Exaucement"
+        },
+        {
+          "id": "PNE5zP8o-Uk",
+          "title": "Exousia - Jr 6 | Dr. Athom's Mbuma, Senior Pastor | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d'Exaucement"
+        },
+        {
+          "id": "s70FnyVhK3k",
+          "title": "Exousia - Jr 2 | Athom's Mbuma, Docteur | Phila - Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 9040,
+          "tab": "streams"
+        },
+        {
+          "id": "1StQ61bRD7s",
+          "title": "Exousia - Day 1 | Athom's Mbuma, Doctor | Phila - City of Exaltation",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7155,
+          "tab": "streams"
+        }
+      ]
+    },
+    {
+      "id": "prophetic",
+      "titleKey": "films.preaching.theme.prophetic",
+      "videos": [
+        {
+          "id": "DqEuqAphPPQ",
+          "title": "École Prophétique avec le Pasteur Athom’s Mbuma – Révélations & Enseignement Biblique  Partie  1",
+          "source": "PERLE TV"
+        },
+        {
+          "id": "x8VV3wvwJe4",
+          "title": "APERCU SUR LE MINISTERE PROPHETIQUE.    Dr Athom's Mbuma",
+          "source": "CHRIST SAUVEUR TV"
+        },
+        {
+          "id": "wjzcqgGGeRM",
+          "title": "Comprendre Le Prophétique et La Prophétie (PART 1) - Dr Athoms MBUMA",
+          "source": "Viva Congo TV"
+        },
+        {
+          "id": "HRfZc9aHJDw",
+          "title": "Comment le prophétique se passe de notre côté ? - Dr Athoms MBUMA",
+          "source": "Viva Congo TV"
+        },
+        {
+          "id": "SVfEPOgQWtc",
+          "title": "LE PROPHÉTIQUE DANS LA NOUVELLE MAISON - DR ATHOM'S MBUMA #athomsmbuma ",
+          "source": "Viva Congo TV"
+        },
+        {
+          "id": "zkNFKnwrld4",
+          "title": "RD CONGO, LE PAYS QUI TUE ET LAPIDE SES PROPHÈTES (Mars 2023) -Docteur Athom's Mbuma",
+          "source": "Dalo Ministries Tv"
+        },
+        {
+          "id": "6Yspu_xb9xo",
+          "title": "Vos fils et vos filles prophétiseront: Jour de gloire - Dr Athoms MBUMA ",
+          "source": "Viva Congo TV"
+        },
+        {
+          "id": "hDBXobmeWZc",
+          "title": "Jésus Revient (Quand et que faire ?) | Athom's Mbuma  | Phila Cite d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6211,
+          "tab": "streams"
+        },
+        {
+          "id": "SJthgRrK82w",
+          "title": "Jesus Is Coming Back ( Who and Why? ) | Athom's MBUMA | Phila City of Answered Prayers",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 5832,
+          "tab": "streams"
+        },
+        {
+          "id": "8pW1DJUx9Ug",
+          "title": "Comprendre et Interpréter les prophéties Bibliques | Athom's MBUMA | Phila Cite d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 4746,
+          "tab": "streams"
+        },
+        {
+          "id": "JFHVOW8imnI",
+          "title": "Le Retour de Jesus-Christ  |  Athoms MBUMA   | Phila Cite d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7098,
+          "tab": "streams"
+        }
+      ]
+    },
+    {
+      "id": "gifts",
+      "titleKey": "films.preaching.theme.gifts",
+      "videos": [
+        {
+          "id": "B_hBfwJOj2A",
+          "title": "Premier Jour du séminaire:  \"Les DONS SPIRITUELS\" avec le Dr. Athom's MBUMA",
+          "source": "New City Fellowship - Branche Francophone"
+        },
+        {
+          "id": "3kSDbCkgh9k",
+          "title": "Deuxieme Jour du séminaire: \"Les DONS SPIRITUELS\" avec le Docteur Athom's Mbuma",
+          "source": "New City Fellowship - Branche Francophone"
+        },
+        {
+          "id": "iVctaly9f1k",
+          "title": "Troisième Jour du séminaire: \"Les DONS SPIRITUELS\" avec le Docteur Athom's Mbuma",
+          "source": "New City Fellowship - Branche Francophone"
+        },
+        {
+          "id": "P83-aJ-pfbk",
+          "title": "POURQUOI LE SAINT ESPRIT | Athoms MBUMA |  Phila Cité d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6838,
+          "tab": "streams"
+        }
+      ]
+    },
+    {
+      "id": "message",
+      "titleKey": "films.preaching.theme.message",
+      "videos": [
+        {
+          "id": "DTTSgcuZDn8",
+          "title": "Notre Message (Part 1) | Athoms MBUMA  |  Phila Cité d'exaucement",
+          "source": "Phila-Cité d'Exaucement",
+          "duration": 5836
+        },
+        {
+          "id": "92uTxg8q8B4",
+          "title": "Notre message (Part 2) | Athoms MBUMA | Phila Cité d'exaucement",
+          "source": "Phila-Cité d'Exaucement",
+          "duration": 6634
+        },
+        {
+          "id": "-XhlGTpxDXA",
+          "title": "Notre message  | Pst. Athom's MBUMA |  Phila Cite d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6636,
+          "tab": "streams"
+        },
+        {
+          "id": "iEd1ZtUIQyg",
+          "title": "Notre message ( Part 4) | Athom's Mbuma  |  Phila Cite d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6554,
+          "tab": "streams"
+        },
+        {
+          "id": "ffDLAqNt6Jc",
+          "title": "Notre message (Part 3) | Athoms MBUMA |  Phila Cite d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6551,
+          "tab": "streams"
+        }
+      ]
+    },
+    {
+      "id": "growth",
+      "titleKey": "films.preaching.theme.growth",
+      "videos": [
+        {
+          "id": "gyZIccEH5e8",
+          "title": "SAMBELAKA YEBELAKA (1/2) | ATHOM'S MBUMA, SENIOR PASTOR| PHILA-CITÉ D'EXAUCEMENT",
+          "source": "Phila-Cité d'Exaucement",
+          "duration": 5528
+        },
+        {
+          "id": "KCGDhqS8uSE",
+          "title": "LES ARMES DE LA LUMIÈRE : LE SECRET DE LA VICTOIRE SPIRITUELLE – Dr Athom's MBUMA",
+          "source": "Viva Congo TV"
+        },
+        {
+          "id": "BuW-ZaEwbuI",
+          "title": "Dr. ATHOMS MBUMA -  Les niveaux de profondeur",
+          "source": "deeper family"
+        },
+        {
+          "id": "urejzbM0brM",
+          "title": "Zoom Podcast P21 | Day 1 | Dr. Athom's Mbuma | Phila - City of Answered Prayer",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3706,
+          "tab": "videos"
+        },
+        {
+          "id": "Iga-AHksK1o",
+          "title": "Voyager Léger | Athom’s Mbuma | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3893,
+          "tab": "videos"
+        },
+        {
+          "id": "1gPmVzxXKVw",
+          "title": "Table Talk | Dr. Athom’s Mbuma, Pastor Eric Mutshipayi, Pastor Erick Ralph Kionga",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 5827,
+          "tab": "videos"
+        },
+        {
+          "id": "kq_H_eH-RqI",
+          "title": "Temps d'Exaucement : Dr. Athom's Mbuma, Pasteur",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3965,
+          "tab": "videos"
+        },
+        {
+          "id": "YpaczC3uiYY",
+          "title": "Retrouve ton fardeau | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 4566,
+          "tab": "streams"
+        },
+        {
+          "id": "1MvVbwpiJNs",
+          "title": "What guarantee? | Athom's Mbuma, Dr | Phila-City of Fulfillment",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6197,
+          "tab": "streams"
+        },
+        {
+          "id": "lcWRXwheFNI",
+          "title": "Lokola Libota | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7342,
+          "tab": "streams"
+        },
+        {
+          "id": "FouZtg2rdqQ",
+          "title": "Comme une famille |Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7615,
+          "tab": "streams"
+        },
+        {
+          "id": "_vrzBrq9A2w",
+          "title": "It is good and pleasant when brothers dwell together | Dr. Athom's Mbuma, Senior Pastor |…",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6249,
+          "tab": "streams"
+        },
+        {
+          "id": "nHTPvKHYC8s",
+          "title": "Time of Answered Prayer | Athoms Mbuma, Dr | Phila City of Answered Prayer",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7004,
+          "tab": "streams"
+        },
+        {
+          "id": "P30u19yqB0I",
+          "title": "Temps d'Exaucement | Athoms Mbuma, Dr | Phila Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7800,
+          "tab": "streams"
+        },
+        {
+          "id": "pp2XVST_A5w",
+          "title": "Several times | Athom's Mbuma, Dr | Phila - City of Fulfillment",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6134,
+          "tab": "streams"
+        },
+        {
+          "id": "OkB4Yuk9BxE",
+          "title": "Maturité | Dr. Athoms Mbuma, Senior Pastor | Phila - Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6447,
+          "tab": "streams"
+        },
+        {
+          "id": "8P31O7BCLfs",
+          "title": "Let me pray for you | Dr Athoms Mbuma | Cité D'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3608,
+          "tab": "streams"
+        },
+        {
+          "id": "zcJgm-R8TQ4",
+          "title": "Cinq acteurs et une destinée  | Athoms MBUMA |  Phila Cite d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7169,
+          "tab": "streams"
+        },
+        {
+          "id": "9f0mKVZMwik",
+          "title": "Do you know how to Ask? See? Knock? | Dr. Athom's Mbuma | E-City",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7490,
+          "tab": "streams"
+        },
+        {
+          "id": "X24uoe6U7uU",
+          "title": "Les Habitudes Sacrées |  Dr Athom's Mbuma | Phila Cité d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7651,
+          "tab": "streams"
+        },
+        {
+          "id": "daz07Ws1D-0",
+          "title": "Dr Athom’s Mbuma| Les effets du Jeûne | Phila Cite d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7495,
+          "tab": "streams"
+        },
+        {
+          "id": "zOlOz0BMtx8",
+          "title": "Dr Athom's Mbuma| Même quand tu seras oublié | Phila Cite d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6795,
+          "tab": "streams"
+        },
+        {
+          "id": "qoYVjfHWLMQ",
+          "title": "VEILLEZ & PRIEZ  |  Athom's MBUMA |  Phila Cite d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6682,
+          "tab": "streams"
+        },
+        {
+          "id": "s4vOrAyda-8",
+          "title": "Reussir sa vie : Ce qu''il faut savoir |  Athoms MBUMA  |  Phila Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 9608,
+          "tab": "streams"
+        },
+        {
+          "id": "l-rKEfo0a3g",
+          "title": "SOIS UN HOMME  | Pst. Athom's MBUMA |  Phila Cité d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 8262,
+          "tab": "streams"
+        },
+        {
+          "id": "hjsuHVodjnk",
+          "title": "Mettre sa vie en ordre |  Athom's MBUMA | Phila Cité d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6267,
+          "tab": "streams"
+        }
+      ]
+    },
+    {
+      "id": "rebuild",
+      "titleKey": "films.preaching.theme.rebuild",
+      "videos": [
+        {
+          "id": "LioeMzfSAmM",
+          "title": "ENRACINES | S3 | DR. ATHOM'S MBUMA | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3649,
+          "tab": "videos"
+        },
+        {
+          "id": "1ES0Ry-Jlz8",
+          "title": "ENRACINES | S2 | DR. ATHOM'S MBUMA | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3868,
+          "tab": "videos"
+        },
+        {
+          "id": "j4jT-NdycAU",
+          "title": "LES GESTES BARRIÈRES \"SESSION SPÉCIALE\" | Athom's MBUMA | Phila Cité d'Exaucement \"",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3706,
+          "tab": "videos"
+        },
+        {
+          "id": "r9Is1j-B_Jg",
+          "title": "LES GESTES BARRIÈRES 6 | Athom's MBUMA | Phila Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 4046,
+          "tab": "videos"
+        },
+        {
+          "id": "1wpC7B8ct4Q",
+          "title": "LES GESTES BARRIÈRES 5 | Athom's MBUMA | Phila Cité d'Exaucement \"",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3978,
+          "tab": "videos"
+        },
+        {
+          "id": "aK_8eJ0Pdww",
+          "title": "LES GESTES BARRIÈRES 4 | Athom's MBUMA | Phila Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3800,
+          "tab": "videos"
+        },
+        {
+          "id": "IiVBeuUG6b0",
+          "title": "LES GESTES BARRIÈRES  3 | Athom's MBUMA | Phila Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3760,
+          "tab": "videos"
+        },
+        {
+          "id": "szkZdPvmRDM",
+          "title": "Rebâtir (6) | Athom's MBUMA, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6408,
+          "tab": "streams"
+        },
+        {
+          "id": "iyB3uZsj7s4",
+          "title": "Rebâtir (4) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 5086,
+          "tab": "streams"
+        },
+        {
+          "id": "x8xTqZIsMls",
+          "title": "Rebâtir (3) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 4780,
+          "tab": "streams"
+        },
+        {
+          "id": "wYEcO9m5LFo",
+          "title": "Rebâtir (2) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6305,
+          "tab": "streams"
+        },
+        {
+          "id": "j93Xcvvtwcw",
+          "title": "Rebâtir  | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6821,
+          "tab": "streams"
+        }
+      ]
+    },
+    {
+      "id": "generosity",
+      "titleKey": "films.preaching.theme.generosity",
+      "videos": [
+        {
+          "id": "NMUE-Rg9K5U",
+          "title": "Généreux - offrandes et dîmes 2 | Athom's Mbuma, Dr | Phila - Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6382,
+          "tab": "videos"
+        },
+        {
+          "id": "KtatshcLJ4o",
+          "title": "Generous | Athom's Mbuma, Dr | Phila - City of Fulfillment",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3761,
+          "tab": "videos"
+        },
+        {
+          "id": "Oof94pAERLM",
+          "title": "Généreux 1 | Dr. Athom's Mbuma, Senior Pastor | Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3636,
+          "tab": "videos"
+        },
+        {
+          "id": "_YbndLoAShg",
+          "title": "Généreux | Dr. Athoms Mbuma, Senior Pastor | Phila - Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7209,
+          "tab": "streams"
+        }
+      ]
+    },
+    {
+      "id": "worship",
+      "titleKey": "films.preaching.theme.worship",
+      "videos": [
+        {
+          "id": "j-UJVwjee9I",
+          "title": "Instant adoration P21  avec Athom's Mbuma, docteur| Phila - Cité d’Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 4251,
+          "tab": "videos"
+        },
+        {
+          "id": "UY6UGrH7Ojc",
+          "title": "Athom's Mbuma, Senior Pastor | On the way to Prosternés 40 | Phila - City of Answered Prayers",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 4645,
+          "tab": "videos"
+        },
+        {
+          "id": "tPMBgSQJ2wc",
+          "title": "Special Service| Athom's Mbuma, Senior Pastor| Phila-Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 8270,
+          "tab": "streams"
+        },
+        {
+          "id": "yEGSGh__u1w",
+          "title": "Thanksgiving Service | Athom's Mbuma, Doctor | Aksanti Mungu",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3782,
+          "tab": "streams"
+        },
+        {
+          "id": "3vjecs05eW8",
+          "title": "Béni | Athom's Mbuma, Docteur | Aksanti Mungu",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6515,
+          "tab": "streams"
+        },
+        {
+          "id": "1G_2Ejwj8J0",
+          "title": "Gratitude | Athom's Mbuma, Docteur | Aksanti Mungu",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 8748,
+          "tab": "streams"
+        },
+        {
+          "id": "Ke_xUPIG2Eg",
+          "title": "De serviteur à ami | Athom's Mbuma, Docteur | 27 jours Prosternés",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3626,
+          "tab": "streams"
+        },
+        {
+          "id": "lPEWfwLHkKQ",
+          "title": "Intimate with God = Happy Man | Athom's Mbuma, Doctor | 27 Days Prostrate (Day 24)",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 5395,
+          "tab": "streams"
+        },
+        {
+          "id": "pJFgpfBJ1-k",
+          "title": "Intimité | Athom's MBUMA, Docteur | 27 jours Prosternés (J23)(soir)",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 9959,
+          "tab": "streams"
+        },
+        {
+          "id": "V6FGLadDxH4",
+          "title": "Dr. Athom's Mbuma | Do you know how to Ask, Seek and Knock | E-City Service",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6442,
+          "tab": "streams"
+        },
+        {
+          "id": "0Ykf0ZtLYSw",
+          "title": "SÉMINAIRE SUR L'ADORATION (suite ) | Pst.Athoms MBUMA | Phila Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7127,
+          "tab": "streams"
+        },
+        {
+          "id": "CvDARBLFxVc",
+          "title": "SÉMINAIRE SUR L'ADORATION  |  Pst.Athoms MBUMA | Phila Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7379,
+          "tab": "streams"
+        },
+        {
+          "id": "D8Q1TJB9o48",
+          "title": "CÉLÉBRER LES BONTÉS DE DIEU | Pst. Athom's MBUMA  | Phila Cité d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 8753,
+          "tab": "streams"
+        },
+        {
+          "id": "6y13jIDhQrI",
+          "title": "Culte Dominical 30 Aout 2020  | Athom's MBUMA | Phila Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 5632,
+          "tab": "streams"
+        },
+        {
+          "id": "EGr-zmFlfSM",
+          "title": "1er Culte Dominical 16 Aout 2020 | Athom's MBUMA | Phila Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 5733,
+          "tab": "streams"
+        }
+      ]
+    },
+    {
+      "id": "dreams",
+      "titleKey": "films.preaching.theme.dreams",
+      "videos": [
+        {
+          "id": "wxdZ-2DN_u4",
+          "title": "Session Spéciale | Divinement Avertis | Athoms MBUMA",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3801,
+          "tab": "videos"
+        },
+        {
+          "id": "oOqV3Oq_K7g",
+          "title": "DIVINEMENT AVERTIS 8 | Athoms MBUMA | Phila Cité d'Exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 4050,
+          "tab": "videos"
+        },
+        {
+          "id": "gOFpZxfir8Y",
+          "title": "Les Types des Songes | Divinement Avertis | Athoms MBUMA",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 4137,
+          "tab": "videos"
+        },
+        {
+          "id": "sVdZ6kN1sfk",
+          "title": "Le but des songes |  Divinement Avertis | Athoms MBUMA",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3963,
+          "tab": "videos"
+        },
+        {
+          "id": "raVzNcOaIr0",
+          "title": "La Nature d'un songe | Divinement Avertis | Athoms MBUMA",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3825,
+          "tab": "videos"
+        },
+        {
+          "id": "oW_hBqn3UoA",
+          "title": "Comprendre les songes et les visions | Divinement Avertis | Athoms MBUMA",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 4229,
+          "tab": "videos"
+        },
+        {
+          "id": "zCp2IbXtqE4",
+          "title": "Différents langages de Dieu | Divinement Avertis |  Athoms MBUMA",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 3967,
+          "tab": "streams"
+        }
+      ]
+    },
+    {
+      "id": "bible",
+      "titleKey": "films.preaching.theme.bible",
+      "videos": [
+        {
+          "id": "JTw9YxfTMY8",
+          "title": "Définition des certains termes clés |  Athom's MBUMA |  Phila Cite d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 7571,
+          "tab": "streams"
+        },
+        {
+          "id": "5KfIe6TBWTQ",
+          "title": "LES ACTES DES APÔTRES  | Pst. Athom's MBUMA  |  Phila Cité d'exaucement",
+          "source": "Phila-Cité d’Exaucement",
+          "duration": 6738,
+          "tab": "streams"
+        }
+      ]
+    }
+  ],
+  "selected": [
+    {
+      "id": "MrCEGI-lElk",
+      "title": "Comment vas-tu en tant que terre ? | Pst. Athoms Mbuma",
+      "source": "Église Plénitude"
+    },
+    {
+      "id": "Bx058SWvkaM",
+      "title": "Où est-il tombé ? | Pst. Athoms Mbuma",
+      "source": "Église Plénitude"
+    },
+    {
+      "id": "vIucsvJubB8",
+      "title": "Ranime le don que tu as reçu ! | Pst. Athoms Mbuma",
+      "source": "Église Plénitude"
+    },
+    {
+      "id": "27zmc5CuLks",
+      "title": "Salela Bongo (4) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d'Exaucement",
+      "duration": 6873
+    },
+    {
+      "id": "CVlKOFfpfDU",
+      "title": "Salela Bongo| Athom's MBUMA, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d'Exaucement",
+      "duration": 6800
+    },
+    {
+      "id": "GzSaTUUE9Hk",
+      "title": "Salela Bongo(2) Mentalité ya Mbongo - Athoms Mbuma, Docteur",
+      "source": "Athom's et Nadège"
+    },
+    {
+      "id": "a34eIy9ulgU",
+      "title": "Salela Bongo(01) - Athom's Mbuma, Docteur",
+      "source": "Athom's et Nadège"
+    },
+    {
+      "id": "hrKTs2jrMg0",
+      "title": "Exousia - Jr 1 | Athom's Mbuma, Docteur | Phila - Cité d'Exaucement",
+      "source": "Phila-Cité d'Exaucement",
+      "duration": 3811
+    },
+    {
+      "id": "s70FnyVhK3k",
+      "title": "Exousia - Jr 2 | Athom's Mbuma, Docteur | Phila - Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 9040,
+      "tab": "streams"
+    },
+    {
+      "id": "KO66pYkfLlk",
+      "title": "EXOUSIA (5) : Comment devenir un signe ? avec Pasteur Athoms MBUMA",
+      "source": "Phila-Cité d'Exaucement",
+      "duration": 4920
+    },
+    {
+      "id": "UXnUyY9JFK8",
+      "title": "Exousia - Jr 3 | Dr. Athom's Mbuma, Senior Pastor | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d'Exaucement",
+      "duration": 4409
+    },
+    {
+      "id": "3owEP67ncbQ",
+      "title": "EXOUSIA (1) : Comprendre les signes et la Foi avec Pasteur Athoms MBUMA",
+      "source": "Phila-Cité d'Exaucement"
+    },
+    {
+      "id": "hKGSa1Wusv4",
+      "title": "Exousia - Jr 4 | Athom's Mbuma, Docteur | Phila - Cité d'Exaucement",
+      "source": "Phila-Cité d'Exaucement"
+    },
+    {
+      "id": "PNE5zP8o-Uk",
+      "title": "Exousia - Jr 6 | Dr. Athom's Mbuma, Senior Pastor | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d'Exaucement"
+    },
+    {
+      "id": "1L8v5xy-B60",
+      "title": "EXOUSIA (2) : Pourquoi les signes et quels sont-ils ? avec Pasteur Athoms MBUMA",
+      "source": "Phila-Cité d'Exaucement"
+    },
+    {
+      "id": "F_lOS2jlgpg",
+      "title": "EXOUSIA (3) : Autres signes et comment les développer ? Pasteur Athoms MBUMA",
+      "source": "Phila-Cité d'Exaucement",
+      "duration": 4130
+    },
+    {
+      "id": "gyZIccEH5e8",
+      "title": "SAMBELAKA YEBELAKA (1/2) | ATHOM'S MBUMA, SENIOR PASTOR| PHILA-CITÉ D'EXAUCEMENT",
+      "source": "Phila-Cité d'Exaucement",
+      "duration": 5528
+    },
+    {
+      "id": "HRfZc9aHJDw",
+      "title": "Comment le prophétique se passe de notre côté ? - Dr Athoms MBUMA",
+      "source": "Viva Congo TV"
+    },
+    {
+      "id": "x8VV3wvwJe4",
+      "title": "APERCU SUR LE MINISTERE PROPHETIQUE.    Dr Athom's Mbuma",
+      "source": "CHRIST SAUVEUR TV"
+    },
+    {
+      "id": "wjzcqgGGeRM",
+      "title": "Comprendre Le Prophétique et La Prophétie (PART 1) - Dr Athoms MBUMA",
+      "source": "Viva Congo TV"
+    },
+    {
+      "id": "SVfEPOgQWtc",
+      "title": "LE PROPHÉTIQUE DANS LA NOUVELLE MAISON - DR ATHOM'S MBUMA #athomsmbuma ",
+      "source": "Viva Congo TV"
+    },
+    {
+      "id": "zkNFKnwrld4",
+      "title": "RD CONGO, LE PAYS QUI TUE ET LAPIDE SES PROPHÈTES (Mars 2023) -Docteur Athom's Mbuma",
+      "source": "Dalo Ministries Tv"
+    },
+    {
+      "id": "3kSDbCkgh9k",
+      "title": "Deuxieme Jour du séminaire: \"Les DONS SPIRITUELS\" avec le Docteur Athom's Mbuma",
+      "source": "New City Fellowship - Branche Francophone"
+    },
+    {
+      "id": "B_hBfwJOj2A",
+      "title": "Premier Jour du séminaire:  \"Les DONS SPIRITUELS\" avec le Dr. Athom's MBUMA",
+      "source": "New City Fellowship - Branche Francophone"
+    },
+    {
+      "id": "iVctaly9f1k",
+      "title": "Troisième Jour du séminaire: \"Les DONS SPIRITUELS\" avec le Docteur Athom's Mbuma",
+      "source": "New City Fellowship - Branche Francophone"
+    },
+    {
+      "id": "DqEuqAphPPQ",
+      "title": "École Prophétique avec le Pasteur Athom’s Mbuma – Révélations & Enseignement Biblique  Partie  1",
+      "source": "PERLE TV"
+    },
+    {
+      "id": "KCGDhqS8uSE",
+      "title": "LES ARMES DE LA LUMIÈRE : LE SECRET DE LA VICTOIRE SPIRITUELLE – Dr Athom's MBUMA",
+      "source": "Viva Congo TV"
+    },
+    {
+      "id": "DTTSgcuZDn8",
+      "title": "Notre Message (Part 1) | Athoms MBUMA  |  Phila Cité d'exaucement",
+      "source": "Phila-Cité d'Exaucement",
+      "duration": 5836
+    },
+    {
+      "id": "92uTxg8q8B4",
+      "title": "Notre message (Part 2) | Athoms MBUMA | Phila Cité d'exaucement",
+      "source": "Phila-Cité d'Exaucement",
+      "duration": 6634
+    },
+    {
+      "id": "BuW-ZaEwbuI",
+      "title": "Dr. ATHOMS MBUMA -  Les niveaux de profondeur",
+      "source": "deeper family"
+    },
+    {
+      "id": "6Yspu_xb9xo",
+      "title": "Vos fils et vos filles prophétiseront: Jour de gloire - Dr Athoms MBUMA ",
+      "source": "Viva Congo TV"
+    },
+    {
+      "id": "j-UJVwjee9I",
+      "title": "Instant adoration P21  avec Athom's Mbuma, docteur| Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 4251,
+      "tab": "videos"
+    },
+    {
+      "id": "urejzbM0brM",
+      "title": "Zoom Podcast P21 | Day 1 | Dr. Athom's Mbuma | Phila - City of Answered Prayer",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3706,
+      "tab": "videos"
+    },
+    {
+      "id": "LioeMzfSAmM",
+      "title": "ENRACINES | S3 | DR. ATHOM'S MBUMA | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3649,
+      "tab": "videos"
+    },
+    {
+      "id": "1ES0Ry-Jlz8",
+      "title": "ENRACINES | S2 | DR. ATHOM'S MBUMA | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3868,
+      "tab": "videos"
+    },
+    {
+      "id": "IpWvCqdJqsA",
+      "title": "Salela Bongo, Mentalité ya mosala | Athom’s Mbuma| Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 5189,
+      "tab": "videos"
+    },
+    {
+      "id": "hcrfU_7G_XY",
+      "title": "Salela Bongo, Mentalité ya Musala (3)| Athom's Mbuma, Pasteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3801,
+      "tab": "videos"
+    },
+    {
+      "id": "Iga-AHksK1o",
+      "title": "Voyager Léger | Athom’s Mbuma | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3893,
+      "tab": "videos"
+    },
+    {
+      "id": "1gPmVzxXKVw",
+      "title": "Table Talk | Dr. Athom’s Mbuma, Pastor Eric Mutshipayi, Pastor Erick Ralph Kionga",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 5827,
+      "tab": "videos"
+    },
+    {
+      "id": "pxkeynQNVGg",
+      "title": "Like Moses | Dr. Athom’s Mbuma | Phila - City of Answered Prayers",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 5292,
+      "tab": "videos"
+    },
+    {
+      "id": "AYbynbRX0t8",
+      "title": "Like Abraham | Doctor Athom's Mbuma | Phila - City of Fulfillment",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 4482,
+      "tab": "videos"
+    },
+    {
+      "id": "UY6UGrH7Ojc",
+      "title": "Athom's Mbuma, Senior Pastor | On the way to Prosternés 40 | Phila - City of Answered Prayers",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 4645,
+      "tab": "videos"
+    },
+    {
+      "id": "kq_H_eH-RqI",
+      "title": "Temps d'Exaucement : Dr. Athom's Mbuma, Pasteur",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3965,
+      "tab": "videos"
+    },
+    {
+      "id": "NMUE-Rg9K5U",
+      "title": "Généreux - offrandes et dîmes 2 | Athom's Mbuma, Dr | Phila - Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6382,
+      "tab": "videos"
+    },
+    {
+      "id": "KtatshcLJ4o",
+      "title": "Generous | Athom's Mbuma, Dr | Phila - City of Fulfillment",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3761,
+      "tab": "videos"
+    },
+    {
+      "id": "Oof94pAERLM",
+      "title": "Généreux 1 | Dr. Athom's Mbuma, Senior Pastor | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3636,
+      "tab": "videos"
+    },
+    {
+      "id": "1StQ61bRD7s",
+      "title": "Exousia - Day 1 | Athom's Mbuma, Doctor | Phila - City of Exaltation",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7155,
+      "tab": "streams"
+    },
+    {
+      "id": "j4jT-NdycAU",
+      "title": "LES GESTES BARRIÈRES \"SESSION SPÉCIALE\" | Athom's MBUMA | Phila Cité d'Exaucement \"",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3706,
+      "tab": "videos"
+    },
+    {
+      "id": "wxdZ-2DN_u4",
+      "title": "Session Spéciale | Divinement Avertis | Athoms MBUMA",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3801,
+      "tab": "videos"
+    },
+    {
+      "id": "oOqV3Oq_K7g",
+      "title": "DIVINEMENT AVERTIS 8 | Athoms MBUMA | Phila Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 4050,
+      "tab": "videos"
+    },
+    {
+      "id": "gOFpZxfir8Y",
+      "title": "Les Types des Songes | Divinement Avertis | Athoms MBUMA",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 4137,
+      "tab": "videos"
+    },
+    {
+      "id": "r9Is1j-B_Jg",
+      "title": "LES GESTES BARRIÈRES 6 | Athom's MBUMA | Phila Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 4046,
+      "tab": "videos"
+    },
+    {
+      "id": "sVdZ6kN1sfk",
+      "title": "Le but des songes |  Divinement Avertis | Athoms MBUMA",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3963,
+      "tab": "videos"
+    },
+    {
+      "id": "1wpC7B8ct4Q",
+      "title": "LES GESTES BARRIÈRES 5 | Athom's MBUMA | Phila Cité d'Exaucement \"",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3978,
+      "tab": "videos"
+    },
+    {
+      "id": "raVzNcOaIr0",
+      "title": "La Nature d'un songe | Divinement Avertis | Athoms MBUMA",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3825,
+      "tab": "videos"
+    },
+    {
+      "id": "aK_8eJ0Pdww",
+      "title": "LES GESTES BARRIÈRES 4 | Athom's MBUMA | Phila Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3800,
+      "tab": "videos"
+    },
+    {
+      "id": "oW_hBqn3UoA",
+      "title": "Comprendre les songes et les visions | Divinement Avertis | Athoms MBUMA",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 4229,
+      "tab": "videos"
+    },
+    {
+      "id": "IiVBeuUG6b0",
+      "title": "LES GESTES BARRIÈRES  3 | Athom's MBUMA | Phila Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3760,
+      "tab": "videos"
+    },
+    {
+      "id": "tPMBgSQJ2wc",
+      "title": "Special Service| Athom's Mbuma, Senior Pastor| Phila-Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 8270,
+      "tab": "streams"
+    },
+    {
+      "id": "YpaczC3uiYY",
+      "title": "Retrouve ton fardeau | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 4566,
+      "tab": "streams"
+    },
+    {
+      "id": "0NalVpV5l2k",
+      "title": "Salela Bongo (2) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7536,
+      "tab": "streams"
+    },
+    {
+      "id": "yEGSGh__u1w",
+      "title": "Thanksgiving Service | Athom's Mbuma, Doctor | Aksanti Mungu",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3782,
+      "tab": "streams"
+    },
+    {
+      "id": "3vjecs05eW8",
+      "title": "Béni | Athom's Mbuma, Docteur | Aksanti Mungu",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6515,
+      "tab": "streams"
+    },
+    {
+      "id": "1MvVbwpiJNs",
+      "title": "What guarantee? | Athom's Mbuma, Dr | Phila-City of Fulfillment",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6197,
+      "tab": "streams"
+    },
+    {
+      "id": "lcWRXwheFNI",
+      "title": "Lokola Libota | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7342,
+      "tab": "streams"
+    },
+    {
+      "id": "FouZtg2rdqQ",
+      "title": "Comme une famille |Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7615,
+      "tab": "streams"
+    },
+    {
+      "id": "8ouupjXl3Ds",
+      "title": "Mobeko oyo eleki likolo | Dr. Athom's Mbuma, Senior Pastor | Phila-Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7868,
+      "tab": "streams"
+    },
+    {
+      "id": "HDNpZLHc26Q",
+      "title": "A Higher Law | Dr. Athom's Mbuma, Senior Pastor | Phila-City of Answered Prayers",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6862,
+      "tab": "streams"
+    },
+    {
+      "id": "_vrzBrq9A2w",
+      "title": "It is good and pleasant when brothers dwell together | Dr. Athom's Mbuma, Senior Pastor |…",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6249,
+      "tab": "streams"
+    },
+    {
+      "id": "szkZdPvmRDM",
+      "title": "Rebâtir (6) | Athom's MBUMA, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6408,
+      "tab": "streams"
+    },
+    {
+      "id": "iyB3uZsj7s4",
+      "title": "Rebâtir (4) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 5086,
+      "tab": "streams"
+    },
+    {
+      "id": "WIibt7KMBYo",
+      "title": "Salela Bongo (3) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7093,
+      "tab": "streams"
+    },
+    {
+      "id": "x8xTqZIsMls",
+      "title": "Rebâtir (3) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 4780,
+      "tab": "streams"
+    },
+    {
+      "id": "wYEcO9m5LFo",
+      "title": "Rebâtir (2) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6305,
+      "tab": "streams"
+    },
+    {
+      "id": "9dMwBSazmRs",
+      "title": "Salela Bongo (1) | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6995,
+      "tab": "streams"
+    },
+    {
+      "id": "j93Xcvvtwcw",
+      "title": "Rebâtir  | Athom's Mbuma, Docteur | Phila - Cité d’Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6821,
+      "tab": "streams"
+    },
+    {
+      "id": "1G_2Ejwj8J0",
+      "title": "Gratitude | Athom's Mbuma, Docteur | Aksanti Mungu",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 8748,
+      "tab": "streams"
+    },
+    {
+      "id": "Ke_xUPIG2Eg",
+      "title": "De serviteur à ami | Athom's Mbuma, Docteur | 27 jours Prosternés",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3626,
+      "tab": "streams"
+    },
+    {
+      "id": "lPEWfwLHkKQ",
+      "title": "Intimate with God = Happy Man | Athom's Mbuma, Doctor | 27 Days Prostrate (Day 24)",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 5395,
+      "tab": "streams"
+    },
+    {
+      "id": "pJFgpfBJ1-k",
+      "title": "Intimité | Athom's MBUMA, Docteur | 27 jours Prosternés (J23)(soir)",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 9959,
+      "tab": "streams"
+    },
+    {
+      "id": "nHTPvKHYC8s",
+      "title": "Time of Answered Prayer | Athoms Mbuma, Dr | Phila City of Answered Prayer",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7004,
+      "tab": "streams"
+    },
+    {
+      "id": "P30u19yqB0I",
+      "title": "Temps d'Exaucement | Athoms Mbuma, Dr | Phila Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7800,
+      "tab": "streams"
+    },
+    {
+      "id": "_YbndLoAShg",
+      "title": "Généreux | Dr. Athoms Mbuma, Senior Pastor | Phila - Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7209,
+      "tab": "streams"
+    },
+    {
+      "id": "pp2XVST_A5w",
+      "title": "Several times | Athom's Mbuma, Dr | Phila - City of Fulfillment",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6134,
+      "tab": "streams"
+    },
+    {
+      "id": "OkB4Yuk9BxE",
+      "title": "Maturité | Dr. Athoms Mbuma, Senior Pastor | Phila - Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6447,
+      "tab": "streams"
+    },
+    {
+      "id": "8P31O7BCLfs",
+      "title": "Let me pray for you | Dr Athoms Mbuma | Cité D'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3608,
+      "tab": "streams"
+    },
+    {
+      "id": "zcJgm-R8TQ4",
+      "title": "Cinq acteurs et une destinée  | Athoms MBUMA |  Phila Cite d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7169,
+      "tab": "streams"
+    },
+    {
+      "id": "9f0mKVZMwik",
+      "title": "Do you know how to Ask? See? Knock? | Dr. Athom's Mbuma | E-City",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7490,
+      "tab": "streams"
+    },
+    {
+      "id": "X24uoe6U7uU",
+      "title": "Les Habitudes Sacrées |  Dr Athom's Mbuma | Phila Cité d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7651,
+      "tab": "streams"
+    },
+    {
+      "id": "V6FGLadDxH4",
+      "title": "Dr. Athom's Mbuma | Do you know how to Ask, Seek and Knock | E-City Service",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6442,
+      "tab": "streams"
+    },
+    {
+      "id": "daz07Ws1D-0",
+      "title": "Dr Athom’s Mbuma| Les effets du Jeûne | Phila Cite d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7495,
+      "tab": "streams"
+    },
+    {
+      "id": "zOlOz0BMtx8",
+      "title": "Dr Athom's Mbuma| Même quand tu seras oublié | Phila Cite d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6795,
+      "tab": "streams"
+    },
+    {
+      "id": "hDBXobmeWZc",
+      "title": "Jésus Revient (Quand et que faire ?) | Athom's Mbuma  | Phila Cite d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6211,
+      "tab": "streams"
+    },
+    {
+      "id": "JTw9YxfTMY8",
+      "title": "Définition des certains termes clés |  Athom's MBUMA |  Phila Cite d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7571,
+      "tab": "streams"
+    },
+    {
+      "id": "SJthgRrK82w",
+      "title": "Jesus Is Coming Back ( Who and Why? ) | Athom's MBUMA | Phila City of Answered Prayers",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 5832,
+      "tab": "streams"
+    },
+    {
+      "id": "8pW1DJUx9Ug",
+      "title": "Comprendre et Interpréter les prophéties Bibliques | Athom's MBUMA | Phila Cite d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 4746,
+      "tab": "streams"
+    },
+    {
+      "id": "qoYVjfHWLMQ",
+      "title": "VEILLEZ & PRIEZ  |  Athom's MBUMA |  Phila Cite d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6682,
+      "tab": "streams"
+    },
+    {
+      "id": "JFHVOW8imnI",
+      "title": "Le Retour de Jesus-Christ  |  Athoms MBUMA   | Phila Cite d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7098,
+      "tab": "streams"
+    },
+    {
+      "id": "s4vOrAyda-8",
+      "title": "Reussir sa vie : Ce qu''il faut savoir |  Athoms MBUMA  |  Phila Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 9608,
+      "tab": "streams"
+    },
+    {
+      "id": "P83-aJ-pfbk",
+      "title": "POURQUOI LE SAINT ESPRIT | Athoms MBUMA |  Phila Cité d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6838,
+      "tab": "streams"
+    },
+    {
+      "id": "l-rKEfo0a3g",
+      "title": "SOIS UN HOMME  | Pst. Athom's MBUMA |  Phila Cité d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 8262,
+      "tab": "streams"
+    },
+    {
+      "id": "sk_m-mkDKbc",
+      "title": "La croix, l’Esprit, la Foi et la Fin | Pst. Athom's MBUMA  | Phila Cité d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3862,
+      "tab": "streams"
+    },
+    {
+      "id": "hm-0v4wnqU8",
+      "title": "Qui meurt gagne | Pst ATHOM'S MBUMA  | Phila Cité d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6754,
+      "tab": "streams"
+    },
+    {
+      "id": "db32b_v2GOc",
+      "title": "Qui va payer ?  | Pst. Athoms MBUMA   |   Phila Cité d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7806,
+      "tab": "streams"
+    },
+    {
+      "id": "-XhlGTpxDXA",
+      "title": "Notre message  | Pst. Athom's MBUMA |  Phila Cite d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6636,
+      "tab": "streams"
+    },
+    {
+      "id": "iEd1ZtUIQyg",
+      "title": "Notre message ( Part 4) | Athom's Mbuma  |  Phila Cite d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6554,
+      "tab": "streams"
+    },
+    {
+      "id": "ffDLAqNt6Jc",
+      "title": "Notre message (Part 3) | Athoms MBUMA |  Phila Cite d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6551,
+      "tab": "streams"
+    },
+    {
+      "id": "0Ykf0ZtLYSw",
+      "title": "SÉMINAIRE SUR L'ADORATION (suite ) | Pst.Athoms MBUMA | Phila Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7127,
+      "tab": "streams"
+    },
+    {
+      "id": "CvDARBLFxVc",
+      "title": "SÉMINAIRE SUR L'ADORATION  |  Pst.Athoms MBUMA | Phila Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 7379,
+      "tab": "streams"
+    },
+    {
+      "id": "hjsuHVodjnk",
+      "title": "Mettre sa vie en ordre |  Athom's MBUMA | Phila Cité d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6267,
+      "tab": "streams"
+    },
+    {
+      "id": "5KfIe6TBWTQ",
+      "title": "LES ACTES DES APÔTRES  | Pst. Athom's MBUMA  |  Phila Cité d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6738,
+      "tab": "streams"
+    },
+    {
+      "id": "D8Q1TJB9o48",
+      "title": "CÉLÉBRER LES BONTÉS DE DIEU | Pst. Athom's MBUMA  | Phila Cité d'exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 8753,
+      "tab": "streams"
+    },
+    {
+      "id": "gRX97yxXa90",
+      "title": "Emmanuel | Pst. Athoms MBUMA| Phila Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 6027,
+      "tab": "streams"
+    },
+    {
+      "id": "LdhuiRR9fDU",
+      "title": "Do not be afraid | Pastor Athoms MBUMA | Phila City of Fulfillment",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 5059,
+      "tab": "streams"
+    },
+    {
+      "id": "6y13jIDhQrI",
+      "title": "Culte Dominical 30 Aout 2020  | Athom's MBUMA | Phila Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 5632,
+      "tab": "streams"
+    },
+    {
+      "id": "EGr-zmFlfSM",
+      "title": "1er Culte Dominical 16 Aout 2020 | Athom's MBUMA | Phila Cité d'Exaucement",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 5733,
+      "tab": "streams"
+    },
+    {
+      "id": "zCp2IbXtqE4",
+      "title": "Différents langages de Dieu | Divinement Avertis |  Athoms MBUMA",
+      "source": "Phila-Cité d’Exaucement",
+      "duration": 3967,
+      "tab": "streams"
+    }
+  ]
+}

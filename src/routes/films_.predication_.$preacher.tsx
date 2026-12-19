@@ -81,10 +81,12 @@ function PreacherPage() {
           <h2 className="font-display text-xl font-semibold">{t("films.playlists")}</h2>
           <p className="text-sm text-muted-foreground">{t("films.preaching.athomsOnly")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            {ATHOMS_PLAYLISTS.map((item) => <button key={item.id} type="button" onClick={() => setPlaylist(item)} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-border bg-card p-5 text-left hover:border-gold focus-visible:outline-2 focus-visible:outline-ring">
-              <ListVideo aria-hidden="true" className="size-8 shrink-0 text-gold" />
-              <span className="min-w-0"><span className="block font-semibold">{t(item.titleKey)}</span><span className="mt-1 block text-xs text-muted-foreground">{item.videos.length} {t("films.videos")}</span></span>
-              <Play aria-hidden="true" className="size-5 shrink-0" />
+            {ATHOMS_PLAYLISTS.map((item) => <button key={item.id} type="button" onClick={() => setPlaylist(item)} className="overflow-hidden rounded-2xl border border-border bg-card text-left hover:border-gold focus-visible:outline-2 focus-visible:outline-ring">
+              <div className="relative aspect-video overflow-hidden bg-muted">
+                <img src={filmThumb(item.videos[0]?.id ?? "")} alt="" width={480} height={270} loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
+                <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg bg-card/90 px-2 py-1 text-xs font-semibold"><ListVideo aria-hidden="true" className="size-4" />{item.videos.length} {t("films.videos")}</span>
+              </div>
+              <span className="block space-y-2 p-4"><span className="block font-semibold">{t(item.titleKey)}</span><span className="inline-flex items-center gap-2 text-xs text-primary"><Play aria-hidden="true" className="size-4" />{t("films.openPlaylist")}</span></span>
             </button>)}
           </div>
         </>}
