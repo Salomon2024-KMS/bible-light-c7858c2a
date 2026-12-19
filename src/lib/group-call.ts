@@ -19,9 +19,18 @@ export type CallParticipant = {
 };
 export type CallSignal = { from: string; kind: "offer" | "answer"; payload: RTCSessionDescriptionInit };
 export type CallSnapshot =
-  | { status: "ended" }
-  | { status: "removed" }
-  | { status: "open"; title: string; code: string; owner_id: string; muted_all: boolean; participants: CallParticipant[]; signals: CallSignal[] };
+  | { status: "ended"; community_id?: string | null }
+  | { status: "removed"; community_id?: string | null }
+  | { status: "open"; title: string; code: string; owner_id: string; muted_all: boolean; participants: CallParticipant[]; signals: CallSignal[];
+      /** The community this call belongs to, when the reader is one of its members. */
+      community_id?: string | null;
+      /** Stopping the call for everyone: a community's administrators, or the creator of a meeting outside a community. */
+      can_end?: boolean };
+
+/** Hanging up returns to the community's discussion, as a group call does in a chat; other meetings return to the meetings list. */
+export function callExit(communityId: string | null | undefined) {
+  return communityId ? { to: "/communaute/$id" as const, params: { id: communityId } } : { to: "/appels" as const };
+}
 
 /** Raised hands come first, oldest request first, so the moderator sees them at the top of the grid. */
 export function orderParticipants(list: CallParticipant[]): CallParticipant[] {

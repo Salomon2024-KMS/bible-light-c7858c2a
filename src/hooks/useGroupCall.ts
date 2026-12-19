@@ -23,6 +23,7 @@ export function useGroupCall(code: string, user: User | null, music: MediaStream
   const [call, setCall] = useState<OpenCall | null>(null);
   const [speaking, setSpeaking] = useState<string[]>([]);
   const [micError, setMicError] = useState(false);
+  const [community, setCommunity] = useState<string | null>(null);
   const roomRef = useRef<string | null>(null);
   const meshRef = useRef<CallMesh | null>(null);
   const trackRef = useRef<MediaStreamTrack | null>(null);
@@ -85,6 +86,7 @@ export function useGroupCall(code: string, user: User | null, music: MediaStream
     if (!active.current || roomRef.current !== room) return;
     if (error) return; // a network blip keeps the call; the next refresh retries
     const snapshot = data as unknown as CallSnapshot | null;
+    if (snapshot) setCommunity(snapshot.community_id ?? null);
     if (!snapshot || snapshot.status !== "open") {
       teardown(false);
       setCall(null);
@@ -169,5 +171,5 @@ export function useGroupCall(code: string, user: User | null, music: MediaStream
     return () => { window.removeEventListener("pagehide", bye); teardown(true); };
   }, [teardown]);
 
-  return { phase, call, me, speaking, micError, join, leave, toggleMic, toggleHand, moderate };
+  return { phase, call, me, speaking, micError, community, join, leave, toggleMic, toggleHand, moderate };
 }

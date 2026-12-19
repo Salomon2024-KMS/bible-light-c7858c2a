@@ -11,7 +11,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useGroupCall } from "@/hooks/useGroupCall";
 import { MusicMenu } from "@/components/live/MusicMenu";
 import { useAudioBus } from "@/lib/live-audio-bus";
-import { CALL_CAPACITY, callShareUrl, canOpenMic, moderationChoices, newlyRaisedHands, orderParticipants, type CallParticipant } from "@/lib/group-call";
+import { CALL_CAPACITY, callExit, callShareUrl, canOpenMic, moderationChoices, newlyRaisedHands, orderParticipants, type CallParticipant } from "@/lib/group-call";
 
 export const Route = createFileRoute("/appels/$code")({
   staticData: { sitemap: false },
@@ -33,10 +33,14 @@ function CallRoom() {
   const { user, ready } = useAuth();
   const navigate = useNavigate();
   const music = useAudioBus();
-  const { phase, call, me, speaking, micError, join, leave, toggleMic, toggleHand, moderate } = useGroupCall(code, user, music.state.stream, music.state.playing);
+  const { phase, call, me, speaking, micError, community, join, leave, toggleMic, toggleHand, moderate } = useGroupCall(code, user, music.state.stream, music.state.playing);
   const [kicking, setKicking] = useState<CallParticipant | null>(null);
   const announced = useRef(new Set<string>());
   const isHost = me?.role === "host";
+  const ending = useRef(false);
+  const exit = callExit(community);
+  const hangUp = () => { leave(); void navigate({ ...exit, replace: true }); };
+  const endForAll = () => { ending.current = true; void moderate("end"); };
 
   // The moderator hears about each new raised hand once, by name.
   useEffect(() => {
@@ -50,6 +54,14 @@ function CallRoom() {
   const message = phase === "full" ? t("call.full").replace("{n}", String(CALL_CAPACITY))
     : phase === "ended" ? t("call.ended") : phase === "removed" ? t("call.removed") : t("call.missing");
 
+  // Once the call is over, members go back to their community's discussion, and whoever ended a meeting leaves its screen.
+  useEffect(() => {
+    if (phase !== "ended" && phase !== "removed") return;
+    if (!community && !ending.current) return;
+    toast(phase === "removed" ? t("call.removed") : t("call.ended"));
+    void navigate({ ...callExit(community), replace: true });
+  }, [phase, community, navigate, t]);
+
   if (!call || !me) {
     return (
       <div className="mx-auto max-w-md px-4 pb-28 pt-10 text-center">
@@ -58,7 +70,7 @@ function CallRoom() {
         {closed ? (
           <div className="mt-6 space-y-4">
             <p role="status">{message}</p>
-            <Button asChild><Link to="/">{t("call.back")}</Link></Button>
+            <Button asChild><Link to="/appels">{t("call.backList")}</Link></Button>
           </div>
         ) : ready && !user ? (
           <Button asChild className="mt-6"><Link to="/auth" search={{ redirect: `/appels/${code}` }}><LogIn />{t("projection.remoteSignIn")}</Link></Button>
@@ -77,6 +89,7 @@ function CallRoom() {
   const people = orderParticipants(call.participants);
   const hands = people.filter((p) => p.hand_raised_at);
   const mayTalk = canOpenMic(me, call.muted_all);
+  const canEnd = call.can_end ?? isHost;
   const url = callShareUrl(call.code);
   const shareText = `${call.title} — ${t("call.code")} : ${call.code}`;
 
@@ -159,10 +172,18 @@ function CallRoom() {
             <DropdownMenuItem asChild><a href={`https://wa.me/?text=${encodeURIComponent(`${shareText}\n${url}`)}`} target="_blank" rel="noreferrer">{t("call.whatsapp")}</a></DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        {isHost ? (
-          <Button variant="destructive" className="h-12 rounded-full" onClick={() => void moderate("end")}><PhoneOff />{t("call.end")}</Button>
+        {isHost && canEnd ? (
+          <Button variant="destructive" className="h-12 rounded-full" onClick={endForAll}><PhoneOff />{t("call.end")}</Button>
+        ) : canEnd ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild><Button variant="destructive" className="h-12 rounded-full"><PhoneOff />{t("call.leave")}</Button></DropdownMenuTrigger>
+            <DropdownMenuContent align="end" side="top">
+              <DropdownMenuItem onSelect={hangUp}>{t("call.leave")}</DropdownMenuItem>
+              <DropdownMenuItem className="text-destructive" onSelect={endForAll}>{t("call.end")}</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         ) : (
-          <Button variant="destructive" className="h-12 rounded-full" onClick={() => { leave(); void navigate({ to: "/appels" }); }}><PhoneOff />{t("call.leave")}</Button>
+          <Button variant="destructive" className="h-12 rounded-full" onClick={hangUp}><PhoneOff />{t("call.leave")}</Button>
         )}
       </div>
 

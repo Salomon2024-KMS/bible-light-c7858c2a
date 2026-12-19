@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CALL_SPEAKERS, isHeard, canOpenMic, moderationChoices, isCallInitiator, newlyRaisedHands, orderParticipants, type CallParticipant } from "./group-call";
+import { CALL_SPEAKERS, callExit, isHeard, canOpenMic, moderationChoices, isCallInitiator, newlyRaisedHands, orderParticipants, type CallParticipant } from "./group-call";
 
 const person = (id: string, extra: Partial<CallParticipant> = {}): CallParticipant => ({
   user_id: id, session: id, display_name: id, avatar_url: null, role: "member", mic_on: false, can_speak: false,
@@ -59,5 +59,14 @@ describe("group call rules", () => {
     expect(isHeard({ mic_on: false })).toBe(false);
     expect(isHeard({ mic_on: true })).toBe(true);
     expect(isHeard({ mic_on: false, music_on: true })).toBe(true);
+  });
+});
+
+describe("hanging up", () => {
+  it("returns a community member to that community's discussion", () => {
+    expect(callExit("c1")).toEqual({ to: "/communaute/$id", params: { id: "c1" } });
+  });
+  it("returns to the meetings list when the meeting belongs to no community", () => {
+    expect(callExit(null)).toEqual({ to: "/appels" });
   });
 });

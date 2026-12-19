@@ -1787,6 +1787,10 @@ export type Database = {
     }
     Functions: {
       begin_live_video: { Args: { p_room: string }; Returns: string }
+      call_can_end: {
+        Args: { p_room: string; p_user: string }
+        Returns: boolean
+      }
       call_pick_parent: {
         Args: { p_avoid: string; p_room: string; p_user: string }
         Returns: string
