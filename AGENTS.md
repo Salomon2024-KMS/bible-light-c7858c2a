@@ -98,4 +98,3 @@ use the editor.
 - Communauté (`src/lib/community.ts`) reuses call/live rooms via `community_sessions`; writes use member-checked RPCs, verses are read server-side.
 - Schema SQL lives in `supabase/migrations/`, applied unchanged so production replays it.
 - Community files: private `community-media` bucket; RPCs read the stored size/type, storage policies enforce membership and view-once.
-- Live/call music and aired voice messages share one `AudioBus` stream mixed under the microphone; no extra listener connection.

@@ -16,3 +16,4 @@
 # Live chat voice
 
 - Live chat voice messages live in the private `live-voice` bucket (`<room>/<author>/<file>`) and are inserted only by `send_live_voice`; edits go through `edit_live_message`, keeping direct inserts text-only.
+- Live/call music and aired voice messages share one `AudioBus` stream (`live-audio-bus.ts`) mixed under the microphone, so listeners need no extra connection.
