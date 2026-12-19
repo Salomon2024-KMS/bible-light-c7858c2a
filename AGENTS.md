@@ -98,6 +98,4 @@ use the editor.
 - Communauté (`src/lib/community.ts`) reuses call/live rooms via `community_sessions`; writes use member-checked RPCs, verses are read server-side.
 - Schema SQL lives in `supabase/migrations/`, applied unchanged so production replays it.
 - Community files: private `community-media` bucket; RPCs read the stored size/type, storage policies enforce membership and view-once.
-- Live and call background sound goes through one `AudioBus` (`src/lib/live-audio-bus.ts`): its output stream is mixed under the microphone (Program screen, or the moderator's call line flagged `music_on`), so music and aired voice messages never need a second connection per listener.
-- Live chat voice messages live in the private `live-voice` bucket (`<room>/<author>/<file>`) and are inserted only by `send_live_voice`; edits go through `edit_live_message`, keeping direct inserts text-only.
-
+- Live/call music and aired voice messages share one `AudioBus` stream mixed under the microphone; no extra listener connection.

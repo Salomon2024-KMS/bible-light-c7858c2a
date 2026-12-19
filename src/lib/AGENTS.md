@@ -12,3 +12,7 @@
 # Online backgrounds
 
 - New online backgrounds (`on-*`) are versioned as WebP in `public/bg-online/` and listed in `src/lib/bg-online.json` with relative paths; this keeps them portable through GitHub without account-bound asset storage (provenance in `scripts/backgrounds/`).
+
+# Live chat voice
+
+- Live chat voice messages live in the private `live-voice` bucket (`<room>/<author>/<file>`) and are inserted only by `send_live_voice`; edits go through `edit_live_message`, keeping direct inserts text-only.
