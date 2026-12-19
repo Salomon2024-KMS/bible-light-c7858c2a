@@ -1,20 +1,7 @@
 import collection from "@/lib/bg-collection.json";
 import onlineCollection from "@/lib/bg-online.json";
 import bibleshowCollection from "@/lib/bibleshow-bg.json";
-import light from "@/assets/bg/light.jpg";
-import mystery from "@/assets/bg/mystery.jpg";
-import mountains from "@/assets/bg/mountains.jpg";
-import water from "@/assets/bg/water.jpg";
-import nature from "@/assets/bg/nature.jpg";
-import fire from "@/assets/bg/fire.jpg";
-import sky from "@/assets/bg/sky.jpg";
-import cross from "@/assets/bg/cross.jpg";
-import bible from "@/assets/bg/bible.jpg";
-import desert from "@/assets/bg/desert.jpg";
-import night from "@/assets/bg/night.jpg";
-import glory from "@/assets/bg/glory.jpg";
-import love from "@/assets/bg/love.jpg";
-import prayer from "@/assets/bg/prayer.jpg";
+import { visualUrl } from "@/lib/visual-url";
 
 export type BgCategory =
   | "light" | "mystery" | "mountains" | "water" | "nature" | "fire" | "sky"
@@ -50,24 +37,24 @@ export type Background = {
   downloadLocation?: string;
 };
 
-const EXCLUSIVE: Record<BgCategory, string> = {
-  light, mystery, mountains, water, nature, fire, sky, cross, bible, desert, night, glory, love, prayer,
-};
-
+/** The 14 Bible Light originals live in `public/bg-exclusive/` so their address never changes between builds. */
 export const exclusiveBackgrounds = (cat?: BgCategory): Background[] =>
-  (cat ? [cat] : (Object.keys(EXCLUSIVE) as BgCategory[])).map((c) => ({
-    id: `bl-${c}`, thumb: EXCLUSIVE[c], full: EXCLUSIVE[c], source: "bible-light",
-  }));
+  (cat ? [cat] : BG_CATEGORIES.map((c) => c.id)).map((c) => {
+    const url = visualUrl(`/bg-exclusive/${c}.jpg`);
+    return { id: `bl-${c}`, thumb: url, full: url, source: "bible-light" };
+  });
 
 
 /** Online worship backgrounds (text-free, no event flyers, CDN-hosted HD + thumbnails). */
 /** `on-*` images are versioned in `public/bg-online/` so the catalog travels with the repository. */
 const COLLECTION = [...collection, ...onlineCollection] as { id: string; cat: BgCategory; full: string; thumb: string }[];
-const ONLINE_IDS = new Set(COLLECTION.map((image) => image.id));
 
-/** Source is catalog provenance, independent of installed-shell cache availability. */
+/**
+ * Every catalog picture needs Internet; only solid colors and the user's own imports
+ * (ids outside the catalog) stay on the device.
+ */
 export const backgroundSource = (id: string): BackgroundSource =>
-  ONLINE_IDS.has(id) || id.startsWith("px-") || id.startsWith("us-") ? "online" : "embedded";
+  /^(?:bs|bl|wp|on|px|us)-/.test(id) ? "online" : "embedded";
 
 const BIBLESHOW = bibleshowCollection as { id: string; cat: BgCategory; full: string; thumb: string }[];
 
@@ -75,8 +62,8 @@ const BIBLESHOW = bibleshowCollection as { id: string; cat: BgCategory; full: st
 export const bibleshowBackgrounds = (cat?: BgCategory): Background[] =>
   BIBLESHOW.filter((b) => !cat || b.cat === cat).map((b) => ({
     id: b.id,
-    thumb: b.thumb,
-    full: b.full,
+    thumb: visualUrl(b.thumb),
+    full: visualUrl(b.full),
     source: "bibleshow",
   }));
 
@@ -84,8 +71,8 @@ export const collectionBackgrounds = (cat?: BgCategory): Background[] =>
   [
     ...COLLECTION.filter((b) => !cat || b.cat === cat).map((b) => ({
       id: b.id,
-      thumb: b.thumb,
-      full: b.full,
+      thumb: visualUrl(b.thumb),
+      full: visualUrl(b.full),
       source: "bible-light" as const,
     })),
     ...bibleshowBackgrounds(cat),

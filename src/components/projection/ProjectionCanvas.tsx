@@ -1,3 +1,4 @@
+import { visualUrl } from "@/lib/visual-url";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   DEFAULT_PROJECTION_SETTINGS,
@@ -72,7 +73,7 @@ export function ProjectionCanvas({ frame }: { frame: ProjectionFrame }) {
         <div aria-hidden className="absolute inset-0" style={{ background: solidBackdrop.css }} />
       ) : (
         <img
-          src={settings.bgUrl || DEFAULT_PROJECTION_SETTINGS.bgUrl}
+          src={visualUrl(settings.bgUrl || DEFAULT_PROJECTION_SETTINGS.bgUrl)}
           alt=""
           aria-hidden
           className="absolute inset-0 h-full w-full object-cover transition-all duration-500"

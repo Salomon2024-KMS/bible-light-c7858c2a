@@ -27,6 +27,7 @@ import {
   LAST_READ_KEY,
   booksQuery,
   chapterHeadingsQuery,
+  chapterNotesQuery,
   chapterQuery,
   parseReference,
   stripTags,
@@ -119,6 +120,10 @@ function BiblePage() {
   const { data: verses, isLoading, error } = useQuery({ ...chapterQuery(tr, b, c), enabled: !!search.b });
   const { data: headings } = useQuery({
     ...chapterHeadingsQuery(tr, b, c),
+    enabled: !!search.b && isEmbeddedTranslation(tr),
+  });
+  const { data: bundled } = useQuery({
+    ...chapterNotesQuery(tr, b, c),
     enabled: !!search.b && isEmbeddedTranslation(tr),
   });
   const study = useChapterStudy(user?.id, b, c);
@@ -596,11 +601,18 @@ function BiblePage() {
             <p className="text-sm text-destructive">{t("common.error")}</p>
           )
         ) : null}
+        {bundled?.intro && verses && verses.length > 0 ? (
+          <details className="mb-3 rounded-xl border border-border bg-card px-3 py-2 font-sans text-[0.85em] leading-relaxed">
+            <summary className="cursor-pointer font-semibold text-gold">{t("reader.book_intro")}</summary>
+            <p className="mt-2 whitespace-pre-line text-muted-foreground">{bundled.intro}</p>
+          </details>
+        ) : null}
         {verses?.map((v) => {
           const hl = study.data?.highlights.get(v.verse);
           const note = study.data?.notes.get(v.verse);
           const bm = study.data?.bookmarks.has(v.verse);
           const heading = headings?.[v.verse];
+          const studyNotes = bundled?.notes[v.verse];
           return (
             <div key={v.verse}>
               {heading ? (
@@ -628,6 +640,18 @@ function BiblePage() {
                   </span>
                 ) : null}
               </div>
+              {studyNotes ? (
+                <details className="mx-2 mb-2 font-sans text-[0.78em] leading-relaxed text-muted-foreground">
+                  <summary className="cursor-pointer py-1 font-semibold text-gold">
+                    {t("reader.study_notes")} ({studyNotes.length})
+                  </summary>
+                  <ul className="space-y-1.5 border-l-2 border-gold/40 pl-3">
+                    {studyNotes.map((text, i) => (
+                      <li key={i}>{text}</li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
             </div>
           );
         })}

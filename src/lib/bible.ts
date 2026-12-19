@@ -23,6 +23,8 @@ import {
   isEmbeddedTranslation,
   loadEmbeddedChapter,
   loadEmbeddedHeadings,
+  loadEmbeddedIntro,
+  loadEmbeddedNotes,
 } from "@/lib/embedded-bibles";
 
 /**
@@ -195,6 +197,22 @@ export const chapterHeadingsQuery = (tr: string, book: number, chapter: number) 
     queryFn: async () => {
       if (!isEmbeddedTranslation(tr)) return {} as Record<number, string>;
       return loadEmbeddedHeadings(tr, book, chapter);
+    },
+  });
+
+/** Study notes and book introduction shipped inside an embedded Bible file (offline). */
+export const chapterNotesQuery = (tr: string, book: number, chapter: number) =>
+  queryOptions({
+    queryKey: ["chapter-notes", tr, book, chapter],
+    staleTime: Infinity,
+    networkMode: "always",
+    queryFn: async () => {
+      if (!isEmbeddedTranslation(tr)) return { notes: {} as Record<number, string[]>, intro: null as string | null };
+      const [notes, intro] = await Promise.all([
+        loadEmbeddedNotes(tr, book, chapter),
+        chapter === 1 ? loadEmbeddedIntro(tr, book) : Promise.resolve(null),
+      ]);
+      return { notes, intro };
     },
   });
 

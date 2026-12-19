@@ -4,9 +4,11 @@ Usage: python3 scripts/build-mobile.py
 Windows: python3 scripts/build-mobile.py --desktop (electron/web, Android untouched).
 1. Builds the web app in SPA mode (MOBILE_BUILD=1).
 2. Renders the app shell into capacitor-shell/index.html with the offline data layer first.
-3. Mirrors every bundled image (/__l5e/...) and the web fonts locally so nothing needs Internet.
+3. Mirrors the interface images (/__l5e/... logo, icons) and the web fonts locally.
 4. Copies the result into android/app/src/main/assets/public.
-Bundled data (capacitor-shell/data, bg, icons) is kept; refresh it with export-offline-data.py.
+Bundled data (capacitor-shell/data, icons) is kept; refresh it with export-offline-data.py.
+Android never packages background pictures: they load from the public site (src/lib/visual-url.ts),
+which keeps the download small for Bible texts. Windows still bundles them.
 """
 import argparse, os, re, shutil, subprocess, urllib.request
 from pathlib import Path
@@ -20,7 +22,10 @@ DIST = ROOT / "dist" / "client"
 ANDROID = ROOT / "android/app/src/main/assets/public"
 SITE = "https://bible-light.lovable.app"
 UA = {"User-Agent": "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36"}
-KEEP = {"data", "bg", "icons"}
+KEEP = {"data", "icons"} | ({"bg"} if DESKTOP else set())
+# Background folders served by the public site; never copied into the Android app.
+ONLINE_ONLY = set() if DESKTOP else {"bg-online", "bg-bibleshow", "bg-exclusive"}
+BACKGROUND = re.compile(r"/(?:wp|bl)-[a-z0-9]+(?:-t)?\.jpg$")
 
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()
@@ -46,7 +51,7 @@ for p in SHELL.iterdir():
     if p.name in KEEP or (DESKTOP and p.name in {"fonts", "__l5e"}): continue
     shutil.rmtree(p) if p.is_dir() else p.unlink()
 for p in DIST.iterdir():
-    if p.name in ("sw.js", "_headers"): continue
+    if p.name in ("sw.js", "_headers") or p.name in ONLINE_ONLY: continue
     if p.is_dir(): shutil.copytree(p, SHELL / p.name, dirs_exist_ok=True)
     else: shutil.copy2(p, SHELL / p.name)
 shutil.copy2(ROOT / "scripts/mobile/offline-api.js", SHELL / "offline-api.js")
@@ -71,6 +76,7 @@ for f in SHELL.rglob("*.js"):
 refs |= set(re.findall(r"/__l5e/assets-v1/[A-Za-z0-9-]+/[A-Za-z0-9._-]+", html))
 for r in sorted(refs):
     if r.endswith((".mp3", ".m4a", ".ogg", ".wav")): continue
+    if not DESKTOP and BACKGROUND.search(r): continue
     out = SHELL / r.lstrip("/"); out.parent.mkdir(parents=True, exist_ok=True)
     m = re.search(r"/(bl-[a-z0-9]+(?:-t)?)\.jpg$", r)
     localbg = SHELL / "bg" / f"{m.group(1)}.webp" if m else None

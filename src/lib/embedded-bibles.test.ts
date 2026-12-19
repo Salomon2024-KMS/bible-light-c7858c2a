@@ -16,7 +16,7 @@ const ALL_66_BOOKS = Array.from({ length: 66 }, (_, i) => ({
 }));
 
 describe("Android — nouvelles Bibles embarquées", () => {
-  it.each(["pvi", "s21", "bds", "bfc", "pdv", "bj"])(
+  it.each(["pvi", "s21", "bds", "bfc", "pdv", "bj", "bjc"])(
     "%s conserve le même contenu sur web, dans le shell et dans Android",
     (id) => {
       const source = readFileSync(resolve(process.cwd(), `public/data/bibles/${id}.json`));
@@ -121,5 +121,34 @@ describe("Versions françaises BibleShow — embedded offline (66 livres)", () =
         expect(Object.keys(parsed.headings ?? {}).length).toBeGreaterThan(50);
       }
     }
+  });
+});
+describe("Bible de Yéhoshoua ha Mashiah (BJC) — embarquée hors ligne", () => {
+  const bjc = JSON.parse(readFileSync(resolve(process.cwd(), "public/data/bibles/bjc.json"), "utf8")) as {
+    bible: Record<string, Record<string, string[]>>;
+    headings: Record<string, Record<string, Record<string, string>>>;
+    notes: Record<string, Record<string, [number, string][]>>;
+    intros: Record<string, string>;
+  };
+
+  it("is registered as a complete offline translation, not NT-only", () => {
+    expect(isEmbeddedTranslation("bjc")).toBe(true);
+    expect(isNtOnlyTranslation("bjc")).toBe(false);
+    expect(EMBEDDED_TRANSLATIONS.find((t) => t.id === "bjc")?.online).toBeUndefined();
+  });
+
+  it("carries the 66 books and 1 189 chapters without any empty verse", () => {
+    expect(Object.keys(bjc.bible)).toHaveLength(66);
+    const chapters = Object.values(bjc.bible).flatMap((c) => Object.values(c));
+    expect(chapters).toHaveLength(1189);
+    expect(chapters.every((verses) => verses.length > 0 && verses.every((text) => text.length > 0))).toBe(true);
+    expect(bjc.bible["43"]?.["3"]?.[15]).toContain("Elohîm a tant aimé le monde");
+  });
+
+  it("ships an introduction for every book, section headings and study notes", () => {
+    expect(Object.keys(bjc.intros)).toHaveLength(66);
+    expect(bjc.headings["1"]?.["1"]?.["1"]).toBe("La Terre devint informe et vide");
+    expect(bjc.notes["1"]?.["1"]?.[0]?.[0]).toBe(1);
+    expect(bjc.bible["1"]?.["1"]?.[0]).toBe("Au commencement Elohîm créa les cieux et la Terre.");
   });
 });

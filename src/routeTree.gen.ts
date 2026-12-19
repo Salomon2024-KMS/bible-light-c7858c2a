@@ -24,6 +24,7 @@ import { Route as ComparerRouteImport } from './routes/comparer'
 import { Route as ComprendreRouteImport } from './routes/comprendre'
 import { Route as ConfidentialiteRouteImport } from './routes/confidentialite'
 import { Route as DictionnaireRouteImport } from './routes/dictionnaire'
+import { Route as DictionnaireBymRouteImport } from './routes/dictionnaire-bym'
 import { Route as DocumentsRouteImport } from './routes/documents'
 import { Route as EtudeRouteImport } from './routes/etude'
 import { Route as FilmsRouteImport } from './routes/films'
@@ -158,6 +159,11 @@ const ConfidentialiteRoute = ConfidentialiteRouteImport.update({
 const DictionnaireRoute = DictionnaireRouteImport.update({
   id: '/dictionnaire',
   path: '/dictionnaire',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DictionnaireBymRoute = DictionnaireBymRouteImport.update({
+  id: '/dictionnaire-bym',
+  path: '/dictionnaire-bym',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DocumentsRoute = DocumentsRouteImport.update({
@@ -478,6 +484,7 @@ export interface FileRoutesByFullPath {
   '/comprendre': typeof ComprendreRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/dictionnaire': typeof DictionnaireRoute
+  '/dictionnaire-bym': typeof DictionnaireBymRoute
   '/documents': typeof DocumentsRoute
   '/etude': typeof EtudeRoute
   '/films': typeof FilmsRoute
@@ -555,6 +562,7 @@ export interface FileRoutesByTo {
   '/comprendre': typeof ComprendreRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/dictionnaire': typeof DictionnaireRoute
+  '/dictionnaire-bym': typeof DictionnaireBymRoute
   '/documents': typeof DocumentsRoute
   '/etude': typeof EtudeRoute
   '/films': typeof FilmsRoute
@@ -633,6 +641,7 @@ export interface FileRoutesById {
   '/comprendre': typeof ComprendreRoute
   '/confidentialite': typeof ConfidentialiteRoute
   '/dictionnaire': typeof DictionnaireRoute
+  '/dictionnaire-bym': typeof DictionnaireBymRoute
   '/documents': typeof DocumentsRoute
   '/etude': typeof EtudeRoute
   '/films': typeof FilmsRoute
@@ -712,6 +721,7 @@ export interface FileRouteTypes {
     | '/comprendre'
     | '/confidentialite'
     | '/dictionnaire'
+    | '/dictionnaire-bym'
     | '/documents'
     | '/etude'
     | '/films'
@@ -789,6 +799,7 @@ export interface FileRouteTypes {
     | '/comprendre'
     | '/confidentialite'
     | '/dictionnaire'
+    | '/dictionnaire-bym'
     | '/documents'
     | '/etude'
     | '/films'
@@ -866,6 +877,7 @@ export interface FileRouteTypes {
     | '/comprendre'
     | '/confidentialite'
     | '/dictionnaire'
+    | '/dictionnaire-bym'
     | '/documents'
     | '/etude'
     | '/films'
@@ -944,6 +956,7 @@ export interface RootRouteChildren {
   ComprendreRoute: typeof ComprendreRoute
   ConfidentialiteRoute: typeof ConfidentialiteRoute
   DictionnaireRoute: typeof DictionnaireRoute
+  DictionnaireBymRoute: typeof DictionnaireBymRoute
   DocumentsRoute: typeof DocumentsRoute
   EtudeRoute: typeof EtudeRoute
   FilmsRoute: typeof FilmsRoute
@@ -1111,6 +1124,13 @@ declare module '@tanstack/react-router' {
       path: '/dictionnaire'
       fullPath: '/dictionnaire'
       preLoaderRoute: typeof DictionnaireRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dictionnaire-bym': {
+      id: '/dictionnaire-bym'
+      path: '/dictionnaire-bym'
+      fullPath: '/dictionnaire-bym'
+      preLoaderRoute: typeof DictionnaireBymRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/documents': {
@@ -1552,6 +1572,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComprendreRoute: ComprendreRoute,
   ConfidentialiteRoute: ConfidentialiteRoute,
   DictionnaireRoute: DictionnaireRoute,
+  DictionnaireBymRoute: DictionnaireBymRoute,
   DocumentsRoute: DocumentsRoute,
   EtudeRoute: EtudeRoute,
   FilmsRoute: FilmsRoute,

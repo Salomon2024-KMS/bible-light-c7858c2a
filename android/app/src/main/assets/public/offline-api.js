@@ -125,6 +125,8 @@
     var url; try { url = new URL(raw, location.href); } catch (e) { return realFetch(input, init); }
     // Online-only server features (Light AI, statistics…) live on the published site.
     if (url.origin === location.origin && (/^\/_serverFn\//.test(url.pathname) || /^\/api\//.test(url.pathname))) {
+      // Windows forwards through its same-origin local host, with no embedded secrets.
+      if (window.__BIBLE_LIGHT_DESKTOP__) return realFetch(input, init);
       return realFetch(SITE + url.pathname + url.search, init);
     }
     var isDb = /\/rest\/v1\//.test(url.pathname) && (!init || !init.method || init.method === "GET" || init.method === "HEAD");

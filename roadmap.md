@@ -1,5 +1,10 @@
 # Roadmap
 
+- [x] Bible de Yéhoshoua ha Mashiah (BJC) hors ligne : 66 livres, 31 167 versets, 2 891 titres, 4 718 notes d’étude, 66 introductions, dictionnaire de 456 mots (`/dictionnaire-bym`). Lecture, notes, introduction et dictionnaire vérifiés dans l’aperçu.
+- [x] Visuels : tous les fonds photo passent en ligne ; l’application Android n’en embarque plus (couleurs unies et images importées restent sans Internet).
+- [ ] Visuels en ligne sur Android : à vérifier sur un téléphone après republication du site et nouvelle version Android (affichage des fonds, export du Partage, Studio Live).
+- [ ] BJC — annexes illustrées (cartes, Temple, chronologies : 60 planches, environ 450 Mo) non intégrées ; à mettre en ligne si souhaité.
+
 - [x] Comprendre la Bible, lot 1 : 27 cours intégrés dans 23 disciplines (texte en chapitres, 256 visuels, encadrés, « Cours 1/2/3 » quand une discipline a plusieurs cours). Ouverture des disciplines, numérotation, images, encadrés et absence des cours dans le Manuel vérifiées dans l’aperçu à 1280×1800. Relecture intégrale des textes non faite ; les deux documents passés en reconnaissance de texte (Frame, Meynet) et l’article « Filiation adoptive » sont découpés par pages, sans titres de chapitres. Site à republier ; Android/Windows non reconstruits.
 - [x] Comprendre la Bible, lot 2 : 19 nouveaux cours (Ryrie, Paul Enns en cinq cours, Thiessen, Wiley, Mellerin, Cocagnac, Expressions de la Bible, Leclercq, quatre extraits, Bulletin Dei Verbum, Directives Sources chrétiennes, 1 kilo de culture générale) ; 30 disciplines sur 35 ont un cours. Listes des disciplines, leçons, tableaux en image et absence du Manuel vérifiés dans l’aperçu à 1280×1800. Textes non relus en entier ; Leclercq, Wiley et Cocagnac gardent des coquilles de numérisation, tableaux de Paul Enns en anglais. Fiche Louvain et FP-2020press non intégrés. Site à republier ; Android/Windows non reconstruits.
 - [ ] Comprendre la Bible : sept disciplines sans cours (syntaxe, pragmatique, démonologie, catéchèse, parénèse, chronologie, sociologie) — attendent des documents du propriétaire.

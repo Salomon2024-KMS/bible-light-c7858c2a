@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import cdnCollection from "./bg-collection.json";
 import onlineCollection from "./bg-online.json";
-import { BG_CATEGORIES, projectionBackgrounds, shareBackgrounds, SHARE_BLACK_PANEL_IDS } from "./backgrounds";
+import { BG_CATEGORIES, backgroundSource, projectionBackgrounds, shareBackgrounds, SHARE_BLACK_PANEL_IDS } from "./backgrounds";
+import { hostedVisualUrl, VISUALS_ORIGIN } from "./visual-url";
 
 const collection = [...cdnCollection, ...onlineCollection];
 
@@ -35,27 +36,28 @@ describe("existing background catalog", () => {
     expect(shareBackgrounds("light").some((image) => image.id === "bl-light")).toBe(true);
   });
 
-  it("separates embedded and online images without losing any projection resource", () => {
-    const embedded = projectionBackgrounds(undefined, "embedded");
+  it("puts every catalog picture online and keeps only colors and imports on the device", () => {
+    expect(projectionBackgrounds(undefined, "embedded")).toHaveLength(0);
+    expect(shareBackgrounds(undefined, "embedded")).toHaveLength(0);
     const online = projectionBackgrounds(undefined, "online");
-    expect(embedded).toHaveLength(188);
-    expect(online).toHaveLength(collection.length);
-    expect(online.map((image) => image.id).sort()).toEqual(collection.map((image) => image.id).sort());
-    expect(new Set([...embedded, ...online].map((image) => image.id)).size).toBe(188 + collection.length);
-    expect(embedded.every((image) => !online.some((other) => other.id === image.id))).toBe(true);
+    expect(online).toHaveLength(188 + collection.length);
+    expect(shareBackgrounds(undefined, "online")).toHaveLength(177 + collection.length);
+    for (const id of ["bs-004", "bl-light", "wp-001", "on-001", "px-12", "us-abc"]) expect(backgroundSource(id)).toBe("online");
+    for (const id of ["solid-black", "custom-1f2e", "media-3"]) expect(backgroundSource(id)).toBe("embedded");
+    for (const category of BG_CATEGORIES) {
+      expect(projectionBackgrounds(category.id, "embedded")).toHaveLength(0);
+    }
   });
 
-  it("retains source separation and sharing exclusions in every category", () => {
-    for (const source of ["embedded", "online"] as const) {
-      const categorized = BG_CATEGORIES.flatMap((category) => projectionBackgrounds(category.id, source));
-      expect(categorized.map((image) => image.id).sort()).toEqual(projectionBackgrounds(undefined, source).map((image) => image.id).sort());
-      for (const image of shareBackgrounds(undefined, source)) {
-        expect(projectionBackgrounds(undefined, source).some((candidate) => candidate.id === image.id)).toBe(true);
-        expect(SHARE_BLACK_PANEL_IDS).not.toContain(image.id);
-      }
+  it("loads catalog pictures from the public site inside the Android app only", () => {
+    expect(hostedVisualUrl("/bg-online/on-001.webp", true)).toBe(`${VISUALS_ORIGIN}/bg-online/on-001.webp`);
+    expect(hostedVisualUrl("/bg-bibleshow/bs-004.webp", true)).toBe(`${VISUALS_ORIGIN}/bg-bibleshow/bs-004.webp`);
+    expect(hostedVisualUrl("/bg-exclusive/light.jpg", true)).toBe(`${VISUALS_ORIGIN}/bg-exclusive/light.jpg`);
+    expect(hostedVisualUrl("/__l5e/assets-v1/abc/wp-001.jpg", true)).toBe(`${VISUALS_ORIGIN}/__l5e/assets-v1/abc/wp-001.jpg`);
+    expect(hostedVisualUrl("/bg-online/on-001.webp", false)).toBe("/bg-online/on-001.webp");
+    for (const own of ["data:image/png;base64,AAAA", "blob:https://localhost/1", "https://images.pexels.com/a.jpg", ""]) {
+      expect(hostedVisualUrl(own, true)).toBe(own);
     }
-    expect(shareBackgrounds(undefined, "embedded")).toHaveLength(177);
-    expect(shareBackgrounds(undefined, "online")).toHaveLength(collection.length);
   });
 
   it("serves every repository-hosted online visual from a relative project path", () => {

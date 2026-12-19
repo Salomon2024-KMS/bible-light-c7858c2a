@@ -32,6 +32,7 @@ const sections: { title: TranslationKey; items: Tool[] }[] = [
     { icon: RI.bible, key: "themes.title", to: "/themes" },
     { icon: RI.openbook, key: "intro.title", to: "/introductions" },
     { icon: RI.lamp, key: "nave.title", to: "/nave" },
+    { icon: RI.dictionary, key: "bjcdict.title", to: "/dictionnaire-bym" },
     { icon: RI.names, key: "mean.title", to: "/significations" },
     { icon: RI.passage, key: "study.passage", to: "/passage" },
     { icon: RI.people, key: "study.people", to: "/personnages" },

@@ -6,6 +6,14 @@ import type { Translation, Verse } from "@/lib/bible";
  */
 export const EMBEDDED_TRANSLATIONS: Translation[] = [
   {
+    id: "bjc",
+    name: "Bible de Yéhoshoua ha Mashiah (BJC)",
+    language: "fr",
+    license: "Bible de Yéhoshoua ha Mashiah / Bible de Jésus-Christ — ANJC, CC BY-NC-SA 4.0",
+    source_url: "https://gitlab.com/anjc/web/bjc-website",
+    has_strongs: false,
+  },
+  {
     id: "s21",
     name: "Segond 21 (2007)",
     language: "fr",
@@ -90,6 +98,10 @@ export function normalizeBookForTranslation(
 type EmbeddedBiblePayload = {
   bible: Record<string, Record<string, string[]>>;
   headings?: Record<string, Record<string, Record<string, string>>>;
+  /** Study notes per book and chapter, as [verse, text] pairs in reading order. */
+  notes?: Record<string, Record<string, [number, string][]>>;
+  /** Book introductions, keyed by book number. */
+  intros?: Record<string, string>;
 };
 
 const memoryCache = new Map<string, Promise<EmbeddedBiblePayload>>();
@@ -134,6 +146,25 @@ export async function loadEmbeddedHeadings(
     if (Number.isInteger(num) && v) out[num] = v;
   }
   return out;
+}
+
+export async function loadEmbeddedNotes(
+  tr: string,
+  book: number,
+  chapter: number,
+): Promise<Record<number, string[]>> {
+  const data = await loadEmbeddedBible(tr);
+  const out: Record<number, string[]> = {};
+  for (const [verse, text] of data.notes?.[String(book)]?.[String(chapter)] ?? []) {
+    if (!text) continue;
+    (out[verse] ??= []).push(text);
+  }
+  return out;
+}
+
+export async function loadEmbeddedIntro(tr: string, book: number): Promise<string | null> {
+  const data = await loadEmbeddedBible(tr);
+  return data.intros?.[String(book)] ?? null;
 }
 
 const fold = (s: string) =>

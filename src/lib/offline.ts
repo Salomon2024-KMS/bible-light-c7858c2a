@@ -302,9 +302,7 @@ export async function fullOfflineSync(force = false) {
     const allowed = (trs as Translation[]).filter(canDownload);
     const jobs = allowed.flatMap((t) => books.map((b) => ({ tr: t.id, book: b.num as number })));
     emit({ running: true, total: jobs.length + 4, done: 0 });
-    // Images (logo + share backgrounds) so the service worker keeps them.
-    const imgs = Object.values(import.meta.glob("/src/assets/bg/*.jpg", { eager: true, query: "?url", import: "default" })) as string[];
-    await Promise.all(imgs.map((u) => fetch(u).catch(() => undefined)));
+    // Background pictures are online-only: nothing to pre-load here.
     emit({ done: 1 });
     for (const set of ["people", "places"] as const) {
       if (!(await kvGet(set))) await kvSet(set, await fetchAll(set));

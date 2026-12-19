@@ -1,0 +1,1 @@
+import{n as e}from"./mobile-app-C-lRgFgX.js";var t=`https://bible-light.lovable.app`,n=/^\/(?:bg-online|bg-bibleshow|bg-exclusive|__l5e\/assets-v1)\//;function r(e,r){return r&&n.test(e)?t+e:e}var i=t=>r(t,e);export{i as t};

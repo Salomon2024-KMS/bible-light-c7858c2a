@@ -78,7 +78,7 @@ function SharePage() {
   const search = useServerFn(searchBackgrounds);
   const track = useServerFn(trackUnsplash);
 
-  const [bgSource, setBgSource] = useState<BackgroundSource>("embedded");
+  const [bgSource, setBgSource] = useState<BackgroundSource>("online");
   const [cat, setCat] = useState<BgCategory | "all">("all");
   const [bg, setBg] = useState<Background>(() => {
     const first = exclusiveBackgrounds("light")[0];

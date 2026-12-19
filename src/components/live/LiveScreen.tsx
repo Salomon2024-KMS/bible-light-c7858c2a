@@ -1,3 +1,4 @@
+import { visualUrl } from "@/lib/visual-url";
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { DEFAULT_PROJECTION_SETTINGS } from "@/lib/projection";
 import { liveScreenScene, type LiveScene, type LiveTransition } from "@/lib/live-scene";
@@ -91,7 +92,7 @@ export const LiveScreen = forwardRef<LiveOutputHandle, {
         lastFrame = now;
         const state = current.current;
         const effective = liveScreenScene(state.scene, Boolean(state.stream) && state.cameraOn, state.standby, state.preparation);
-        const url = effective.settings.bgUrl || DEFAULT_PROJECTION_SETTINGS.bgUrl;
+        const url = visualUrl(effective.settings.bgUrl || DEFAULT_PROJECTION_SETTINGS.bgUrl);
         if (!images.has(url)) {
           const image = new Image(); image.crossOrigin = "anonymous"; image.src = url;
           if (images.size >= 8) images.delete(images.keys().next().value ?? "");

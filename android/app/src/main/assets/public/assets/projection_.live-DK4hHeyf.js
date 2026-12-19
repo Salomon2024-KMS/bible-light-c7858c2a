@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-DE3RlOCf.js";import{u as t}from"./index-shvNfDO8.js";import{t as n}from"./ProjectionViewer-BaXkoVat.js";var r=e();function i(){return(0,r.jsx)(n,{...t.useSearch()})}export{i as component};

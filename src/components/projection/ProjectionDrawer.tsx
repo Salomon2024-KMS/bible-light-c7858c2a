@@ -67,7 +67,7 @@ export function ProjectionDrawer({
   const { t } = useI18n();
   const [section, setSection] = useState<"queue" | "backgrounds" | "style">("queue");
   const [displaySection, setDisplaySection] = useState<"passage" | "program">("program");
-  const [bgSource, setBgSource] = useState<BackgroundSource>("embedded");
+  const [bgSource, setBgSource] = useState<BackgroundSource>("online");
   const [bgCat, setBgCat] = useState<BgCategory | "all">("all");
 
   const photoList = useMemo(() => {
