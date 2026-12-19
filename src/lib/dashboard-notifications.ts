@@ -17,6 +17,14 @@ export type DashboardNotifications = {
   pendingCount: number;
 };
 
+export function dashboardNotificationIndicator(
+  lives: readonly { status: string }[] | undefined,
+  pendingCount: number,
+): "live" | "gold" | "none" {
+  if (lives?.some((live) => live.status === "live")) return "live";
+  return pendingCount > 0 ? "gold" : "none";
+}
+
 export function summarizeDashboardNotifications(
   plans: ReadingPlan[] | undefined,
   verses: Pick<MemoryVerse, "due_at">[] | undefined,

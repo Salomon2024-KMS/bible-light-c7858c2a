@@ -1,8 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { summarizeDashboardNotifications } from "./dashboard-notifications";
+import { dashboardNotificationIndicator, summarizeDashboardNotifications } from "./dashboard-notifications";
 import type { ReadingPlan } from "./reading-plans";
 
 const NOW = new Date("2026-11-28T15:00:00Z").getTime();
+
+describe("dashboardNotificationIndicator", () => {
+  it("prioritizes the live indicator over ordinary notifications", () => {
+    expect(dashboardNotificationIndicator([{ status: "live" }], 3)).toBe("live");
+  });
+  it("shows a live indicator even without pending personal notifications", () => {
+    expect(dashboardNotificationIndicator([{ status: "live" }], 0)).toBe("live");
+  });
+  it("restores gold when no live remains and personal notifications are pending", () => {
+    expect(dashboardNotificationIndicator([{ status: "ended" }, { status: "open" }], 2)).toBe("gold");
+  });
+  it("hides the indicator without live or personal notifications", () => {
+    expect(dashboardNotificationIndicator([], 0)).toBe("none");
+  });
+  it("never announces a live before a successful lookup", () => {
+    expect(dashboardNotificationIndicator(undefined, 0)).toBe("none");
+  });
+});
 
 const makePlan = (id: string, completed: number[]): ReadingPlan => ({
   id,

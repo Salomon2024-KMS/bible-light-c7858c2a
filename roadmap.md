@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Notifications : pastille rouge clignotante sur la cloche pendant un direct public visible, bouton permanent « Live en cours » en première position vers /live. Huit tests réussis ; accès connecté à la liste réelle, deux états et navigation vérifiés à 1280×1800 et 635×537 (états simulés sans modifier les directs). Android/Windows non reconstruits.
+
 - [x] Light Films : hub à deux cartes, huit playlists actuelles conservées dans Série et film, Prédication en attente de liens ; navigation, épisodes et retours vérifiés dans l’aperçu à 1280×1800 et 635×537. Applications Android/Windows non reconstruites.
 
 

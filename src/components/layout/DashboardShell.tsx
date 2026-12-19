@@ -13,7 +13,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { listPlans } from "@/lib/reading-plans";
 import { pList } from "@/lib/local-db";
 import type { MemoryVerse } from "@/lib/personal";
-import { summarizeDashboardNotifications } from "@/lib/dashboard-notifications";
+import { dashboardNotificationIndicator, summarizeDashboardNotifications } from "@/lib/dashboard-notifications";
 
 export type DashboardNavItem = {
   key: string;
@@ -53,6 +53,18 @@ export function DashboardShell({
     enabled: ready,
   });
   const notif = summarizeDashboardNotifications(plans, memoryVerses);
+  const lives = useQuery({
+    queryKey: ["open-lives", user?.id],
+    enabled: ready && Boolean(user),
+    refetchInterval: 10000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("list_open_lives");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+  const indicator = dashboardNotificationIndicator(lives.isSuccess ? lives.data : undefined, notif.pendingCount);
+  const hasLive = indicator === "live";
   const signOut = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -121,11 +133,19 @@ export function DashboardShell({
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label={t("dash.notifications")} className="relative">
                   <Bell />
-                  {notif.pendingCount > 0 ? <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-gold" /> : null}
+                  {indicator !== "none" ? <span aria-hidden="true" data-testid="notification-indicator" className={`absolute right-2 top-2 h-1.5 w-1.5 rounded-full ${hasLive ? "bg-live live-blink" : "bg-gold"}`} /> : null}
+                  {hasLive ? <span className="sr-only">{t("dash.notif.live")}</span> : null}
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72">
                 <DropdownMenuLabel>{t("dash.notifications")}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/live" className={hasLive ? "font-semibold text-live" : "text-muted-foreground"}>
+                    <span aria-hidden="true" data-testid="live-menu-indicator" className={`mr-2 h-2 w-2 shrink-0 rounded-full ${hasLive ? "bg-live live-blink" : "bg-muted-foreground/40"}`} />
+                    <span>{t("dash.notif.live")}</span>
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => navigate({ to: "/" })}><BookOpen className="mr-2 h-4 w-4 shrink-0" /><span className="truncate">{t("dash.notif.votd")}</span></DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => notif.plan.status === "pending" ? navigate({ to: "/etude/plans/$id", params: { id: notif.plan.planId } }) : navigate({ to: "/etude/plan" })}>
