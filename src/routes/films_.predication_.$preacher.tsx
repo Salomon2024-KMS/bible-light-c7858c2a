@@ -1,14 +1,16 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, ListVideo, BookOpen, Play, ExternalLink } from "lucide-react";
+import { ArrowLeft, ListVideo, Play, ExternalLink } from "lucide-react";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { useI18n } from "@/i18n/I18nProvider";
 import { PREACHERS, filmThumb } from "@/lib/films";
 import { FilmPlaylistPlayer } from "@/components/FilmPlaylistPlayer";
-import { ATHOMS_PLAYLISTS, ATHOMS_VIDEOS } from "@/lib/preaching";
+import { preachingPlaylists, type PreachingVideo } from "@/lib/preaching-catalog";
 
 export const Route = createFileRoute("/films_/predication_/$preacher")({
   staticData: { sitemap: false },
+  validateSearch: (search: Record<string, unknown>): { playlist?: string } =>
+    typeof search["playlist"] === "string" ? { playlist: search["playlist"] } : {},
   loader: ({ params }) => {
     const preacher = PREACHERS.find((item) => item.id === params.preacher);
     if (!preacher) throw notFound();
@@ -36,9 +38,10 @@ function PreacherMissing() {
 function PreacherPage() {
   const { t } = useI18n();
   const { preacher } = Route.useLoaderData();
-  const [playing, setPlaying] = useState<(typeof ATHOMS_VIDEOS)[number] | null>(null);
-  const [playlist, setPlaylist] = useState<(typeof ATHOMS_PLAYLISTS)[number] | null>(null);
-  const isAthoms = preacher.id === "athoms-mbuma";
+  const [playing, setPlaying] = useState<PreachingVideo | null>(null);
+  const search = Route.useSearch();
+  const playlists = preachingPlaylists(preacher.id);
+  const playlist = playlists.find((item) => item.id === search.playlist);
   return (
     <AppScreen title={preacher.name} subtitle={t(preacher.titleKey)}>
       {playing && playlist && <FilmPlaylistPlayer playing={playing} items={playlist.videos} label={t(playlist.titleKey)} onSelect={setPlaying} onClose={() => setPlaying(null)} />}
@@ -54,11 +57,11 @@ function PreacherPage() {
           <p className="text-sm text-muted-foreground">{t("films.preaching.organized")}</p>
         </div>
       </div>
-      {isAthoms ? <section className="space-y-3">
+      <section className="space-y-3">
         {playlist ? <>
-          <button type="button" onClick={() => setPlaylist(null)} className="inline-flex items-center gap-2 text-sm text-primary focus-visible:outline-2 focus-visible:outline-ring">
+          <Link to="/films/predication/$preacher" params={{ preacher: preacher.id }} search={{}} className="inline-flex items-center gap-2 text-sm text-primary focus-visible:outline-2 focus-visible:outline-ring">
             <ArrowLeft className="size-4" />{t("films.backPlaylists")}
-          </button>
+          </Link>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-xl font-semibold">{t(playlist.titleKey)}</h2>
             <button type="button" onClick={() => { const first = playlist.videos[0]; if (first) setPlaying(first); }} className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2 text-sm focus-visible:outline-2 focus-visible:outline-ring">
@@ -79,26 +82,18 @@ function PreacherPage() {
           </ol>
         </> : <>
           <h2 className="font-display text-xl font-semibold">{t("films.playlists")}</h2>
-          <p className="text-sm text-muted-foreground">{t("films.preaching.athomsOnly")}</p>
+          <p className="text-sm text-muted-foreground">{t(preacher.id === "athoms-mbuma" ? "films.preaching.athomsOnly" : preacher.id === "jacques-amessan" ? "films.preaching.jacquesOnly" : "films.preaching.suppliedPlaylist")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            {ATHOMS_PLAYLISTS.map((item) => <button key={item.id} type="button" onClick={() => setPlaylist(item)} className="overflow-hidden rounded-2xl border border-border bg-card text-left hover:border-gold focus-visible:outline-2 focus-visible:outline-ring">
+            {playlists.map((item) => <Link key={item.id} to="/films/predication/$preacher" params={{ preacher: preacher.id }} search={{ playlist: item.id }} className="overflow-hidden rounded-2xl border border-border bg-card text-left hover:border-gold focus-visible:outline-2 focus-visible:outline-ring">
               <div className="relative aspect-video overflow-hidden bg-muted">
                 <img src={filmThumb(item.videos[0]?.id ?? "")} alt="" width={480} height={270} loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
                 <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg bg-card/90 px-2 py-1 text-xs font-semibold"><ListVideo aria-hidden="true" className="size-4" />{item.videos.length} {t("films.videos")}</span>
               </div>
               <span className="block space-y-2 p-4"><span className="block font-semibold">{t(item.titleKey)}</span><span className="inline-flex items-center gap-2 text-xs text-primary"><Play aria-hidden="true" className="size-4" />{t("films.openPlaylist")}</span></span>
-            </button>)}
+            </Link>)}
           </div>
         </>}
-      </section> : <div className="grid gap-4 sm:grid-cols-2">
-        {([{ key: "sermons", Icon: ListVideo }, { key: "analyses", Icon: BookOpen }] as const).map(({ key, Icon }) => (
-          <section key={key} className="space-y-3 rounded-2xl border border-border bg-card p-5">
-            <Icon aria-hidden="true" className="size-6 text-gold" />
-            <h2 className="font-display text-lg font-semibold">{t(`films.preaching.${key}`)}</h2>
-            <p className="text-sm text-muted-foreground">{t("films.preaching.empty")}</p>
-          </section>
-        ))}
-      </div>}
+      </section>
     </AppScreen>
   );
 }
