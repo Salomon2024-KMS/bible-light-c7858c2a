@@ -82,8 +82,8 @@ ATHOMS_NAME = re.compile(r"athom['’‘]?s?\s+mbuma", re.I)
 # Official recordings supplied on 21 December 2026 (durations from the channel listings).
 ATHOMS_OFFICIAL = [
     ("S-RR6YvMjVM", "Lomingo | Rehoboth • Special Week • Dr Athom’s MBUMA", "Phila Cité d'Exaucement Tshangu", 9561, False),
-    ("XWR2w685Vz8", "Special Week | Jour 1 • Orateur : Athom's MBUMA, Docteur", "Phila Cité d'Exaucement Tshangu", 8349, False),
-    ("9ji3uw2UpTk", "Special Week | Jour 2 • Orateur : Athom's MBUMA, Docteur", "Phila Cité d'Exaucement Tshangu", 8543, False),
+    ("XWR2w685Vz8", "Special Week • Jour 1 | Orateur : Athom's MBUMA, Docteur", "Phila Cité d'Exaucement Tshangu", 8349, False),
+    ("9ji3uw2UpTk", "Special Week • Jour 2 | Orateur : Athom's MBUMA, Docteur", "Phila Cité d'Exaucement Tshangu", 8543, False),
     ("mzdEwjY-Ys0", "Athom's Mbuma | L’importance de la maturité spirituelle", "Église Le Centre", 2425, False),
     ("5gdYLaa_Udc", "À quoi ressemble la prochaine étape ? | Dr. Athoms Mbuma", "Église Le Centre", 10799, False),
     ("Y4AS_Vc-U9A", "Conférence prophétique Xpression 25' | Jour 1", "Église Le Centre", 8528, True),

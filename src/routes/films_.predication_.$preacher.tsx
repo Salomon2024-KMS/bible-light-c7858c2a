@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { ArrowLeft, ListVideo, Play, ExternalLink } from "lucide-react";
+import { ArrowLeft, ListVideo, Play } from "lucide-react";
 import { AppScreen } from "@/components/layout/AppScreen";
 import { useI18n } from "@/i18n/I18nProvider";
 import { PREACHERS, filmThumb } from "@/lib/films";
@@ -75,9 +75,6 @@ function PreacherPage() {
                 <img src={filmThumb(video.id)} alt="" width={160} height={90} loading="lazy" referrerPolicy="no-referrer" className="aspect-video w-full rounded-lg object-cover" />
                 <span className="min-w-0"><span className="line-clamp-3 block text-sm font-semibold">{index + 1}. {video.title}</span><span className="mt-1 block text-xs text-muted-foreground">{video.source}</span></span>
               </button>
-              <a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 px-2 text-xs text-primary underline focus-visible:outline-2 focus-visible:outline-ring">
-                <ExternalLink aria-hidden="true" className="size-3" />{t("films.preaching.youtube")}
-              </a>
             </li>)}
           </ol>
         </> : <>

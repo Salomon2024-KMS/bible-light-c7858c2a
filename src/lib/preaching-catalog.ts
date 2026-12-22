@@ -1,17 +1,15 @@
 import myles from "./myles-videos.json";
 import michael from "./michael-videos.json";
 import jacques from "./jacques-videos.json";
-import { ATHOMS_PLAYLISTS } from "./preaching";
+import { ATHOMS_PLAYLISTS, type PreachingVideo } from "./preaching";
 import type { TranslationKey } from "@/i18n/locales";
 
-export type PreachingVideo = { id: string; title: string; source: string; duration?: number };
-export type PreachingPlaylist = { id: string; titleKey: TranslationKey; videos: PreachingVideo[] };
+export type { PreachingVideo };
+export type PreachingPlaylist = { id: string; titleKey: TranslationKey; videos: PreachingVideo[]; original?: boolean };
 
-/** Supplied Myles/Michael playlists have no name or duration restriction. */
-export const isSuppliedPlaylistEligible = (video: { accessible: boolean }) => video.accessible;
-export const isJacquesEligible = (video: { title: string; duration?: number; accessible: boolean }) =>
-  video.accessible && /\bjacques\s+amessan\b/i.test(video.title)
-  && typeof video.duration === "number" && video.duration >= 3600 && video.duration < 10800;
+/** Jacques Amessan: his name in the title and at least one hour, with no upper limit. */
+export const isJacquesEligible = (video: { title: string; duration?: number }) =>
+  /\bjacques\s+amessan\b/i.test(video.title) && typeof video.duration === "number" && video.duration >= 3600;
 
 /** Exact normalized teaching titles only: retain numbered parts and evenings. */
 export function jacquesTeachingKey(title: string) {
@@ -20,7 +18,7 @@ export function jacquesTeachingKey(title: string) {
     .replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-export function uniqueJacquesTeachings<T extends PreachingVideo>(videos: T[]): T[] {
+export function uniqueJacquesTeachings<T extends { id: string; title: string; duration?: number }>(videos: T[]): T[] {
   const byTitle = new Map<string, T>();
   const ids = new Set<string>();
   for (const video of videos) {
@@ -37,16 +35,19 @@ const mylesThemes = ["leadership", "kingdom", "family", "prayer", "vision", "tri
 const michaelThemes = ["prayer", "spirit", "warfare", "intimacy", "maturity"] as const;
 const jacquesThemes = ["christ", "prayer", "spirit", "warfare", "wisdom", "discipleship"] as const;
 
-// These finite, verified source snapshots are not an automatic channel feed.
-export const MYLES_VIDEOS = myles.filter(isSuppliedPlaylistEligible);
-export const MICHAEL_VIDEOS = michael.filter(isSuppliedPlaylistEligible);
-export const JACQUES_VIDEOS = uniqueJacquesTeachings(jacques.filter(isJacquesEligible));
+// Finite snapshots built by scripts/preaching/build-catalog.py, not an automatic channel feed.
+// Myles and Michael keep every accessible video of the supplied playlists (no name or duration rule).
+export const MYLES_VIDEOS = myles as PreachingVideo[];
+export const MICHAEL_VIDEOS = michael as PreachingVideo[];
+export const JACQUES_VIDEOS = (jacques as PreachingVideo[]).filter(isJacquesEligible);
 export const MYLES_PLAYLISTS: PreachingPlaylist[] = mylesThemes.map((theme) => ({
   id: theme, titleKey: `films.preaching.myles.${theme}`, videos: MYLES_VIDEOS.filter((v) => v.theme === theme),
 }));
-export const MICHAEL_PLAYLISTS: PreachingPlaylist[] = michaelThemes.map((theme) => ({
-  id: theme, titleKey: `films.preaching.michael.${theme}`, videos: MICHAEL_VIDEOS.filter((v) => v.theme === theme),
-}));
+/** French dubbed teachings first, then the same themes in the original English. */
+export const MICHAEL_PLAYLISTS: PreachingPlaylist[] = (["fr", "en"] as const).flatMap((lang) => michaelThemes.map((theme) => ({
+  id: lang === "fr" ? theme : `en-${theme}`, titleKey: `films.preaching.michael.${theme}` as const,
+  videos: MICHAEL_VIDEOS.filter((v) => v.theme === theme && v.lang === lang), ...(lang === "en" ? { original: true } : {}),
+}))).filter((playlist) => playlist.videos.length > 0);
 export const JACQUES_PLAYLISTS: PreachingPlaylist[] = jacquesThemes.map((theme) => ({
   id: theme, titleKey: `films.preaching.jacques.${theme}`, videos: JACQUES_VIDEOS.filter((v) => v.theme === theme),
 }));
