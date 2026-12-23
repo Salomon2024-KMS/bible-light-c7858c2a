@@ -26,7 +26,7 @@ export function FilmPlaylistPlayer<T extends PlaylistVideo>({ playing, items, la
           </header>
           <div className="flex min-h-0 flex-1 items-center justify-center">
             <iframe key={playing.id} src={filmEmbed(playing.id, playing.drive)} title={playing.title}
-              className="aspect-video max-h-full w-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
+              referrerPolicy="strict-origin-when-cross-origin" className="aspect-video max-h-full w-full" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
           </div>
           <footer className="shrink-0 border-t p-3">
             <div className="flex items-center justify-between gap-2">

@@ -1,7 +1,7 @@
 import myles from "./myles-videos.json";
 import michael from "./michael-videos.json";
 import jacques from "./jacques-videos.json";
-import { ATHOMS_PLAYLISTS, type PreachingVideo } from "./preaching";
+import { ATHOMS_PLAYLISTS, orderSeries, type PreachingVideo } from "./preaching";
 import type { TranslationKey } from "@/i18n/locales";
 
 export type { PreachingVideo };
@@ -41,15 +41,15 @@ export const MYLES_VIDEOS = myles as PreachingVideo[];
 export const MICHAEL_VIDEOS = michael as PreachingVideo[];
 export const JACQUES_VIDEOS = (jacques as PreachingVideo[]).filter(isJacquesEligible);
 export const MYLES_PLAYLISTS: PreachingPlaylist[] = mylesThemes.map((theme) => ({
-  id: theme, titleKey: `films.preaching.myles.${theme}`, videos: MYLES_VIDEOS.filter((v) => v.theme === theme),
+  id: theme, titleKey: `films.preaching.myles.${theme}`, videos: orderSeries(MYLES_VIDEOS.filter((v) => v.theme === theme)),
 }));
 /** French dubbed teachings first, then the same themes in the original English. */
 export const MICHAEL_PLAYLISTS: PreachingPlaylist[] = (["fr", "en"] as const).flatMap((lang) => michaelThemes.map((theme) => ({
   id: lang === "fr" ? theme : `en-${theme}`, titleKey: `films.preaching.michael.${theme}` as const,
-  videos: MICHAEL_VIDEOS.filter((v) => v.theme === theme && v.lang === lang), ...(lang === "en" ? { original: true } : {}),
+  videos: orderSeries(MICHAEL_VIDEOS.filter((v) => v.theme === theme && v.lang === lang)), ...(lang === "en" ? { original: true } : {}),
 }))).filter((playlist) => playlist.videos.length > 0);
 export const JACQUES_PLAYLISTS: PreachingPlaylist[] = jacquesThemes.map((theme) => ({
-  id: theme, titleKey: `films.preaching.jacques.${theme}`, videos: JACQUES_VIDEOS.filter((v) => v.theme === theme),
+  id: theme, titleKey: `films.preaching.jacques.${theme}`, videos: orderSeries(JACQUES_VIDEOS.filter((v) => v.theme === theme)),
 }));
 
 export function preachingPlaylists(preacherId: string): PreachingPlaylist[] {

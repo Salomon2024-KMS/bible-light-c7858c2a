@@ -1,4 +1,7 @@
-export const SPLASH_KEY = "bible-light.opening-completed";
+/** Session-scoped: the opening plays on every cold start, never after a simple background-and-return. */
+export const SPLASH_KEY = "bible-light.opening-played";
+/** Runs before hydration so a session that already played the opening never flashes it. */
+export const EARLY_OPENING_CHECK = `if(sessionStorage.getItem('${SPLASH_KEY}')==='1')document.documentElement.setAttribute('data-splash-seen','1')`;
 export const SPLASH_DURATION = 13.482667;
 
 export function openingProgress(seconds: number, duration = SPLASH_DURATION) {

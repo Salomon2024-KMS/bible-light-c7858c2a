@@ -34,3 +34,33 @@ describe("Athom’s Mbuma sources", () => {
     expect(videos.map((video) => video.id)).toEqual(["full", "part2"]);
   });
 });
+
+import { orderSeries, seriesPart } from "./preaching";
+import { manifestoAccepted, manifestoStep, MANIFESTO_KEY, MANIFESTO_STEPS } from "./manifesto";
+
+describe("series order", () => {
+  it("makes part 1 and part 2 follow each other where the series first appears", () => {
+    const titles = ["La foi (2)", "Le pardon", "Vision | Partie 2", "La foi (1)", "Vision | Partie 1", "La grâce", "Vision | Partie 3"];
+    expect(orderSeries(titles.map((title) => ({ title }))).map((v) => v.title))
+      .toEqual(["La foi (1)", "La foi (2)", "Le pardon", "Vision | Partie 1", "Vision | Partie 2", "Vision | Partie 3", "La grâce"]);
+  });
+  it("reads French and English part markers and leaves single teachings alone", () => {
+    expect(seriesPart("Prosternés 21 | Jour 12")?.part).toBe(12);
+    expect(seriesPart("Understanding the Kingdom Part 2")?.part).toBe(2);
+    expect(seriesPart("La puissance de la prière")).toBeUndefined();
+  });
+});
+
+describe("Fathers' manifesto", () => {
+  it("has seven steps read one at a time, forward and back", () => {
+    expect(MANIFESTO_STEPS).toBe(7);
+    expect(manifestoStep(0, -1)).toBe(0);
+    expect(manifestoStep(0, 1)).toBe(1);
+    expect(manifestoStep(6, -1)).toBe(5);
+    expect(manifestoStep(6, 1)).toBe(6);
+  });
+  it("is shown until accepted once", () => {
+    expect(manifestoAccepted({ getItem: () => null })).toBe(false);
+    expect(manifestoAccepted({ getItem: (key) => key === MANIFESTO_KEY ? "1" : null })).toBe(true);
+  });
+});

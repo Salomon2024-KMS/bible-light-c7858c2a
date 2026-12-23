@@ -24,6 +24,8 @@ import { ForcePasswordChange } from "@/components/auth/ForcePasswordChange";
 import { PrayerReminders } from "@/components/prayer/PrayerReminders";
 import { ConsentBanner } from "@/components/layout/ConsentBanner";
 import { SplashScreen } from "@/components/layout/SplashScreen";
+import { ManifestoGate } from "@/components/layout/FoundersManifesto";
+import { EARLY_OPENING_CHECK } from "@/components/layout/splash-policy";
 import { ReadingReminder } from "@/components/plan/ReadingReminder";
 import { AiLauncher } from "@/components/ai/AiLauncher";
 import { CallAnnouncer } from "@/components/call/CallAnnouncer";
@@ -180,7 +182,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <script
           dangerouslySetInnerHTML={{
             __html:
-              "try{var t=localStorage.getItem('bible-light.theme');document.documentElement.classList.toggle('dark',t!=='light');if(localStorage.getItem('bible-light.opening-completed')==='1')document.documentElement.setAttribute('data-splash-seen','1')}catch(e){}",
+              `try{var t=localStorage.getItem('bible-light.theme');document.documentElement.classList.toggle('dark',t!=='light')}catch(e){}try{${EARLY_OPENING_CHECK}}catch(e){}`,
           }}
         />
         <style
@@ -290,6 +292,7 @@ function RootComponent() {
         <I18nProvider>
           <div className="min-h-screen bg-background">
             {!isProjectionOutput && <SplashScreen />}
+            {!isProjectionOutput && <ManifestoGate />}
             {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
             <Outlet />
             {!isProjectionOutput && <>

@@ -168,6 +168,11 @@ function AccountSettingsPage() {
           </section>
         )}
 
+        <Link to="/a-propos" className="card-premium flex items-center justify-between p-5 text-sm font-semibold">
+          <span>{t("about.title")}</span>
+          <span aria-hidden="true">→</span>
+        </Link>
+
         <Link to="/aide" className="card-premium flex items-center justify-between p-5 text-sm font-semibold">
           <span>{t("help.link")}</span>
           <span aria-hidden="true">→</span>

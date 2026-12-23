@@ -35,6 +35,12 @@ function PreacherMissing() {
   return <AppScreen title={t("films.preaching")}><Link to="/films/predication" className="text-primary underline">{t("films.preaching.back")}</Link></AppScreen>;
 }
 
+const videoLength = (seconds: number) => {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  return hours ? `${hours} h ${String(minutes).padStart(2, "0")}` : `${minutes} min`;
+};
+
 function PreacherPage() {
   const { t } = useI18n();
   const { preacher } = Route.useLoaderData();
@@ -69,11 +75,19 @@ function PreacherPage() {
             </button>
           </div>
           <p className="text-xs text-muted-foreground">{playlist.videos.length} {t("films.videos")} · {t("films.online")}</p>
-          <ol className="grid gap-3 sm:grid-cols-2">
-            {playlist.videos.map((video, index) => <li key={video.id}>
-              <button type="button" aria-label={`${t("films.watch")} : ${video.title}`} onClick={() => setPlaying(video)} className="grid w-full grid-cols-[5rem_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border bg-card p-2 text-left hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring">
-                <img src={filmThumb(video.id)} alt="" width={160} height={90} loading="lazy" referrerPolicy="no-referrer" className="aspect-video w-full rounded-lg object-cover" />
-                <span className="min-w-0"><span className="line-clamp-3 block text-sm font-semibold">{index + 1}. {video.title}</span><span className="mt-1 block text-xs text-muted-foreground">{video.source}</span></span>
+          <ol className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+            {playlist.videos.map((video, index) => <li key={video.id} className="min-w-0">
+              <button type="button" aria-label={`${t("films.watch")} : ${video.title}`} onClick={() => setPlaying(video)} className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-left hover:border-gold focus-visible:outline-2 focus-visible:outline-ring">
+                <span className="relative block aspect-video w-full overflow-hidden bg-muted">
+                  <img src={filmThumb(video.id)} alt="" width={480} height={270} loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
+                  <span className="absolute left-2 top-2 rounded-md bg-card/90 px-1.5 py-0.5 text-xs font-semibold tabular-nums">{index + 1}</span>
+                  {video.duration ? <span className="absolute bottom-2 right-2 rounded-md bg-card/90 px-1.5 py-0.5 text-xs tabular-nums">{videoLength(video.duration)}</span> : null}
+                  <span className="absolute inset-0 grid place-items-center"><span className="grid size-10 place-items-center rounded-full bg-card/85 text-primary"><Play aria-hidden="true" className="size-5" /></span></span>
+                </span>
+                <span className="block min-w-0 space-y-1 p-3">
+                  <span className="line-clamp-3 block text-sm font-semibold leading-snug">{video.title}</span>
+                  <span className="block truncate text-xs text-muted-foreground">{video.source}</span>
+                </span>
               </button>
             </li>)}
           </ol>

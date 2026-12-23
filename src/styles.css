@@ -792,3 +792,36 @@ html.dark:has(.projection-output-transparent) body {
 @keyframes live-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
 @utility live-blink { animation: live-blink 1s steps(2, jump-none) infinite; }
 @media (prefers-reduced-motion: reduce) { .live-blink { animation: none; } }
+
+/* Manifeste des Pères: seven pages under the opening animation (splash is z 99999). */
+.manifesto { position: fixed; inset: 0; z-index: 99990; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; background: var(--splash-bg); color: var(--opening-ink); }
+.manifesto::before { content: ''; position: absolute; inset: -25% -20% auto; height: 70%; z-index: -1; pointer-events: none; opacity: 0.2; background: radial-gradient(ellipse at top, var(--splash-light), transparent 62%); }
+.manifesto-head { display: flex; align-items: center; gap: 14px; padding: max(16px, env(safe-area-inset-top)) 20px 10px; }
+.manifesto-steps { display: flex; flex: 1; gap: 6px; }
+.manifesto-steps span { flex: 1; height: 3px; border-radius: 999px; background: var(--opening-border); transition: background 0.4s ease; }
+.manifesto-steps span[data-done] { background: var(--gold); }
+.manifesto-count { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--opening-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.manifesto-close { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; border: 1px solid var(--opening-border); color: var(--opening-ink); }
+.manifesto-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 24px 32px; }
+.manifesto-page { width: min(100%, 560px); margin: 0 auto; text-align: center; animation: manifesto-in 0.55s ease both; }
+.manifesto-eyebrow { font-size: 10px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--opening-muted); margin-top: 18px; }
+.manifesto-title { font-family: 'Cinzel', Georgia, serif; font-size: clamp(26px, 7vw, 38px); line-height: 1.2; margin-top: 14px; color: var(--gold); text-wrap: balance; }
+.manifesto-rule { width: 64px; height: 1px; margin: 22px auto; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+.manifesto-text { font-family: var(--font-display); font-size: 18px; line-height: 1.65; margin-top: 16px; text-wrap: pretty; }
+.manifesto-seed { font-family: var(--font-display); font-size: 20px; line-height: 1.5; font-style: italic; color: var(--gold); margin-top: 26px; text-wrap: balance; }
+.manifesto-medallion { position: relative; width: min(46vw, 190px); aspect-ratio: 1; margin: 6px auto 22px; border-radius: 50%; padding: 4px; background: linear-gradient(140deg, var(--gold), var(--opening-border) 55%, var(--gold)); box-shadow: 0 0 60px var(--splash-light); }
+.manifesto-medallion img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; border: 3px solid var(--splash-bg); }
+.manifesto-name { font-family: 'Cinzel', Georgia, serif; font-size: clamp(21px, 5.6vw, 28px); line-height: 1.25; text-wrap: balance; }
+.manifesto-theme { margin-top: 8px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); text-wrap: balance; }
+.manifesto-quote { font-family: var(--font-display); font-size: 19px; line-height: 1.5; font-style: italic; margin-top: 22px; padding: 0 6px; color: var(--opening-ink); text-wrap: balance; }
+.manifesto-impact { margin-top: 24px; padding: 16px 18px; border-radius: 18px; border: 1px solid var(--opening-border); background: var(--opening-glass); font-size: 15px; line-height: 1.6; text-align: left; }
+.manifesto-impact-label { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+.manifesto-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; padding: 12px 20px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--opening-border); background: var(--splash-bg); }
+.manifesto-foot-last { grid-template-columns: auto minmax(0, 1fr); }
+.manifesto-back, .manifesto-next { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 50px; padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; cursor: pointer; }
+.manifesto-back { border: 1px solid var(--opening-border); color: var(--opening-ink); background: var(--opening-glass); }
+.manifesto-back:disabled { opacity: 0.35; cursor: default; }
+.manifesto-next { color: var(--gold-foreground); background: linear-gradient(95deg, var(--gold), var(--opening-bright)); box-shadow: 0 0 30px var(--splash-light); }
+.manifesto-back:focus-visible, .manifesto-next:focus-visible, .manifesto-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+@keyframes manifesto-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .manifesto-page { animation: none; } }

@@ -4,7 +4,9 @@ import soundtrack from "@/assets/bible-light-intro.m4a.asset.json";
 import { useI18n } from "@/i18n/I18nProvider";
 import { openingCaption, openingCompleted, openingProgress, SPLASH_DURATION, SPLASH_KEY } from "./splash-policy";
 
-/** One-time introduction, driven by the media clock rather than independent CSS timers. */
+const session = () => { try { return sessionStorage; } catch { return null; } };
+
+/** Cold-start introduction, driven by the media clock rather than independent CSS timers. */
 export function SplashScreen() {
   const { t } = useI18n();
   const [phase, setPhase] = useState<"hidden" | "show" | "leave">("show");
@@ -23,12 +25,13 @@ export function SplashScreen() {
     finished.current = true;
     setSeconds(SPLASH_DURATION);
     setPlaying(false);
-    try { localStorage.setItem(SPLASH_KEY, "1"); } catch { /* Storage can be disabled by the visitor. */ }
+    try { session()?.setItem(SPLASH_KEY, "1"); } catch { /* Storage can be disabled by the visitor. */ }
     setPhase("leave");
   };
 
   useEffect(() => {
-    if (openingCompleted(localStorage)) { setPhase("hidden"); return; }
+    const store = session();
+    if (store && openingCompleted(store)) { setPhase("hidden"); return; }
     const element = audio.current;
     if (!element) return;
     setReady(true);

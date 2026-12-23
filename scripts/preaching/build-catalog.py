@@ -59,7 +59,7 @@ ATHOMS_FIXED = {
     "faith": "MrCEGI-lElk Bx058SWvkaM vIucsvJubB8",
     "salela": "a34eIy9ulgU CVlKOFfpfDU jP1ntBbKx1I GzSaTUUE9Hk 27zmc5CuLks",
     "exousia": "3owEP67ncbQ 1L8v5xy-B60 F_lOS2jlgpg KO66pYkfLlk hrKTs2jrMg0 1ZQx66GtvGE UXnUyY9JFK8 hKGSa1Wusv4 PNE5zP8o-Uk",
-    "prophetic": "Y4AS_Vc-U9A VyO6dB0mn_c htCPlQFHd_I",
+    "prophetic": "VyO6dB0mn_c APJQixtKURk",
     "gifts": "B_hBfwJOj2A 3kSDbCkgh9k iVctaly9f1k",
     "message": "DTTSgcuZDn8 92uTxg8q8B4",
     "growth": "gyZIccEH5e8 BuW-ZaEwbuI mzdEwjY-Ys0 5gdYLaa_Udc",
@@ -86,9 +86,8 @@ ATHOMS_OFFICIAL = [
     ("9ji3uw2UpTk", "Special Week • Jour 2 | Orateur : Athom's MBUMA, Docteur", "Phila Cité d'Exaucement Tshangu", 8543, False),
     ("mzdEwjY-Ys0", "Athom's Mbuma | L’importance de la maturité spirituelle", "Église Le Centre", 2425, False),
     ("5gdYLaa_Udc", "À quoi ressemble la prochaine étape ? | Dr. Athoms Mbuma", "Église Le Centre", 10799, False),
-    ("Y4AS_Vc-U9A", "Conférence prophétique Xpression 25' | Jour 1", "Église Le Centre", 8528, True),
     ("VyO6dB0mn_c", "Conférence prophétique Xpression 25' | Jour 2", "Église Le Centre", 8198, True),
-    ("htCPlQFHd_I", "Conférence prophétique Xpression 25' | Jour 4", "Église Le Centre", 7445, True),
+    ("APJQixtKURk", "Conférence prophétique Xpression 25' | Jour 3", "Église Le Centre", 21605, True),
     ("_CqNHSW8ZwM", "Culte en live | Dr Athoms MBUMA", "PCC - Paris Centre Chrétien", None, True),
 ]
 

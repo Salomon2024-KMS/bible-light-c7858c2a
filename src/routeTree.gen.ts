@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AProposRouteImport } from './routes/a-propos'
 import { Route as AbonnementRouteImport } from './routes/abonnement'
 import { Route as AcademieRouteImport } from './routes/academie'
 import { Route as AdminRouteImport } from './routes/admin'
@@ -92,6 +93,11 @@ import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/em
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AProposRoute = AProposRouteImport.update({
+  id: '/a-propos',
+  path: '/a-propos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AbonnementRoute = AbonnementRouteImport.update({
@@ -489,6 +495,7 @@ const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
   '/abonnement': typeof AbonnementRoute
   '/academie': typeof AcademieRoute
   '/admin': typeof AdminRoute
@@ -570,6 +577,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
   '/abonnement': typeof AbonnementRoute
   '/academie': typeof AcademieRoute
   '/admin': typeof AdminRoute
@@ -652,6 +660,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/a-propos': typeof AProposRoute
   '/abonnement': typeof AbonnementRoute
   '/academie': typeof AcademieRoute
   '/admin': typeof AdminRoute
@@ -735,6 +744,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/a-propos'
     | '/abonnement'
     | '/academie'
     | '/admin'
@@ -816,6 +826,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/a-propos'
     | '/abonnement'
     | '/academie'
     | '/admin'
@@ -897,6 +908,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/a-propos'
     | '/abonnement'
     | '/academie'
     | '/admin'
@@ -979,6 +991,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AProposRoute: typeof AProposRoute
   AbonnementRoute: typeof AbonnementRoute
   AcademieRoute: typeof AcademieRoute
   AdminRoute: typeof AdminRoute
@@ -1066,6 +1079,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/a-propos': {
+      id: '/a-propos'
+      path: '/a-propos'
+      fullPath: '/a-propos'
+      preLoaderRoute: typeof AProposRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/abonnement': {
@@ -1619,6 +1639,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AProposRoute: AProposRoute,
   AbonnementRoute: AbonnementRoute,
   AcademieRoute: AcademieRoute,
   AdminRoute: AdminRoute,
