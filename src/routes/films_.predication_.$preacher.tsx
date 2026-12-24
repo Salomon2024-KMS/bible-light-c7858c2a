@@ -5,7 +5,7 @@ import { AppScreen } from "@/components/layout/AppScreen";
 import { useI18n } from "@/i18n/I18nProvider";
 import { PREACHERS, filmThumb } from "@/lib/films";
 import { FilmPlaylistPlayer } from "@/components/FilmPlaylistPlayer";
-import { preachingPlaylists, type PreachingVideo } from "@/lib/preaching-catalog";
+import { preachingCardTitle, preachingPlaylists, type PreachingVideo } from "@/lib/preaching-catalog";
 
 export const Route = createFileRoute("/films_/predication_/$preacher")({
   staticData: { sitemap: false },
@@ -50,7 +50,7 @@ function PreacherPage() {
   const playlist = playlists.find((item) => item.id === search.playlist);
   return (
     <AppScreen title={preacher.name} subtitle={t(preacher.titleKey)}>
-      {playing && playlist && <FilmPlaylistPlayer playing={playing} items={playlist.videos} label={t(playlist.titleKey)} onSelect={setPlaying} onClose={() => setPlaying(null)} />}
+      {playing && playlist && <FilmPlaylistPlayer playing={playing} items={playlist.videos} label={t(playlist.titleKey)} displayTitle={preachingCardTitle} onSelect={setPlaying} onClose={() => setPlaying(null)} />}
       <Link to="/films/predication" className="inline-flex items-center gap-2 text-sm text-primary focus-visible:outline-2 focus-visible:outline-ring">
         <ArrowLeft className="size-4" />{t("films.preaching.back")}
       </Link>
@@ -75,6 +75,7 @@ function PreacherPage() {
             </button>
           </div>
           <p className="text-xs text-muted-foreground">{playlist.videos.length} {t("films.videos")} · {t("films.online")}</p>
+          {playlist.original && <p className="text-xs font-semibold text-primary">{t("films.preaching.originalEnglish")}</p>}
           <ol className="grid grid-cols-2 gap-3 lg:grid-cols-3">
             {playlist.videos.map((video, index) => <li key={video.id} className="min-w-0">
               <button type="button" aria-label={`${t("films.watch")} : ${video.title}`} onClick={() => setPlaying(video)} className="flex h-full w-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-left hover:border-gold focus-visible:outline-2 focus-visible:outline-ring">
@@ -84,8 +85,8 @@ function PreacherPage() {
                   {video.duration ? <span className="absolute bottom-2 right-2 rounded-md bg-card/90 px-1.5 py-0.5 text-xs tabular-nums">{videoLength(video.duration)}</span> : null}
                   <span className="absolute inset-0 grid place-items-center"><span className="grid size-10 place-items-center rounded-full bg-card/85 text-primary"><Play aria-hidden="true" className="size-5" /></span></span>
                 </span>
-                <span className="block min-w-0 space-y-1 p-3">
-                  <span className="line-clamp-3 block text-sm font-semibold leading-snug">{video.title}</span>
+                <span className="block w-full min-w-0 space-y-1 p-2.5 sm:p-3">
+                  <span data-testid="preaching-card-title" className="preaching-card-title text-sm font-semibold">{preachingCardTitle(video)}</span>
                   <span className="block truncate text-xs text-muted-foreground">{video.source}</span>
                 </span>
               </button>
@@ -100,7 +101,7 @@ function PreacherPage() {
                 <img src={filmThumb(item.videos[0]?.id ?? "")} alt="" width={480} height={270} loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
                 <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg bg-card/90 px-2 py-1 text-xs font-semibold"><ListVideo aria-hidden="true" className="size-4" />{item.videos.length} {t("films.videos")}</span>
               </div>
-              <span className="block space-y-2 p-4"><span className="block font-semibold">{t(item.titleKey)}</span><span className="inline-flex items-center gap-2 text-xs text-primary"><Play aria-hidden="true" className="size-4" />{t("films.openPlaylist")}</span></span>
+              <span className="block space-y-2 p-4"><span className="preaching-card-title font-semibold">{t(item.titleKey)}</span>{item.original && <span className="block text-xs text-muted-foreground">{t("films.preaching.originalEnglish")}</span>}<span className="inline-flex items-center gap-2 text-xs text-primary"><Play aria-hidden="true" className="size-4" />{t("films.openPlaylist")}</span></span>
             </Link>)}
           </div>
         </>}

@@ -4,8 +4,8 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { filmEmbed, filmThumb } from "@/lib/films";
 import { playlistNeighbor, type PlaylistVideo } from "@/lib/film-playlists";
 
-export function FilmPlaylistPlayer<T extends PlaylistVideo>({ playing, items, label, onSelect, onClose }: {
-  playing: T; items: readonly T[]; label: string; onSelect: (item: T) => void; onClose: () => void;
+export function FilmPlaylistPlayer<T extends PlaylistVideo>({ playing, items, label, displayTitle, onSelect, onClose }: {
+  playing: T; items: readonly T[]; label: string; displayTitle?: (item: T) => string; onSelect: (item: T) => void; onClose: () => void;
 }) {
   const { t } = useI18n();
   const previous = playlistNeighbor(items, playing.id, -1);
@@ -40,7 +40,7 @@ export function FilmPlaylistPlayer<T extends PlaylistVideo>({ playing, items, la
                 <button key={item.id} type="button" onClick={() => onSelect(item)} aria-label={`${t("films.watch")} : ${item.title}`} aria-current={item.id === playing.id ? "true" : undefined}
                   className={`w-36 shrink-0 overflow-hidden rounded-lg border text-left focus-visible:outline-2 focus-visible:outline-ring ${item.id === playing.id ? "border-primary bg-accent" : "border-border"}`}>
                   <img src={filmThumb(item.id, item.drive)} referrerPolicy="no-referrer" alt="" loading="lazy" width={160} height={90} className="aspect-video w-full object-cover" />
-                  <span className="line-clamp-2 block p-1.5 text-xs">{index + 1}. {item.title}</span>
+                  <span className="block p-1.5"><span className="preaching-card-title text-xs">{index + 1}. {displayTitle ? displayTitle(item) : item.title}</span></span>
                 </button>
               ))}
             </nav>

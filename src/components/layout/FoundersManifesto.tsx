@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useI18n } from "@/i18n/I18nProvider";
 import { MANIFESTO_FATHERS, MANIFESTO_KEY, MANIFESTO_STEPS, manifestoAccepted, manifestoStep } from "@/lib/manifesto";
@@ -15,7 +16,10 @@ export function FoundersManifesto({ onDone, review = false }: { onDone: () => vo
   useEffect(() => { scroller.current?.scrollTo({ top: 0 }); }, [step]);
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={t("manifesto.eyebrow")} data-testid="manifesto" className="manifesto">
+    <Dialog.Root open onOpenChange={(value) => { if (!value && review) onDone(); }}>
+    <Dialog.Portal>
+    <Dialog.Content aria-describedby={undefined} data-testid="manifesto" className="manifesto" onEscapeKeyDown={(event) => { if (!review) event.preventDefault(); }}>
+      <Dialog.Title className="sr-only">{t("manifesto.eyebrow")}</Dialog.Title>
       <header className="manifesto-head">
         <div className="manifesto-steps" aria-hidden="true">
           {Array.from({ length: MANIFESTO_STEPS }, (_, index) => <span key={index} data-done={index <= step ? "" : undefined} />)}
@@ -62,17 +66,25 @@ export function FoundersManifesto({ onDone, review = false }: { onDone: () => vo
           ? <button type="button" className="manifesto-next" onClick={onDone}>{t("manifesto.enter")}</button>
           : <button type="button" className="manifesto-next" onClick={() => go(1)}>{t("manifesto.next")}<ChevronRight className="size-4" aria-hidden="true" /></button>}
       </footer>
-    </div>
+    </Dialog.Content>
+    </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 
 /** Shown once, under the opening animation, until the reader crosses the threshold. */
 export function ManifestoGate() {
   const [open, setOpen] = useState(false);
+  const [openingDone, setOpeningDone] = useState(false);
   useEffect(() => {
     try { setOpen(!manifestoAccepted(localStorage)); } catch { setOpen(false); }
+    const check = () => setOpeningDone(document.documentElement.hasAttribute("data-splash-seen"));
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-splash-seen"] });
+    return () => observer.disconnect();
   }, []);
-  if (!open) return null;
+  if (!open || !openingDone) return null;
   return <FoundersManifesto onDone={() => {
     try { localStorage.setItem(MANIFESTO_KEY, "1"); } catch { /* Storage can be disabled by the visitor. */ }
     setOpen(false);

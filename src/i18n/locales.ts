@@ -166,6 +166,7 @@ const fr = {
   "films.preaching.theme.bible": "Études bibliques et Actes des Apôtres",
 
   "films.openPlaylist": "Voir la playlist",
+  "films.preaching.originalEnglish": "Version originale · Anglais",
   "films.backPlaylists": "Retour aux playlists",
   "films.videos": "vidéos",
   "films.playAll": "Lire depuis le début",

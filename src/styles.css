@@ -793,7 +793,10 @@ html.dark:has(.projection-output-transparent) body {
 @utility live-blink { animation: live-blink 1s steps(2, jump-none) infinite; }
 @media (prefers-reduced-motion: reduce) { .live-blink { animation: none; } }
 
-/* Manifeste des Pères: seven pages under the opening animation (splash is z 99999). */
+/* Fixed two-line title: the native ellipsis stays inside line two, never below it. */
+.preaching-card-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.375; max-height: 2.75em; overflow-wrap: anywhere; }
+
+/* Manifeste des Pères: seven pages after the opening animation (splash is z 99999). */
 .manifesto { position: fixed; inset: 0; z-index: 99990; display: flex; flex-direction: column; overflow: hidden; isolation: isolate; background: var(--splash-bg); color: var(--opening-ink); }
 .manifesto::before { content: ''; position: absolute; inset: -25% -20% auto; height: 70%; z-index: -1; pointer-events: none; opacity: 0.2; background: radial-gradient(ellipse at top, var(--splash-light), transparent 62%); }
 .manifesto-head { display: flex; align-items: center; gap: 14px; padding: max(16px, env(safe-area-inset-top)) 20px 10px; }

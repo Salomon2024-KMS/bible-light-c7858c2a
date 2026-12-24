@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Finalisation Étape 1 : titres de prédications épurés sur deux lignes maximum, provenance grise conservée ; vérifier les quatre catalogues et les commandes du lecteur.
+- [ ] Finalisation Étape 1 : vérifier les sept pages du Manifeste, Précédent/Suivant, validation unique et relecture dans À propos, après la musique d’ouverture.
+- [ ] Livraison de cette finalisation : nouvelle version Android/Windows et tests sur appareils réels, lors de l’étape de livraison.
+
 - [x] Athom’s Mbuma — Phila : 650 vidéos et 1 572 directs parcourus, 103 entrées admissibles (nom dans le titre, 1h–2h59), dédoublonnage par identifiant et titre normalisé avec parties/sessions conservées. Catalogue combiné : 117 vidéos en 12 playlists à miniatures. Six tests passent ; ouvertures, compteurs, précédent/suivant et retours vérifiés. Audit : docs/athoms-phila-audit.json. Les enregistrements complets et leur identité audiovisuelle ne sont pas vérifiés ; anciens liens hors de la nouvelle chaîne conservés selon leur règle initiale. Android/Windows non reconstruits.
 
 - [x] Prédication : quatre cartes avec portraits au buste confirmés (Myles, Jacques, Athom’s, Michael), pages individuelles Prédications / Analyses ; chargement des quatre photos, ouverture et retours vérifiés à 1280×1800 et affichage à 635×537. Android/Windows non reconstruits.

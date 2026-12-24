@@ -19,6 +19,11 @@ describe("Athom’s Mbuma sources", () => {
     for (const copy of ["Viva Congo TV", "PERLE TV", "CHRIST SAUVEUR TV", "Dalo Ministries Tv"]) expect(sources.has(copy)).toBe(false);
     for (const id of ["mzdEwjY-Ys0", "5gdYLaa_Udc", "XWR2w685Vz8"]) expect(ATHOMS_VIDEOS.some((video) => video.id === id)).toBe(true);
   });
+  it("keeps only Xpression days 2 and 3, including the explicitly requested long day 3", () => {
+    const conference = ATHOMS_VIDEOS.filter((video) => /xpression/i.test(video.title));
+    expect(conference.map((video) => video.id).sort()).toEqual(["APJQixtKURk", "VyO6dB0mn_c"]);
+    expect(conference.find((video) => video.id === "APJQixtKURk")?.duration).toBeGreaterThan(10800);
+  });
   it("organizes every retained video once into nonempty thematic playlists", () => {
     const ids = ATHOMS_PLAYLISTS.flatMap((playlist) => playlist.videos.map((video) => video.id));
     expect(ATHOMS_PLAYLISTS).toHaveLength(12);

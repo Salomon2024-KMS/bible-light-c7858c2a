@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   isJacquesEligible, jacquesTeachingKey, uniqueJacquesTeachings,
   MYLES_VIDEOS, MICHAEL_VIDEOS, JACQUES_VIDEOS,
-  MYLES_PLAYLISTS, MICHAEL_PLAYLISTS, JACQUES_PLAYLISTS, preachingPlaylists,
+  MYLES_PLAYLISTS, MICHAEL_PLAYLISTS, JACQUES_PLAYLISTS, preachingPlaylists, preachingCardTitle,
 } from "./preaching-catalog";
 
 describe("Supplied Myles and Michael playlists", () => {
@@ -51,5 +51,24 @@ describe("Thematic organization", () => {
     }
     expect(preachingPlaylists("athoms-mbuma")).toHaveLength(12);
     expect(preachingPlaylists("michael-orokpo")).toBe(MICHAEL_PLAYLISTS);
+  });
+});
+
+describe("Compact teaching titles without altering catalog data", () => {
+  it("keeps the theme and part number, removing speaker and church suffixes", () => {
+    const video = { title: "Exousia - Jr 3 | Dr. Athom's Mbuma, Senior Pastor | Phila - Cité d’Exaucement", source: "Phila-Cité d'Exaucement" };
+    expect(preachingCardTitle(video)).toBe("Exousia — Jr 3");
+    expect(video.title).toContain("Senior Pastor");
+  });
+  it("handles a speaker prefix without losing the teaching", () => {
+    expect(preachingCardTitle({ title: "Dr. ATHOMS MBUMA - Les niveaux de profondeur", source: "Phila" })).toBe("Les niveaux de profondeur");
+  });
+  it("removes inline attribution while preserving numbered parts", () => {
+    expect(preachingCardTitle({ title: "EXOUSIA (2) : Pourquoi les signes ? avec Pasteur Athoms MBUMA", source: "Phila" })).toBe("EXOUSIA (2) : Pourquoi les signes ?");
+    expect(preachingCardTitle({ title: "(1) PRIER OU MOURIR - Pst Jacques AMESSAN", source: "JACQUES AMESSAN LIVE" })).toBe("(1) PRIER OU MOURIR");
+  });
+  it("preserves an unattributed theme and removes the exact source label only", () => {
+    expect(preachingCardTitle({ title: "The Kingdom Part 2 | PSF", source: "PSF" })).toBe("The Kingdom Part 2");
+    expect(preachingCardTitle({ title: "Tu ne rateras plus jamais la visitation de Dieu", source: "Les Généraux de Dieu" })).toBe("Tu ne rateras plus jamais la visitation de Dieu");
   });
 });

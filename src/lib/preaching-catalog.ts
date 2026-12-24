@@ -7,6 +7,23 @@ import type { TranslationKey } from "@/i18n/locales";
 export type { PreachingVideo };
 export type PreachingPlaylist = { id: string; titleKey: TranslationKey; videos: PreachingVideo[]; original?: boolean };
 
+/** Presentation only: keep original titles for playback, ordering and source audits. */
+export function preachingCardTitle(video: Pick<PreachingVideo, "title" | "source">): string {
+  const speaker = /(?:(?:dr\.?|docteur|doctor|pst\.?|pasteur|pastor|ev\.?|évangéliste|evangeliste|apôtre|apostle)\s+)*(?:athom[’']?s\s+mbuma|myles\s+munroe|jacques\s+amessan|michael\s+orokpo)/i;
+  const clean = (text: string) => text.replace(/^[\s|/,;:–—-]+|[\s|/,;:–—-]+$/g, "").trim();
+  const normalized = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const parts = video.title.split(/\s*\|\s*|\s*\/\/\s*|\s+[–—-]\s+|\s+\/\s+/);
+  const themes = parts.flatMap((part) => {
+    if (video.source && normalized(part) === normalized(video.source)) return [];
+    if (/^(?:phila(?:delphie)?\b|église\b|eglise\b|cité d[’']exaucement\b)/i.test(part)) return [];
+    const match = speaker.exec(part);
+    if (!match) return [clean(part)];
+    const before = clean(part.slice(0, match.index).replace(/\b(?:avec|with)\s*$/i, ""));
+    return before ? [before] : [];
+  }).filter(Boolean);
+  return themes.join(" — ") || video.title;
+}
+
 /** Jacques Amessan: his name in the title and at least one hour, with no upper limit. */
 export const isJacquesEligible = (video: { title: string; duration?: number }) =>
   /\bjacques\s+amessan\b/i.test(video.title) && typeof video.duration === "number" && video.duration >= 3600;
