@@ -34,6 +34,7 @@ import {
   translationsQuery,
   type Position,
   type Verse,
+  isListedOnline,
 } from "@/lib/bible";
 import {
   FIRST_NT_BOOK,
