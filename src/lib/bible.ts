@@ -14,6 +14,8 @@ import {
   isYouVersionTranslation,
 } from "@/lib/youversion";
 import { fetchYouVersionChapter } from "@/lib/youversion.functions";
+import { STRONG_API_TRANSLATIONS, isStrongApiTranslation } from "@/lib/strong-bibles";
+import { fetchStrongApiChapter } from "@/lib/strong-bibles.functions";
 import {
   getInstalledCatalogBible,
   listInstalledCatalogBibles,
@@ -47,9 +49,14 @@ export type Strong = { id: string; lang: string; lemma: string | null; translit:
 
 export const DEFAULT_TR = "ls1910";
 
+// Néo-Crampon keeps its Cloud text and search, but the owner lists it with the online Bibles.
+const LISTED_ONLINE_IDS = new Set(["crampon"]);
+/** Whether the version picker shows this translation under "Bibles en ligne". */
+export const isListedOnline = (t: Pick<Translation, "id" | "online">): boolean => !!t.online || LISTED_ONLINE_IDS.has(t.id);
+
 function mergeTranslations(base: Translation[]): Translation[] {
   const installed = listInstalledCatalogBibles();
-  const combined = [...base, ...EMBEDDED_TRANSLATIONS, ...YOUVERSION_TRANSLATIONS, ...installed, ...ONLINE_TRANSLATIONS];
+  const combined = [...base, ...EMBEDDED_TRANSLATIONS, ...YOUVERSION_TRANSLATIONS, ...installed, ...STRONG_API_TRANSLATIONS, ...ONLINE_TRANSLATIONS];
   const seen = new Set<string>();
   return combined.filter((t) => {
     if (seen.has(t.id)) return false;
@@ -90,6 +97,20 @@ async function loadYouVersionChapter(tr: string, book: number, chapter: number, 
   return verses;
 }
 
+/** Online-only versions: read the device copy of an opened chapter first, else ask the relay. */
+async function loadStrongApiChapter(tr: string, book: number, chapter: number): Promise<Verse[]> {
+  const cached = typeof indexedDB !== "undefined" ? await getOfflineChapter(tr, book, chapter) : null;
+  if (cached && cached.length > 0) return cached;
+  if (typeof navigator !== "undefined" && !navigator.onLine) {
+    throw new Error("ONLINE_REQUIRED");
+  }
+  const verses = await fetchStrongApiChapter({ data: { translationId: tr, book, chapter } });
+  if (verses.length > 0) {
+    void saveOfflineChapter(tr, book, chapter, verses).catch(() => undefined);
+  }
+  return verses;
+}
+
 export const booksQuery = queryOptions({
   queryKey: ["books"],
   staleTime: Infinity,
@@ -120,6 +141,9 @@ export const chapterQuery = (tr: string, book: number, chapter: number) =>
       }
       if (isYouVersionTranslation(tr)) {
         return loadYouVersionChapter(tr, book, chapter);
+      }
+      if (isStrongApiTranslation(tr)) {
+        return loadStrongApiChapter(tr, book, chapter);
       }
       if (isOnlineTranslation(tr) || installed?.source === "helloao") {
         const cached = typeof indexedDB !== "undefined" ? await getOfflineChapter(tr, book, chapter) : null;
@@ -171,6 +195,10 @@ export const verseQuery = (tr: string, book: number, chapter: number, verse: num
       }
       if (isYouVersionTranslation(tr)) {
         const list = await loadYouVersionChapter(tr, book, chapter);
+        return list.find((v) => v.verse === verse) ?? null;
+      }
+      if (isStrongApiTranslation(tr)) {
+        const list = await loadStrongApiChapter(tr, book, chapter);
         return list.find((v) => v.verse === verse) ?? null;
       }
       if (isOnlineTranslation(tr) || installed?.source === "helloao") {

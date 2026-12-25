@@ -361,8 +361,8 @@ function BiblePage() {
   }, [translation, b]);
   const [cachedOnline, setCachedOnline] = useState<string[]>([]);
   useEffect(() => onOnlineCacheChange(setCachedOnline), []);
-  const offlineTranslations = useMemo(() => (translations ?? []).filter((x) => !x.online), [translations]);
-  const onlineTranslations = useMemo(() => (translations ?? []).filter((x) => x.online), [translations]);
+  const offlineTranslations = useMemo(() => (translations ?? []).filter((x) => !isListedOnline(x)), [translations]);
+  const onlineTranslations = useMemo(() => (translations ?? []).filter((x) => isListedOnline(x)), [translations]);
 
   const autoplay = useRef<{ source: string; target: string } | null>(null);
   const chapterId = `${tr}.${b}.${c}`;

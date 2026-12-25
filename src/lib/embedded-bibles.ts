@@ -1,4 +1,5 @@
 import type { Translation, Verse } from "@/lib/bible";
+import { isStrongApiNtOnly } from "@/lib/strong-bibles";
 
 /**
  * Offline Bible translations bundled directly inside `public/data/bibles/<id>.json`
@@ -11,6 +12,14 @@ export const EMBEDDED_TRANSLATIONS: Translation[] = [
     language: "fr",
     license: "Bible de Yéhoshoua ha Mashiah / Bible de Jésus-Christ — ANJC, CC BY-NC-SA 4.0",
     source_url: "https://gitlab.com/anjc/web/bjc-website",
+    has_strongs: false,
+  },
+  {
+    id: "chu",
+    name: "Bible Chouraqui (1987)",
+    language: "fr",
+    license: "La Bible, traduite et présentée par André Chouraqui — © Éditions Desclée de Brouwer (1987)",
+    source_url: "https://bible-strong.app",
     has_strongs: false,
   },
   {
@@ -73,7 +82,7 @@ export function isEmbeddedTranslation(id: string): boolean {
 }
 
 export function isNtOnlyTranslation(id: string): boolean {
-  return NT_ONLY_IDS.has(id);
+  return NT_ONLY_IDS.has(id) || isStrongApiNtOnly(id);
 }
 
 export function filterBooksForTranslation<T extends { num: number; testament: string }>(
